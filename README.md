@@ -2,7 +2,7 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-It has three ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Lockdown**, a room-by-room maze shooter, and the first level of the **story**. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and the first level of the **story**. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
 
 ## Head-to-head
 
@@ -43,6 +43,30 @@ On a computer: arrow keys or WASD fly, and **Space** with a direction fires.
 
 **To take it out of the game:** delete `scripts/lockdown`, `tests/lockdown_pilot.gd` and `tests/check_lockdown*`, then every line with `lockdown` in it, in any case, from `scripts/main.gd` and `scripts/screens.gd` (in `main.gd`, only the word `LOCKDOWN` from the `State` list), and this section. Nothing else uses it.
 
+## Arena: Face-off
+
+An experiment in the style of late-1970s two-player tank and plane games, against a computer pilot. The whole field is on one screen, a game lasts two minutes, and the most hits wins.
+
+- **You shoot where the nose points**, and have one shell in the air at a time. The left thumb flies in any direction, and the drone has to turn before it gets going. A small push turns it without moving. The right thumb fires.
+- **A hit doesn't destroy anything.** It scores a point and sends the other drone spinning. Nobody can fire until the spin ends.
+- **Walls don't hurt.** You slide along them.
+
+| Game | What is different |
+| --- | --- |
+| Straight shot | Shells fly straight and stop at walls |
+| Steered shot | Your shell turns when you turn |
+| Ricochet | Shells bounce off walls |
+| Bank shot | A shell only counts after a bounce |
+| Ghosts | Nobody can be seen until they fire, get hit or bump into something |
+| Dogfight | Open sky: nobody can stop, and the edges lead to the other side |
+| Wingmen | Dogfight with two drones flying in step on each side |
+
+The first five are played on an open field, one with blocks, or a maze. The last two are played in a clear sky, or one with clouds to hide in. The computer pilot has three levels: Rookie, Regular and Ace. It flies the same drone as you, at the same speed, and can't see ghosts or into clouds either.
+
+On a computer: arrow keys or WASD fly, **Space** fires, and **Shift** with a direction turns without moving.
+
+**To take it out of the game:** delete `scripts/faceoff` and `tests/check_faceoff*`, then every line with `faceoff` in it, in any case, from `scripts/main.gd` and `scripts/screens.gd` (in `main.gd`, only the word `FACEOFF` from the `State` list), and this section. Nothing else uses it.
+
 ## The story level
 
 - **Left thumb** flies. You're fastest nose first, slower sideways and slowest backward.
@@ -71,6 +95,8 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | How many kills win a battle | `KILLS` in `scripts/duel.gd` |
 | An arena | its file in `maps/arenas`. Write one half, and the other half is the same turned around |
 | Lockdown's speeds, scores, doors and how hard each room is | the top of `scripts/lockdown/rules.gd` |
+| Face-off's games, fields, speeds and clock | the top of `scripts/faceoff/rules.gd` |
+| How good each Face-off pilot is | `LEVELS` in `scripts/faceoff/pilot.gd` |
 | The war robot | the top of `scripts/robot.gd` |
 | Buildings, robot routes, where you start, how often enemies come | `maps/proving_ground.json` |
 
@@ -84,6 +110,7 @@ If you move a building or a block in an arena, repaint the ground too, so that i
 - `scripts/view.gd` draws the map, `scripts/screens.gd` the menus, and `scripts/sound.gd` plays the sounds.
 - `scripts/main.gd` connects them and handles touch, pausing and saving.
 - `scripts/lockdown` is a game of its own, with its own rules, drawing and touches. It only borrows the menus, sounds and pictures.
+- `scripts/faceoff` is another game of its own, built the same way, with its computer pilot in `pilot.gd`.
 - `tools/art-source` has the 3D models and the code that draws every picture and sound. It is only needed to redraw them.
 
 The flying numbers are the ones from US Air's Open Sky mission.
@@ -106,12 +133,19 @@ To check Lockdown's rooms and rules, and that a stand-in player gets a fair game
 godot --headless --path . --script res://tests/check_lockdown.gd
 ```
 
+To check Face-off's fields and rules, and that its better pilots win (add `-- rules` to skip the games, which take a minute or two):
+
+```
+godot --headless --path . --script res://tests/check_faceoff.gd
+```
+
 To play the real game with simulated thumbs and save pictures of it:
 
 ```
 godot --path . --resolution 720x1560 --script res://tests/check_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_duel_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_lockdown_screens.gd -- /folder/for/pictures
+godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_faceoff_screens.gd -- /folder/for/pictures
 ```
 
 ## Android

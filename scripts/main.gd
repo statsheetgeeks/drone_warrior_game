@@ -6,7 +6,7 @@ const MAP := "res://maps/proving_ground.json"
 const THUMB := 46.0             ## how far a thumb slides for full speed
 const TICK := 1.0 / 60.0
 
-enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, LOCKDOWN }
+enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, LOCKDOWN, FACEOFF }
 const COUNTDOWN := 2.4          ## seconds before each round of a duel
 const AFTER := 2.2              ## seconds after a kill before the next round
 
@@ -30,6 +30,7 @@ var _freeze := 0.0
 var _ending := 0.0
 var _told := {}
 var lockdown: Node2D = preload("res://scripts/lockdown/mode.gd").new()   ## runs on its own while it is open
+var faceoff: Node2D = preload("res://scripts/faceoff/mode.gd").new()   ## Arena mode, which also runs on its own
 
 @onready var view: Node2D = $View
 @onready var screens: CanvasLayer = $Screens
@@ -73,6 +74,12 @@ func _ready() -> void:
 	screens.lockdown.connect(func() -> void:
 		_show(State.LOCKDOWN)
 		lockdown.open())
+	add_child(faceoff)
+	faceoff.setup(screens, sound, view)
+	faceoff.closed.connect(func() -> void: _show(State.TITLE))
+	screens.faceoff.connect(func() -> void:
+		_show(State.FACEOFF)
+		faceoff.open())
 	screens.show_records(records)
 	screens.sound_toggled.connect(func() -> void:
 		sound_on = not sound_on

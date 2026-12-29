@@ -14,6 +14,7 @@ signal arena_picked(id: String)
 signal rematch
 signal pick_arena
 signal lockdown
+signal faceoff
 
 const INK := Color("151d24")
 const ORANGE := Color("ff8a1f")
@@ -121,6 +122,7 @@ func _title() -> void:
 	low.offset_right = -40
 	low.add_theme_constant_override("separation", 10)
 	low.add_child(_button("Head-to-head", func() -> void: pick_rival.emit()))
+	low.add_child(_button("Arena: Face-off", func() -> void: faceoff.emit(), false))
 	low.add_child(_button("Lockdown", func() -> void: lockdown.emit(), false))
 	low.add_child(_button("Story: Proving Ground", func() -> void: play.emit(), false))
 	page.add_child(low)
