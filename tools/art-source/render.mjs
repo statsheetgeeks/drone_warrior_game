@@ -1,14 +1,16 @@
 // Redraws every picture and sound. Only needed when you change the files in this folder.
 //   npm install three playwright && npx playwright install chromium && node render.mjs
+// Add  models, ground, arenas  or  sounds  to redraw only those, or the name of one picture, such as  gnat.
 // Set THREE_DIR to three's folder if it is installed somewhere else.
 import { createRequire } from 'module'; import { createServer } from 'http'; import { readFileSync, writeFileSync } from 'fs'; import { join, dirname } from 'path'; import { fileURLToPath } from 'url';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../..'), three = process.env.THREE_DIR || join(here, 'node_modules/three');
 const { chromium } = createRequire(import.meta.url)('playwright');
-const page_ = `<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script src="/ground.js"></script><script src="/sounds.js"></script><script type="module" src="/models.js"></script>`;
+const page_ = `<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script src="/ground.js"></script><script src="/arenas.js"></script><script src="/sounds.js"></script><script type="module" src="/models.js"></script>`;
 const srv = createServer((q, a) => { try { if (q.url === '/') { a.setHeader('content-type', 'text/html'); return a.end(page_); } a.setHeader('content-type', 'text/javascript'); a.end(readFileSync(q.url.startsWith('/three/') ? join(three, q.url.slice(7)) : join(here, q.url))); } catch { a.statusCode = 404; a.end(); } }).listen(0);
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => console.error(e)); p.on('console', m => m.type() === 'error' && console.error(m.text()));
 await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction(() => window.ready, null, { timeout: 8000 });
-const save = (f, d) => writeFileSync(join(root, f), Buffer.from(d, 'base64')), only = process.argv[2];
+const save = (f, d) => writeFileSync(join(root, f), Buffer.from(d, 'base64')), only = process.argv[2], one = (await p.evaluate(() => names)).includes(only);
+if (one) save(`art/sprites/${only}.png`, await p.evaluate(n => window.above(n), only));
 if (!only || only === 'models') {
   for (const n of await p.evaluate(() => names)) save(`art/sprites/${n}.png`, await p.evaluate(n => window.above(n), n));
   save('art/hero.png', await p.evaluate(() => hero())); 
@@ -19,5 +21,6 @@ if (!only || only === 'models') {
   save('art/icon/background.png', await comp(432, 'bg')); save('art/icon/launcher.png', await comp(192, 'round')); save('art/icon/icon.png', await comp(256, 'round'));
 }
 if (!only || only === 'ground') { const m = JSON.parse(readFileSync(join(root, 'maps/proving_ground.json'))); (await p.evaluate(m => ground(m.size, 1.6, m), m)).forEach((d, i) => save(`art/ground/${String(i).padStart(2, '0')}.webp`, d)); }
+if (!only || only === 'arenas') for (const id of ['urban', 'forest', 'desert', 'suburb', 'maze']) save(`art/arenas/${id}.webp`, await p.evaluate(m => arena(m, 1.6), JSON.parse(readFileSync(join(root, `maps/arenas/${id}.json`)))));
 if (!only || only === 'sounds') for (const n of await p.evaluate(() => SOUNDS.names)) save(`audio/${n}.wav`, await p.evaluate(n => SOUNDS.render(n), n));
 await b.close(); srv.close();

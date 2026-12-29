@@ -2,12 +2,20 @@ class_name World extends RefCounted
 ## The rules of the game: flying, shooting, damage and winning. It never draws, plays sound or reads the
 ## screen. main.gd passes it what the thumbs do, view.gd draws it, and event tells them both what happened.
 ##
-## Every drone is a Craft with a team, whoever flies it. Bullets hurt anyone on another team. That is what
-## head-to-head battles and battle royales will build on: add more crafts, each with its own team.
+## Every drone is a Craft with a team, whoever flies it. Bullets hurt anyone on another team.
+##
+## A map with "duel" set is a head-to-head arena, and one World is one round in it. A duel has its own rules:
+## each drone has health (its armor) and each bullet takes some (its power), drones can hide under cover, and a
+## radar shows both sides where the other one is every few seconds.
 
 signal event(kind: String, at: Vector2, size: float)
 
 const EDGE := 24.0
+const CLOSE := 105.0       ## a hidden drone is still seen from this near
+const LOUD := 1.3          ## seconds a hidden drone can be seen after it fires
+const RADAR := 5.0         ## seconds between radar sweeps in a duel
+const LOCK := 45.0         ## after this long, a duel has nowhere left to hide
+const GATE_WARN := 1.0     ## seconds a gate blinks before it shuts
 
 class Craft:
 	var type := ""
@@ -29,6 +37,13 @@ class Craft:
 	var muzzle := 0.0
 	var flash := 0.0
 	var lazy := 9.0                 ## seconds since the right thumb last turned the nose
+	# Only in duels
+	var charge := 0.0               ## how long it has been taking aim, for guns that need it
+	var burst := 0                  ## shots left in this burst
+	var covered := false            ## it is under trees, steam or dust
+	var loud := 0.0                 ## seconds left during which cover doesn't hide it
+	var known := Vector2.ZERO       ## where it last saw its enemy, or the radar did
+	var known_age := 99.0
 
 class Shot:
 	var pos := Vector2.ZERO
@@ -37,12 +52,37 @@ class Shot:
 	var by := ""
 	var left := 0.0                 ## how much farther it can fly
 	var gone := false
+	var power := 1
+
+## Something solid. Bullets can break it if it has hp, and a gate opens and shuts.
+class Block:
+	var rect := Rect2()
+	var look := ""
+	var hp := 0                     ## 0 can't be broken
+	var flash := 0.0
+	var gate := []                  ## [seconds open, seconds shut, where in that cycle it starts]
+	var shut := true
+	var warn := false
+
+## A place to hide: a circle that may drift along a loop.
+class Cover:
+	var pos := Vector2.ZERO
+	var r := 0.0
+	var look := ""
+	var path: Array[Vector2] = []
+	var pace := 0.0
 
 const NOSE_WAIT := 0.7     ## seconds after the right thumb lifts before the nose follows the flight again
 
 var size := Vector2.ZERO
 var start := Vector2.ZERO
 var walls: Array[Rect2] = []       ## nothing flies, sees or shoots through these
+var blocks: Array[Block] = []      ## what each wall is, in the same order
+var gates: Array[Block] = []
+var covers: Array[Cover] = []
+var duel := false
+var exposed := false               ## the round has gone on so long that cover stops working
+var layout := 0                    ## goes up when a wall breaks or a gate moves, so that pilots find new ways
 var crafts: Array[Craft] = []
 var robots: Array[Robot] = []
 var shots: Array[Shot] = []
@@ -64,14 +104,27 @@ var _wander_wait := 9.0
 func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 	if random_seed:
 		rng.seed = random_seed
-	size = Vector2(map.size, map.size)
+	duel = map.get("duel", false)
+	size = Vector2(map.size[0], map.size[1]) if map.size is Array else Vector2(map.size, map.size)
 	start = Vector2(map.start[0], map.start[1])
-	_wander = map.wander
-	for w: Array in map.walls:
-		walls.append(Rect2(w[0], w[1], w[2], w[3]))
-	for i: int in map.robots.size():
+	_wander = map.get("wander", {})
+	for w: Array in map.get("walls", []):
+		_add_block(Rect2(w[0], w[1], w[2], w[3]))
+	for b: Dictionary in map.get("blocks", []):
+		var rect := Rect2(b.at[0], b.at[1], b.at[2], b.at[3])
+		_add_block(rect, b)
+		var other := Rect2(size - rect.end, rect.size)   # the other half of an arena is this half turned around
+		if not other.is_equal_approx(rect):
+			_add_block(other, b)
+	for c: Dictionary in map.get("covers", []):
+		_add_cover(c, false)
+		if not Vector2(c.at[0], c.at[1]).is_equal_approx(size / 2.0):
+			_add_cover(c, true)
+	_step_gates(0.0)
+	var routes: Array = map.get("robots", [])
+	for i: int in routes.size():
 		var path: Array[Vector2] = []
-		for p: Array in map.robots[i]:
+		for p: Array in routes[i]:
 			path.append(Vector2(p[0], p[1]))
 		var r := Robot.new(path)
 		if i in broken:
@@ -79,7 +132,33 @@ func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 			wrecks.append({"pos": r.pos, "ang": r.heading})
 		robots.append(r)
 	you = add_craft("kestrel", 1, start)
-	you.safe = 2.0
+	you.safe = 0.0 if duel else 2.0
+
+
+func _add_block(rect: Rect2, info := {}) -> void:
+	var b := Block.new()
+	b.rect = rect
+	b.look = info.get("look", "")
+	b.hp = info.get("hp", 0)
+	b.gate = info.get("gate", [])
+	if b.gate.is_empty():
+		walls.append(rect)
+		blocks.append(b)
+	else:
+		b.shut = false
+		gates.append(b)
+
+
+func _add_cover(info: Dictionary, turned: bool) -> void:
+	var place := func(p: Array) -> Vector2: return size - Vector2(p[0], p[1]) if turned else Vector2(p[0], p[1])
+	var c := Cover.new()
+	c.pos = place.call(info.at)
+	c.r = info.r
+	c.look = info.look
+	c.pace = info.get("pace", 0.0)
+	for p: Array in info.get("path", []):
+		c.path.append(place.call(p))
+	covers.append(c)
 
 
 static func load_map(file: String) -> Dictionary:
@@ -93,7 +172,7 @@ func add_craft(type: String, team: int, at: Vector2, brain: Brain = null) -> Cra
 	c.team = team
 	c.brain = brain
 	c.pos = at
-	c.hp = c.kind.hp
+	c.hp = c.kind.armor if duel else c.kind.hp
 	if brain:
 		c.cool = 1.4
 	crafts.append(c)
@@ -102,6 +181,10 @@ func add_craft(type: String, team: int, at: Vector2, brain: Brain = null) -> Cra
 
 func step(dt: float) -> void:
 	time += dt
+	if duel:
+		_step_gates(dt)
+		_step_covers(dt)
+		_step_radar(dt)
 	for c in crafts:
 		if c.brain:
 			c.brain.think(self, c, dt)
@@ -111,7 +194,7 @@ func step(dt: float) -> void:
 			r.step(self, dt)
 	_step_shots(dt)
 	_step_repairs()
-	if not won and not lost:
+	if not won and not lost and not duel:
 		_send(dt)
 	crafts = crafts.filter(func(c: Craft) -> bool: return c.hp > 0)
 	shots = shots.filter(func(s: Shot) -> bool: return not s.gone)
@@ -141,10 +224,12 @@ func _fly(c: Craft, dt: float) -> void:
 	var top := top_speed(c.kind, angle_difference(c.aim, push.angle() + PI / 2.0))
 	c.vel = c.vel.move_toward(push * top, c.kind.push * dt)
 	c.pos = clear_of(c.pos + c.vel * dt, 20.0)
-	if not c.brain:
+	if duel or not c.brain:
 		c.pos = c.pos.clamp(Vector2(EDGE, EDGE), size - Vector2(EDGE, EDGE))
 	c.bank += (clampf(c.vel.rotated(-c.aim).x / c.kind.sideways, -1.0, 1.0) - c.bank) * minf(1.0, dt * 8.0)
-	if c.trigger and c.cool <= 0.0 and not won and enemy_near(c):
+	if duel:
+		_guns(c, dt)
+	elif c.trigger and c.cool <= 0.0 and not won and enemy_near(c):
 		c.cool = c.kind.reload
 		c.muzzle = 0.05
 		for side: float in c.kind.guns:
@@ -152,8 +237,18 @@ func _fly(c: Craft, dt: float) -> void:
 		event.emit("gun" if c == you else "shot", c.pos, 1.0)
 
 
-## The nearest place to this one that is outside every wall
+## The nearest place to this one that is outside every wall. Where walls meet, stepping out of one can lead
+## into the next, so it looks again.
 func clear_of(at: Vector2, r: float) -> Vector2:
+	for again in 3:
+		var out := _out_of_walls(at, r)
+		if out == at:
+			break
+		at = out
+	return at
+
+
+func _out_of_walls(at: Vector2, r: float) -> Vector2:
 	for w in walls:
 		var wide := w.grow(r)
 		if wide.has_point(at):
@@ -198,13 +293,14 @@ func enemy_near(c: Craft) -> bool:
 	return false
 
 
-func shoot(from: Vector2, aim: float, speed: float, team: int, by: String) -> void:
+func shoot(from: Vector2, aim: float, speed: float, team: int, by: String, power := 1, reach := 0.0) -> void:
 	var s := Shot.new()
 	s.pos = from
 	s.vel = Vector2.UP.rotated(aim) * speed
 	s.team = team
 	s.by = by
-	s.left = 470.0 if speed > 300.0 else 620.0
+	s.power = power
+	s.left = reach if reach > 0.0 else 470.0 if speed > 300.0 else 620.0
 	shots.append(s)
 
 
@@ -215,10 +311,12 @@ func _step_shots(dt: float) -> void:
 		if s.left <= 0.0:
 			s.gone = true
 			continue
-		for w in walls:
-			if w.has_point(s.pos):
+		for i in walls.size():
+			if walls[i].has_point(s.pos):
 				s.gone = true
 				event.emit("chip", s.pos, 1.0)
+				if blocks[i].hp > 0:
+					_hurt_block(i, s.power)
 				break
 		if s.gone:
 			continue
@@ -226,7 +324,7 @@ func _step_shots(dt: float) -> void:
 			# Your own drone is a little harder to hit than it looks, which feels fair
 			if c.hp > 0 and c.team != s.team and c.pos.distance_to(s.pos) < (13.0 if c == you else c.kind.r + 3.0):
 				s.gone = true
-				_hurt(c, 1, s.pos)
+				_hurt(c, s.power, s.pos)
 				break
 		if s.gone:
 			continue
@@ -240,14 +338,15 @@ func _step_shots(dt: float) -> void:
 
 
 func _hurt(c: Craft, n: int, at: Vector2) -> void:
-	if c.safe > 0.0 or won:
+	if c.safe > 0.0 or won or (duel and lost):
 		return
 	c.hp -= n
 	c.flash = 0.06
 	if c == you:
-		c.safe = 1.6
+		if not duel:
+			c.safe = 1.6
 		hits += 1
-		event.emit("hurt", c.pos, 1.0)
+		event.emit("hurt", c.pos, clampf(n / 20.0, 0.25, 1.0) if duel else 1.0)
 		if c.hp <= 0:
 			lost = true
 			event.emit("boom", c.pos, 1.9)
@@ -256,7 +355,9 @@ func _hurt(c: Craft, n: int, at: Vector2) -> void:
 	event.emit("hit", at, 1.0)
 	if c.hp <= 0:
 		downed += 1
-		event.emit("boom", c.pos, 1.0)
+		event.emit("boom", c.pos, 1.9 if duel else 1.0)
+		if duel:
+			won = true
 
 
 func _hurt_robot(r: Robot, n: int) -> void:
@@ -331,3 +432,138 @@ func _group(n: int) -> void:
 			return
 		var at := you.pos + Vector2.from_angle(way + (i - (n - 1) / 2.0) * 0.2) * (out + 30.0 * i)
 		add_craft("stinger", 2, clear_of(at, 24.0), Brain.new(rng))
+
+
+# ---- Duels
+
+## A gun can take aim first (charge), fire several times in a row (burst) and spread its bullets (fan).
+func _guns(c: Craft, dt: float) -> void:
+	c.loud -= dt
+	var kind := c.kind
+	var ready := c.trigger and c.cool <= 0.0 and not won and not lost and enemy_in_sight(c)
+	# Your guns fire on their own, so under cover they wait for the right thumb. Otherwise you could never hide.
+	if not c.brain and c.covered and not exposed and c.turn == Vector2.ZERO:
+		ready = false
+	if kind.has("charge"):
+		if c.charge > 0.0 or ready:
+			if c.charge == 0.0:
+				event.emit("aim", c.pos, 1.0)
+			c.charge += dt
+			if c.charge < kind.charge:
+				return
+			c.charge = 0.0
+			_fire(c)
+			c.cool = kind.reload
+		return
+	if c.burst > 0:
+		if c.cool <= 0.0:
+			c.burst -= 1
+			_fire(c)
+			c.cool = kind.gap if c.burst else kind.reload
+	elif ready:
+		_fire(c)
+		c.burst = kind.get("burst", 1) - 1
+		c.cool = kind.gap if c.burst else kind.reload
+
+
+func _fire(c: Craft) -> void:
+	c.muzzle = 0.05
+	c.loud = LOUD
+	for side: float in c.kind.guns:
+		for fan: float in c.kind.get("fan", [0.0]):
+			shoot(c.pos + Vector2(side, -c.kind.nose).rotated(c.aim), c.aim + fan, c.kind.bullet, c.team, c.type, c.kind.power, c.kind.get("reach", 0.0))
+	event.emit("gun" if c == you else c.kind.get("noise", "gun"), c.pos, 1.0)
+
+
+func enemy_in_sight(c: Craft) -> bool:
+	for o in crafts:
+		if o.team != c.team and o.pos.distance_to(c.pos) < c.kind.sight and spots(c, o):
+			return true
+	return false
+
+
+## Whether one drone can see another. Fences and cars are low enough to see over.
+func spots(c: Craft, o: Craft) -> bool:
+	if o.hp <= 0 or (hidden(o) and c.pos.distance_to(o.pos) > CLOSE):
+		return false
+	return open_line(c.pos, o.pos)
+
+
+func hidden(c: Craft) -> bool:
+	return c.covered and c.loud <= 0.0 and not exposed
+
+
+func open_line(a: Vector2, b: Vector2, low_too := false) -> bool:
+	var around := Rect2(a, Vector2.ZERO).expand(b).grow(1.0)
+	for i in walls.size():
+		var w := walls[i]
+		if (blocks[i].hp > 0 and not low_too) or not around.intersects(w):
+			continue
+		if w.has_point(a) or w.has_point(b):
+			return false
+		if Geometry2D.segment_intersects_segment(a, b, w.position, w.end) != null \
+				or Geometry2D.segment_intersects_segment(a, b, Vector2(w.end.x, w.position.y), Vector2(w.position.x, w.end.y)) != null:
+			return false
+	return true
+
+
+func in_cover(at: Vector2) -> bool:
+	return covers.any(func(v: Cover) -> bool: return v.pos.distance_to(at) < v.r)
+
+
+func _hurt_block(i: int, n: int) -> void:
+	var b := blocks[i]
+	b.hp -= n
+	b.flash = 0.06
+	if b.hp <= 0:
+		blocks.remove_at(i)
+		walls.remove_at(i)
+		layout += 1
+		event.emit("smash", b.rect.get_center(), clampf(b.rect.size.length() / 80.0, 0.6, 1.4))
+
+
+func _step_gates(dt: float) -> void:
+	for b in blocks:
+		b.flash = maxf(0.0, b.flash - dt)
+	for g in gates:
+		var at := fmod(time + g.gate[2], g.gate[0] + g.gate[1])
+		var shut: bool = at >= g.gate[0]
+		g.warn = not shut and at > g.gate[0] - GATE_WARN
+		if shut == g.shut:
+			continue
+		g.shut = shut
+		layout += 1
+		if shut:
+			walls.append(g.rect)
+			blocks.append(g)
+		else:
+			var i := blocks.find(g)
+			walls.remove_at(i)
+			blocks.remove_at(i)
+		event.emit("gate", g.rect.get_center(), 1.0)
+
+
+func _step_covers(dt: float) -> void:
+	for v in covers:
+		if v.path.is_empty():
+			continue
+		v.pos = v.pos.move_toward(v.path[0], v.pace * dt)
+		if v.pos == v.path[0]:
+			v.path.append(v.path.pop_front())
+	for c in crafts:
+		c.covered = in_cover(c.pos)
+
+
+## You always know where an enemy in plain sight is. The radar finds the others now and then, unless they hide.
+func _step_radar(dt: float) -> void:
+	if time >= LOCK and not exposed:
+		exposed = true
+		event.emit("lock", you.pos, 1.0)
+	var every := 1.0 if exposed else RADAR
+	var sweep := fmod(time, every) < dt
+	for c in crafts:
+		c.known_age += dt
+		var foe := nearest_enemy(c.pos, c.team)
+		if foe and ((sweep and not hidden(foe)) or spots(c, foe)):
+			c.known = foe.pos
+			c.known_age = 0.0

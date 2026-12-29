@@ -1,0 +1,36 @@
+{
+	"id": "suburb",
+	"duel": true,
+	"name": "Maple Street",
+	"kind": "Suburban",
+	"size": [1080, 1440],
+	"start": [540, 1345],
+	"about": "Houses, back yards and wooden fences. The fences and cars break.",
+	"tip": "Shoot through a fence to make your own way in.",
+	"roads": [[0, 660, 1080, 120]],
+	"blocks": [
+		{"at": [100, 200, 190, 140], "look": "house"},
+		{"at": [445, 190, 190, 130], "look": "house"},
+		{"at": [790, 200, 190, 140], "look": "house"},
+		{"at": [120, 480, 170, 120], "look": "house"},
+		{"at": [480, 470, 150, 130], "look": "house"},
+		{"at": [790, 480, 180, 120], "look": "house"},
+		{"at": [360, 130, 12, 220], "look": "fence", "hp": 20},
+		{"at": [708, 130, 12, 220], "look": "fence", "hp": 20},
+		{"at": [360, 420, 12, 180], "look": "fence", "hp": 20},
+		{"at": [708, 420, 12, 180], "look": "fence", "hp": 20},
+		{"at": [100, 404, 190, 12], "look": "fence", "hp": 20},
+		{"at": [790, 404, 190, 12], "look": "fence", "hp": 20},
+		{"at": [440, 390, 200, 30], "look": "hedge"},
+		{"at": [250, 680, 66, 34], "look": "car", "hp": 26},
+		{"at": [600, 680, 66, 34], "look": "car", "hp": 26},
+		{"at": [860, 725, 66, 34], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [60, 410], "r": 62, "look": "tree"},
+		{"at": [330, 640], "r": 56, "look": "tree"},
+		{"at": [1010, 400], "r": 66, "look": "tree"},
+		{"at": [670, 620], "r": 52, "look": "tree"},
+		{"at": [1000, 640], "r": 54, "look": "tree"}
+	]
+}
