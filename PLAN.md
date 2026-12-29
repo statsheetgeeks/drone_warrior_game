@@ -12,7 +12,18 @@ Everything marked *suggestion* is a starting point, not a decision.
 - Each drone is a short list of numbers in one file, which is what collecting and upgrading need.
 - Every drone has a team and can be flown by a person or the computer, which is what battles need.
 
-It doesn't have quests, battles, collecting, upgrades or anything online yet.
+Version 0.2 added head-to-head battles against the computer: five opponents, five arenas and best of three.
+
+It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
+
+## Decided
+
+- The game is for everyone.
+- The story is people using drones to fight back against robot oppressors.
+- The story mixes fighting levels, like Proving Ground, with puzzle levels that you solve with the drone.
+- The drone gets add-ons, such as hooks to move things and different weapons.
+- Head-to-head is in the spirit of the old Atari game Berzerk: arenas with their own layouts, hiding places and ways to win.
+- Proving Ground stays as the one story level while head-to-head is built.
 
 ## The three ways to play
 
@@ -29,7 +40,9 @@ A quest is also the natural place to win a new drone, because you've just seen w
 
 ### 2. Head-to-head battles
 
-One against one, in small arenas that each change how you fight. *Suggestions:* tight streets, an open yard with a neutral war robot in the middle, and a ring with moving walls. Best of three short rounds, about a minute each.
+**Built in 0.2**, against computer pilots. You pick one of five opponents, each with its own strengths, then one of five arenas (urban, forest, desert, suburban, maze), and the first to two kills wins. See the [README](README.md#head-to-head).
+
+*Suggestions for later:* flying a drone other than Kestrel, and a neutral war robot in the middle of an arena.
 
 ### 3. Battle royales
 
@@ -58,15 +71,13 @@ This is the largest decision in the game, because it adds a running cost and a l
 
 ## Order of building
 
-1. **Feel.** Play the starter and adjust the flying, the robot and the difficulty until it's fun.
-2. **Three drones and upgrades**, with a hangar screen to choose from.
-3. **First three quests**, each with a different kind of problem.
-4. **Head-to-head against a computer pilot**, in two arenas.
+1. **Head-to-head against computer pilots**: five opponents and five arenas. Built in 0.2.
+2. **Feel.** Play it and adjust the flying, the opponents and the difficulty until it's fun.
+3. **Add-ons**, starting with the hook, and a hangar screen to choose drones and weapons.
+4. **Puzzle levels**, with a first one built around the hook.
 5. **Battle royale against 11 computer pilots.**
 6. **Test with real players**, then decide about going online, starting with head-to-head because it needs only two people.
 
 ## Questions for you
 
-1. Who sent the war robots, and who are you? The story and the look follow from this.
-2. Is it for all ages? That affects the store rating, ads, and what you may collect about players.
-3. Is the name free? "Drone Warrior" is also the title of a 2017 book about military drones. Search the app stores and [US trademarks](https://www.uspto.gov/trademarks/search) before you spend money on it.
+1. Is the name free? "Drone Warrior" is also the title of a 2017 book about military drones. Search the app stores and [US trademarks](https://www.uspto.gov/trademarks/search) before you spend money on it.

@@ -9,7 +9,10 @@ const CYAN := Color("35d3d6")
 const INK := Color("151d24")
 const SHADE := Color(0.13, 0.08, 0.05, 0.32)
 const WALLS: Array[Color] = [Color("8d9aa0"), Color("a56a45"), Color("76878a"), Color("9a8f7c")]
-const NAMES := ["kestrel", "stinger", "hull", "turret", "thigh", "shin", "foot", "wreck", "repair"]
+const NAMES := ["kestrel", "stinger", "hull", "turret", "thigh", "shin", "foot", "wreck", "repair", "gnat", "bulwark", "mantis", "longbow", "viper", "tree"]
+const TOWERS: Array[Color] = [Color("7f93a6"), Color("a4785c"), Color("66808a"), Color("8f8896")]
+const ROOFS: Array[Color] = [Color("a8503c"), Color("55708a"), Color("7a5a48"), Color("5f7d5a")]
+const CARS: Array[Color] = [Color("d8443a"), Color("3d7fc4"), Color("e9e4d8"), Color("e0a52c")]
 
 class Fx:
 	var kind := ""
@@ -26,6 +29,10 @@ var thumbs: Array = [[], []]   ## where each thumb came down and where it is now
 var title := true
 var playing := false
 var calm := false
+var zoom := 1.0                ## duels are seen from a little higher up
+var banner := ""               ## big words in the middle of the screen, and smaller ones below
+var banner_small := ""
+var duel: Duel                 ## the battle being fought, or null in the story
 var cam := Vector2.ZERO        ## the map position of the screen's top left corner
 var fx: Array[Fx] = []
 var _art := {}
@@ -37,14 +44,22 @@ var _hint_age := 99.0
 var _font: Font = preload("res://fonts/ChakraPetch-Bold.ttf")
 var _origin := Vector2.ZERO
 var _spin := 0.0
+var _rustle := 0.0
 
 
 func setup(map: Dictionary) -> void:
 	_map = map
-	for n: String in NAMES:
-		_art[n] = load("res://art/sprites/%s.png" % n)
-	for i in 16:
-		_ground.append(load("res://art/ground/%02d.webp" % i))
+	if _art.is_empty():
+		for n: String in NAMES:
+			_art[n] = load("res://art/sprites/%s.png" % n)
+	_ground.clear()
+	if map.get("duel", false):
+		_ground.append(load("res://art/arenas/%s.webp" % map.id))
+		zoom = 0.8
+	else:
+		for i in 16:
+			_ground.append(load("res://art/ground/%02d.webp" % i))
+		zoom = 1.0
 
 
 ## Go straight to your drone, at the start of a run.
@@ -71,15 +86,29 @@ func step(dt: float) -> void:
 		e.age += dt
 		e.pos += e.vel * dt
 	fx = fx.filter(func(e: Fx) -> bool: return e.age < e.life)
-	if world.you.hp == 1 and randf() < 0.3:
+	if world.duel:
+		_step_rustle(dt)
+	if world.you.hp > 0 and world.you.hp <= (25 if world.duel else 1) and randf() < 0.3:
 		_puff("smoke", world.you.pos, Vector2(randf() - 0.5, randf() - 0.5) * 20.0, 5.0, 0.6)
 
 
 ## Keep the drone a little above the middle, because thumbs cover the bottom, and look ahead of the nose.
 func _goal() -> Vector2:
 	var you := world.you
-	var goal := you.pos + Vector2.UP.rotated(you.aim) * 46.0 + you.vel * 0.22 - Vector2(size.x / 2.0, size.y * 0.44)
-	return Vector2(_keep(goal.x, -50.0, world.size.x - size.x + 50.0), _keep(goal.y, -120.0, world.size.y - size.y + 190.0))
+	var goal := you.pos + Vector2.UP.rotated(you.aim) * 46.0 + you.vel * 0.22 - Vector2(size.x / 2.0, size.y * 0.44) / zoom
+	var seen := size / zoom
+	return Vector2(_keep(goal.x, -50.0, world.size.x - seen.x + 50.0), _keep(goal.y, -120.0, world.size.y - seen.y + 190.0))
+
+
+## Leaves and steam stir where a hidden drone flies fast, so that you can guess where it is.
+func _step_rustle(dt: float) -> void:
+	_rustle -= dt
+	if _rustle > 0.0:
+		return
+	_rustle = 0.35
+	for c in world.crafts:
+		if c != world.you and world.hidden(c) and c.vel.length() > 70.0:
+			_puff("dust", c.pos, Vector2(randf() - 0.5, randf() - 0.5) * 30.0, 13.0, 0.7)
 
 
 func _keep(v: float, low: float, high: float) -> float:
@@ -96,10 +125,13 @@ func happened(kind: String, at: Vector2, big: float) -> void:
 				_puff("ember", at, Vector2(randf() - 0.5, randf() - 0.5) * 240.0, 8.0, 0.25)
 		"step": _puff("dust", at, Vector2.ZERO, 13.0, 0.5)
 		"hurt":
-			_puff("ring", at, Vector2.ZERO, 40.0, 0.3)
-			_jolt(7.0)
+			_puff("ring", at, Vector2.ZERO, 20.0 + 20.0 * big, 0.3)
+			_jolt(7.0 * big)
 		"repair": _puff("heal", at, Vector2.ZERO, 60.0, 0.5)
 		"boom": _boom(at, big)
+		"smash":
+			for i in 10:
+				_puff("dust" if i % 2 else "ember", at + Vector2(randf() - 0.5, randf() - 0.5) * 40.0 * big, Vector2(randf() - 0.5, randf() - 0.5) * 160.0, 9.0 * big, 0.5)
 
 
 func _puff(kind: String, at: Vector2, vel: Vector2, r: float, life: float) -> void:
@@ -141,21 +173,25 @@ func _draw() -> void:
 	var look := cam
 	if title:   # the map drifts by behind the title
 		var t := 0.0 if calm else Time.get_ticks_msec() / 9000.0
-		look = (world.size - size) / 2.0 + Vector2(cos(t), sin(t * 0.7)) * 320.0
+		look = (world.size - size / zoom) / 2.0 + Vector2(cos(t), sin(t * 0.7)) * 320.0
 	elif _shake > 0.3:
 		look += Vector2(randf() - 0.5, randf() - 0.5) * _shake
 	_origin = -look
-	var sight := Rect2(look, size).grow(100.0)
+	var sight := Rect2(look, size / zoom).grow(100.0)
 	_plain()
-	draw_rect(Rect2(look, size), INK)
+	draw_rect(Rect2(look, size / zoom), INK)
 	for i in _ground.size():
 		var tile := Rect2(Vector2(i % 4, i / 4) * TILE, Vector2(TILE + 0.6, TILE + 0.6))
+		if world.duel:   # an arena is one picture
+			tile = Rect2(Vector2.ZERO, world.size)
 		if tile.intersects(sight):
 			draw_texture_rect(_ground[i], tile, false)
 	draw_rect(Rect2(Vector2.ZERO, world.size), Color(CYAN, 0.8), false, 3.0)
-	for w in world.walls:
-		if w.grow(60.0).intersects(sight):
-			_draw_wall_shadow(w)
+	for i in world.walls.size():
+		if world.walls[i].grow(60.0).intersects(sight):
+			_draw_wall_shadow(world.walls[i], world.blocks[i].look)
+	for g in world.gates:
+		_draw_gate(g)
 	for w in world.wrecks:
 		_put("wreck", w.pos, w.ang)
 	for at in world.repairs:
@@ -167,15 +203,20 @@ func _draw() -> void:
 			_draw_robot(r)
 	if not title:
 		for c in world.crafts:
-			if c.hp > 0:
+			if c.hp > 0 and _shown(c):
 				_put(c.type, c.pos + Vector2(26, 42), c.aim, SHADE, Vector2(0.92, 0.92))
 		_draw_shots()
 		for c in world.crafts:
-			if c.hp > 0:
+			if c.hp > 0 and _shown(c):
+				if c.charge > 0.0:
+					_draw_beam(c)
 				_draw_craft(c)
 	for i in world.walls.size():
 		if world.walls[i].grow(60.0).intersects(sight):
-			_draw_wall(i, look)
+			_draw_block(i, look)
+	for v in world.covers:
+		if Rect2(v.pos, Vector2.ZERO).grow(v.r * 1.3).intersects(sight):
+			_draw_cover(v, look)
 	_plain()
 	for e in fx:
 		_draw_fx(e)
@@ -189,16 +230,20 @@ func _draw() -> void:
 	if playing:
 		_draw_arrows(look)
 		_draw_thumbs()
-		_draw_score()
+		if world.duel:
+			_draw_duel_score()
+		else:
+			_draw_score()
+		_draw_hint()
 
 
 func _plain() -> void:
-	draw_set_transform(_origin)
+	draw_set_transform(_origin * zoom, 0.0, Vector2.ONE * zoom)
 
 
 func _put(pic: String, at: Vector2, ang := 0.0, tint := Color.WHITE, stretch := Vector2.ONE) -> void:
 	var t: Texture2D = _art[pic]
-	draw_set_transform(_origin + at, ang, stretch / SCALE)
+	draw_set_transform((_origin + at) * zoom, ang, stretch * zoom / SCALE)
 	draw_texture(t, -t.get_size() / 2.0, Color(0, 0, 0, tint.a) if tint == SHADE else tint)
 
 
@@ -208,7 +253,7 @@ func _draw_craft(c: World.Craft) -> void:
 	var lean := Vector2(1.0 - absf(c.bank) * 0.14, 1.0)
 	var ang := c.aim + c.bank * 0.1
 	_put(c.type, c.pos, ang, Color(3, 3, 3) if c.flash > 0.0 else Color.WHITE, lean)
-	draw_set_transform(_origin + c.pos, ang, lean)
+	draw_set_transform((_origin + c.pos) * zoom, ang, lean * zoom)
 	for i: int in c.kind.rotors.size():
 		var at := Vector2(c.kind.rotors[i][0], c.kind.rotors[i][1])
 		var n: float = c.kind.rotors[i][2]
@@ -240,7 +285,7 @@ func _draw_robot(r: Robot) -> void:
 	var tint := Color(1.7, 1.7, 1.7) if r.flash > 0.0 else Color.WHITE
 	_put("hull", r.pos, r.heading, tint)
 	var heat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 130.0)
-	draw_set_transform(_origin + r.pos, r.heading)
+	draw_set_transform((_origin + r.pos) * zoom, r.heading, Vector2.ONE * zoom)
 	draw_circle(Vector2(0, 26), 15.0 + 3.0 * heat, Color(1.0, 0.62, 0.15, 0.16 + 0.12 * heat))
 	if r.aiming > 0.0:
 		_plain()
@@ -250,6 +295,23 @@ func _draw_robot(r: Robot) -> void:
 			draw_line(from, from + Vector2.UP.rotated(r.guns) * 330.0, Color(RED, 0.25 + 0.6 * k), 1.5 + 3.0 * k, true)
 	_put("turret", r.pos + Vector2(4, 7), r.guns, SHADE)
 	_put("turret", r.pos, r.guns, tint)
+
+
+## You can't see an opponent that is hiding.
+func _shown(c: World.Craft) -> bool:
+	return c == world.you or not world.hidden(c) or world.spots(world.you, c) or world.won or world.lost
+
+
+## The red beam of a drone that is taking aim. It stops at the first wall.
+func _draw_beam(c: World.Craft) -> void:
+	_plain()
+	var on := Vector2.UP.rotated(c.aim)
+	var from: Vector2 = c.pos + on * c.kind.nose
+	var long := 0.0
+	while long < c.kind.reach and not world.walls.any(func(w: Rect2) -> bool: return w.has_point(from + on * long)):
+		long += 14.0
+	var k: float = c.charge / c.kind.charge
+	draw_line(from, from + on * long, Color(RED, 0.25 + 0.65 * k), 1.5 + 3.5 * k, true)
 
 
 ## Stretch a leg picture between two joints.
@@ -264,14 +326,22 @@ func _draw_shots() -> void:
 			draw_line(s.pos, s.pos - s.vel * 0.022, Color("fff0a8"), 3.0)
 		else:   # enemy fire is slow, round and bright, so that it can be dodged
 			var r := 6.5 if s.by == "robot" else 5.5
+			if world.duel:
+				r = 4.0 + sqrt(s.power) * 0.7
+				draw_line(s.pos, s.pos - s.vel * 0.05, Color(RED, 0.45), r * 1.4)
 			draw_circle(s.pos, r + 2.5, Color("5a0d0a"), true, -1, true)
 			draw_circle(s.pos, r, RED, true, -1, true)
 			draw_circle(s.pos, r * 0.5, Color("ffe3c0"), true, -1, true)
 
 
-func _draw_wall_shadow(w: Rect2) -> void:
+func _draw_wall_shadow(w: Rect2, look := "") -> void:
 	_plain()
 	var d := Vector2(24, 38) * (0.6 if w.get_area() < 7000.0 else 1.0)
+	if look != "":
+		d = Vector2(24, 38) * {"tower": 1.3, "house": 0.8, "mesa": 1.0, "boulder": 0.55, "container": 0.6, "neon": 0.5}.get(look, 0.28)
+	if look in ["mesa", "boulder"]:
+		draw_colored_polygon(_rocky(w, d * 0.6, 1.0), SHADE)
+		return
 	draw_colored_polygon(PackedVector2Array([w.position, Vector2(w.end.x, w.position.y), Vector2(w.end.x, w.position.y) + d, w.end + d, Vector2(w.position.x, w.end.y) + d, Vector2(w.position.x, w.end.y)]), SHADE)
 
 
@@ -279,11 +349,11 @@ func _draw_wall_shadow(w: Rect2) -> void:
 func _draw_wall(i: int, look: Vector2) -> void:
 	_plain()
 	var w := world.walls[i]
+	var tower := world.blocks[i].look == "tower"
 	var low := w.get_area() < 7000.0   # small ones are shipping containers and tanks
-	var middle := look + Vector2(size.x / 2.0, size.y * 0.44)
-	var lean := ((w.get_center() - middle) * (0.07 if low else 0.13)).limit_length(22.0 if low else 44.0)
+	var lean := _lean(w.get_center(), look, 0.07 if low else 0.18 if tower else 0.13, 22.0 if low else 60.0 if tower else 44.0)
 	var roof := Rect2(w.position + lean, w.size).grow(1.0 if low else 4.0)
-	var paint: Color = [Color("c8612f"), Color("2f8f93"), Color("d0a33a")][i % 3] if low else WALLS[i % 4]
+	var paint: Color = [Color("c8612f"), Color("2f8f93"), Color("d0a33a")][i % 3] if low else TOWERS[i % 4] if tower else WALLS[i % 4]
 	var a := [w.position, Vector2(w.end.x, w.position.y), w.end, Vector2(w.position.x, w.end.y)]
 	var b := [roof.position, Vector2(roof.end.x, roof.position.y), roof.end, Vector2(roof.position.x, roof.end.y)]
 	for k in 4:
@@ -291,10 +361,11 @@ func _draw_wall(i: int, look: Vector2) -> void:
 		var out := Vector2([0, 1, 0, -1][k], [-1, 0, 1, 0][k])
 		if out.dot(lean) >= -0.5:   # this side faces away
 			continue
-		draw_colored_polygon(PackedVector2Array([a[k], a[n], b[n], b[k]]), paint.darkened(0.3 if k in [0, 3] else 0.5))
+		_facet([a[k], a[n], b[n], b[k]], paint.darkened(0.3 if k in [0, 3] else 0.5))
 		if not low:
-			for row in 3:
-				var q := (row + 0.7) / 3.6
+			var rows := 6 if tower else 3
+			for row in rows:
+				var q := (row + 0.7) / (rows + 0.6)
 				draw_line(a[k].lerp(b[k], q).lerp(a[n].lerp(b[n], q), 0.07), a[n].lerp(b[n], q).lerp(a[k].lerp(b[k], q), 0.07), Color(1.0, 0.86, 0.55, 0.35), 1.5, true)
 	draw_rect(roof, paint.lightened(0.22))
 	draw_rect(roof.grow(-4.0), paint)
@@ -329,6 +400,191 @@ func _draw_wall(i: int, look: Vector2) -> void:
 	draw_rect(roof, INK, false, 2.0)
 
 
+## How far the top of something tall is shifted at this place on the screen
+func _lean(at: Vector2, look: Vector2, tall: float, most: float) -> Vector2:
+	return ((at - look - Vector2(size.x / 2.0, size.y * 0.44) / zoom) * tall).limit_length(most)
+
+
+func _draw_block(i: int, look: Vector2) -> void:
+	var b := world.blocks[i]
+	var w := b.rect
+	var pick := int(w.position.x * 3.0 + w.position.y) / 10   # keeps its color when another block breaks
+	_plain()
+	match b.look:
+		"house": _draw_house(w, look, ROOFS[pick % 4])
+		"mesa": _draw_rock(w, look, 0.13, 40.0, [Color("8f4a2c"), Color("b4633a"), Color("9c5230"), Color("cd7c4a"), Color("e09a62")])
+		"boulder": _draw_rock(w, look, 0.05, 15.0, [Color("565d50"), Color("747b6c"), Color("8f9684")])
+		"log": _draw_slab(w, look, 0.04, Color("6f4d2f"), Color("8d6641"), 1)
+		"hedge": _draw_slab(w, look, 0.05, Color("2f5c2a"), Color("4c8a3c"), 2)
+		"fence": _draw_slab(w, look, 0.045, Color("8d6640"), Color("d9b07a"), 3)
+		"neon": _draw_slab(w, look, 0.05, Color("1f5563"), Color("22333f"), 4)
+		"gate": _draw_slab(w, look, 0.035, Color("8a2a20"), Color("ff4a33"), 5)
+		"car": _draw_car(w, CARS[pick % 4])
+		_: _draw_wall(i, look)
+	if b.flash > 0.0:
+		draw_rect(w, Color(1, 1, 1, 0.5))
+
+
+## Something long and low: a log, a hedge, a fence, or a wall of the maze
+func _draw_slab(w: Rect2, look: Vector2, tall: float, side: Color, top_color: Color, kind: int) -> void:
+	var lift := _lean(w.get_center(), look, tall, 14.0)
+	var roof := Rect2(w.position + lift, w.size)
+	var a := [w.position, Vector2(w.end.x, w.position.y), w.end, Vector2(w.position.x, w.end.y)]
+	for k in 4:
+		var n := (k + 1) % 4
+		if Vector2([0, 1, 0, -1][k], [-1, 0, 1, 0][k]).dot(lift) < -0.3:
+			draw_colored_polygon(PackedVector2Array([a[k], a[n], a[n] + lift, a[k] + lift]), side)
+	draw_rect(roof, top_color)
+	var along := w.size.x >= w.size.y
+	var long := maxf(w.size.x, w.size.y)
+	var wide := minf(w.size.x, w.size.y)
+	var at := func(l: float, m: float) -> Vector2: return roof.position + (Vector2(l, m) if along else Vector2(m, l))
+	match kind:
+		1:   # bark, and rings at both ends
+			for m: float in [0.2, 0.42, 0.66, 0.84]:
+				draw_line(at.call(4, wide * m), at.call(long - 4, wide * m), side, 2.0)
+			for l: float in [5.0, long - 5.0]:
+				draw_circle(at.call(l, wide / 2.0), wide * 0.42, Color("d8b382"), true, -1, true)
+				draw_arc(at.call(l, wide / 2.0), wide * 0.22, 0, TAU, 20, side, 1.5, true)
+		2:
+			for l in range(6, int(long), 13):
+				draw_circle(at.call(l, wide * (0.3 + 0.4 * float(l % 2))), wide * 0.34, Color("67a84c") if l % 3 else Color("3d7631"), true, -1, true)
+		3:
+			for l in range(0, int(long), 11):
+				draw_line(at.call(l, 0), at.call(l, wide), side, 2.0)
+		4:   # a glowing edge, like the walls in the oldest arcade games
+			draw_rect(roof.grow(2.0), Color(CYAN, 0.25), false, 5.0)
+			draw_rect(roof, CYAN, false, 2.0)
+			return
+		5:
+			for l in range(4, int(long), 16):
+				draw_line(at.call(l, 0), at.call(minf(l + 10, long), wide), Color("ffd257"), 4.0)
+	draw_rect(roof, INK, false, 1.5)
+
+
+func _draw_gate(g: World.Block) -> void:
+	_plain()
+	if g.warn and fmod(world.time, 0.25) < 0.14:
+		draw_rect(g.rect, Color(RED, 0.6))
+	draw_rect(g.rect, Color(RED if g.shut or g.warn else Color("6ff0a0"), 0.8), false, 2.0)
+
+
+func _draw_car(w: Rect2, paint: Color) -> void:
+	var long := w.size.y > w.size.x
+	draw_set_transform((_origin + w.get_center()) * zoom, 0.0 if long else PI / 2.0, Vector2.ONE * zoom)
+	var h := maxf(w.size.x, w.size.y)
+	var n := minf(w.size.x, w.size.y)
+	var body := StyleBoxFlat.new()
+	body.bg_color = paint
+	body.set_corner_radius_all(9)
+	body.set_border_width_all(2)
+	body.border_color = paint.darkened(0.5)
+	draw_style_box(body, Rect2(-n / 2.0, -h / 2.0, n, h))
+	draw_rect(Rect2(-n * 0.36, -h * 0.24, n * 0.72, h * 0.15), Color("25323c"))
+	draw_rect(Rect2(-n * 0.36, h * 0.2, n * 0.72, h * 0.11), Color("25323c"))
+	draw_rect(Rect2(-n * 0.34, -h * 0.08, n * 0.68, h * 0.27), paint.lightened(0.2))
+	for x: float in [-n * 0.34, n * 0.14]:
+		draw_rect(Rect2(x, -h * 0.48, n * 0.2, 3), Color("fff3b8"))
+		draw_rect(Rect2(x, h * 0.45, n * 0.2, 3), RED)
+	_plain()
+
+
+## A roof with four slopes that meet in a ridge
+func _draw_house(w: Rect2, look: Vector2, paint: Color) -> void:
+	var lift := _lean(w.get_center(), look, 0.1, 30.0)
+	var a := [w.position, Vector2(w.end.x, w.position.y), w.end, Vector2(w.position.x, w.end.y)]
+	var eaves := Rect2(w.position + lift * 0.55, w.size).grow(6.0)
+	var e := [eaves.position, Vector2(eaves.end.x, eaves.position.y), eaves.end, Vector2(eaves.position.x, eaves.end.y)]
+	for k in 4:
+		var n := (k + 1) % 4
+		if Vector2([0, 1, 0, -1][k], [-1, 0, 1, 0][k]).dot(lift) < -0.5:
+			_facet([a[k], a[n], e[n], e[k]], Color("d9cfb8").darkened(0.1 if k in [0, 3] else 0.35))
+	var half := minf(w.size.x, w.size.y) / 2.0
+	var along := w.size.x >= w.size.y
+	var ridge := Vector2(w.size.x / 2.0 - half * 0.8, 0) if along else Vector2(0, w.size.y / 2.0 - half * 0.8)
+	var p := w.get_center() + lift - ridge
+	var q := w.get_center() + lift + ridge
+	if along:
+		_facet([e[0], e[1], q, p], paint.lightened(0.2))
+		_facet([e[2], e[3], p, q], paint.darkened(0.22))
+		_facet([e[3], e[0], p], paint.lightened(0.05))
+		_facet([e[1], e[2], q], paint.darkened(0.1))
+	else:
+		_facet([e[3], e[0], p, q], paint.lightened(0.2))
+		_facet([e[1], e[2], q, p], paint.darkened(0.22))
+		_facet([e[0], e[1], p], paint.lightened(0.05))
+		_facet([e[2], e[3], q], paint.darkened(0.1))
+	var rows := int(half / 11.0)
+	for k in range(1, rows):   # rows of shingles
+		var t := float(k) / rows
+		var ring := PackedVector2Array([e[0].lerp(p, t), e[1].lerp(q if along else p, t), e[2].lerp(q, t), e[3].lerp(p if along else q, t), e[0].lerp(p, t)])
+		draw_polyline(ring, Color(0, 0, 0, 0.12), 1.5)
+	for k in 4:
+		draw_line(e[k], [p, q, q, p][k] if along else [p, p, q, q][k], Color(0, 0, 0, 0.25), 2.0, true)
+	draw_line(p, q, paint.lightened(0.45), 3.5, true)
+	var pot := Rect2(p.lerp(q, 0.8) + Vector2(-8, -20) + lift * 0.2, Vector2(15, 15))
+	draw_rect(pot, Color("8b4a3a"))
+	draw_rect(pot.grow(-4.0), INK)
+	draw_rect(eaves, INK, false, 1.5)
+
+
+## A flat side of a roof. It is drawn as triangles, because a side seen from its edge has no area to fill.
+func _facet(p: Array, paint: Color) -> void:
+	for k in range(2, p.size()):
+		draw_primitive([p[0], p[k - 1], p[k]], [paint, paint, paint], [])
+
+
+## An uneven outline that fills this space. The same place always gives the same shape.
+func _rocky(w: Rect2, shift: Vector2, shrink: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for k in 18:
+		var t := TAU * k / 18.0
+		var d := Vector2(signf(cos(t)) * sqrt(absf(cos(t))), signf(sin(t)) * sqrt(absf(sin(t))))
+		var bump := 0.97 + 0.055 * sin(k * 2.3 + w.position.x) + 0.03 * sin(k * 5.1 + w.position.y)
+		out.append(w.get_center() + shift + d * w.size / 2.0 * bump * shrink)
+	return out
+
+
+func _draw_rock(w: Rect2, look: Vector2, tall: float, most: float, bands: Array) -> void:
+	var lift := _lean(w.get_center(), look, tall, most)
+	for k in bands.size():
+		var t := float(k) / (bands.size() - 1)
+		draw_colored_polygon(_rocky(w, lift * t, 1.02 - 0.2 * t), bands[k])
+	var top_edge := _rocky(w, lift, 0.82)
+	top_edge.append(top_edge[0])
+	draw_polyline(top_edge, Color(1, 0.95, 0.85, 0.35), 2.0, true)
+	for k: int in [2, 8, 13]:
+		draw_line(top_edge[k], top_edge[k].lerp(w.get_center() + lift, 0.45), Color(0, 0, 0, 0.18), 2.0, true)
+
+
+## Something to hide under. It turns thin while you are inside, so that you can see yourself.
+func _draw_cover(v: World.Cover, look: Vector2) -> void:
+	var inside := not title and v.pos.distance_to(world.you.pos) < v.r + 14.0
+	var time := 0.0 if calm else Time.get_ticks_msec() / 1000.0
+	match v.look:
+		"tree":
+			var big := Vector2.ONE * v.r / 86.0
+			var ang := v.pos.x * 0.37 + sin(time * 0.8 + v.pos.x) * 0.02
+			if not inside:
+				_put("tree", v.pos + Vector2(12, 19), ang, SHADE, big)
+			_put("tree", v.pos + _lean(v.pos, look, 0.06, 18.0), ang, Color(1, 1, 1, 0.42 if inside else 1.0), big)
+		"steam", "dust":
+			_plain()
+			var steam := v.look == "steam"
+			var tint := Color("eef3f5") if steam else Color("d9a066")
+			var n := 11 if steam else 26
+			for k in n:   # puffs that turn slowly around the middle
+				var t := k * 2.4 + time * (0.25 if steam else 0.5)
+				var out := sqrt((k + 0.5) / n)
+				var r := v.r * (0.42 if steam else 0.3) * (1.0 + 0.12 * sin(time * 1.3 + k))
+				var at := v.pos + Vector2.from_angle(t) * (v.r - r * 0.6) * out
+				var shade := tint.darkened(0.05 * float(k % 4))
+				draw_circle(at, r, Color(shade, 0.13 if inside else 0.5), true, -1, true)
+	if inside:
+		_plain()
+		draw_arc(v.pos, v.r, 0, TAU, 48, Color(1, 1, 1, 0.35), 2.0, true)
+
+
 func _draw_fx(e: Fx) -> void:
 	var k := e.age / e.life
 	var r := e.r * (0.6 + k)
@@ -354,9 +610,10 @@ func _draw_arrows(look: Vector2) -> void:
 	var area := Rect2(26, top + 150.0, size.x - 52.0, size.y - top - 310.0)   # below the hints, above the thumbs
 	var middle := area.get_center()
 	var point := func(at: Vector2, n: float, col: Color) -> void:
-		if Rect2(0, top + 40.0, size.x, size.y - top - 140.0).has_point(at - look):
+		var seen := (at - look) * zoom
+		if Rect2(0, top + 40.0, size.x, size.y - top - 140.0).has_point(seen):
 			return
-		var to := at - look - middle
+		var to := seen - middle
 		var k := minf(area.size.x / 2.0 / maxf(0.01, absf(to.x)), area.size.y / 2.0 / maxf(0.01, absf(to.y)))
 		var tip := middle + to * k
 		var way := to.normalized()
@@ -370,6 +627,10 @@ func _draw_arrows(look: Vector2) -> void:
 			point.call(r.pos, 22.0, YELLOW)
 	for at in world.repairs:
 		point.call(at, 16.0, Color("6ff0a0"))
+	if world.duel:   # where the radar last found your opponent
+		if world.you.known_age < 3.0:
+			point.call(world.you.known, 17.0, Color(RED, clampf(3.0 - world.you.known_age, 0.0, 1.0)))
+		return
 	for c in world.crafts:
 		if c.team != world.you.team and c.pos.distance_to(world.you.pos) < 620.0:
 			point.call(c.pos, 11.0, RED)
@@ -397,6 +658,35 @@ func _draw_score() -> void:
 		if i < you.hp:
 			draw_rect(Rect2(at + Vector2(2, 2), Vector2(17, 10)), RED if you.hp == 1 else CYAN)
 	_text("War robots left: %d" % world.robots_left(), Vector2(16, top + 56), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
+
+
+## Both drones' health and kills, and big words between rounds
+func _draw_duel_score() -> void:
+	var foe := duel.foe
+	var wide := (size.x - 92.0) / 2.0
+	for i in 2:
+		var c: World.Craft = [world.you, foe][i]
+		var at := Vector2(14.0 + i * (wide + 10.0), top + 14.0)
+		var k := clampf(float(c.hp) / c.kind.armor, 0.0, 1.0)
+		var paint := CYAN if i == 0 else Color("ff6a4d")
+		_text("YOU" if i == 0 else String(foe.kind.name).to_upper(), at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
+		for n in Duel.KILLS:
+			var pip := at + Vector2(wide - 9.0 - n * 19.0, 8.0)
+			draw_circle(pip, 7.5, Color(INK, 0.85), true, -1, true)
+			draw_arc(pip, 6.5, 0, TAU, 20, Color.WHITE, 1.5, true)
+			if n < (duel.yours if i == 0 else duel.theirs):
+				draw_circle(pip, 4.5, YELLOW, true, -1, true)
+		draw_rect(Rect2(at + Vector2(0, 20), Vector2(wide, 13)), Color(INK, 0.85))
+		if c.hp > 0:
+			draw_rect(Rect2(at + Vector2(2, 22), Vector2(maxf(3.0, (wide - 4.0) * k), 9)), RED if k <= 0.25 else paint)
+	if world.hidden(world.you) and not world.won and not world.lost:
+		_text("HIDDEN", (world.you.pos + _origin) * zoom + Vector2(0, 42), 14)
+	if banner != "":
+		_text(banner, Vector2(size.x / 2.0, size.y * 0.33), 46)
+		_text(banner_small, Vector2(size.x / 2.0, size.y * 0.33 + 32.0), 18)
+
+
+func _draw_hint() -> void:
 	if _hint_age < 4.5:
 		var alpha := clampf(minf(_hint_age * 5.0, (4.5 - _hint_age) * 2.0), 0.0, 1.0)
 		var wide := minf(size.x - 40.0, 330.0)

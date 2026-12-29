@@ -1,0 +1,30 @@
+{
+	"id": "maze",
+	"duel": true,
+	"name": "The Grid",
+	"kind": "Maze",
+	"size": [960, 1280],
+	"start": [480, 1200],
+	"about": "Narrow halls with gates that open and shut. Nowhere is safe for long.",
+	"tip": "A gate blinks before it shuts. Slip through and lose them.",
+	"roads": [],
+	"blocks": [
+		{"at": [309, 149, 342, 22], "look": "neon"},
+		{"at": [149, 149, 22, 342], "look": "neon"},
+		{"at": [789, 0, 22, 171], "look": "neon"},
+		{"at": [309, 309, 182, 22], "look": "neon"},
+		{"at": [469, 309, 22, 182], "look": "neon"},
+		{"at": [629, 309, 182, 22], "look": "neon"},
+		{"at": [309, 469, 22, 342], "look": "neon"},
+		{"at": [789, 469, 171, 22], "look": "neon"},
+		{"at": [149, 629, 182, 22], "look": "neon"},
+		{"at": [389, 629, 182, 22], "look": "neon"},
+		{"at": [160, 469, 159, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [629, 160, 22, 159], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [480, 469, 159, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [800, 309, 159, 22], "look": "gate", "gate": [5, 4, 4.5]}
+	],
+	"covers": [
+
+	]
+}

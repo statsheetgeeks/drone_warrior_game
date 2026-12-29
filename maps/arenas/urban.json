@@ -1,0 +1,30 @@
+{
+	"id": "urban",
+	"duel": true,
+	"name": "Downtown",
+	"kind": "Urban",
+	"size": [1080, 1440],
+	"start": [540, 1335],
+	"about": "Tall towers and long streets. Steam from the vents hides you.",
+	"tip": "Fight from the corners: a street is a shooting gallery.",
+	"roads": [[0, 376, 1080, 90], [0, 974, 1080, 90], [345, 0, 100, 1440], [635, 0, 100, 1440]],
+	"blocks": [
+		{"at": [120, 170, 200, 180], "look": "tower"},
+		{"at": [455, 205, 170, 140], "look": "tower"},
+		{"at": [760, 150, 200, 200], "look": "tower"},
+		{"at": [90, 490, 150, 190], "look": "tower"},
+		{"at": [470, 665, 140, 110], "look": "tower"},
+		{"at": [770, 490, 130, 150], "look": "tower"},
+		{"at": [470, 500, 110, 44], "look": "container"},
+		{"at": [930, 560, 44, 100], "look": "container"},
+		{"at": [372, 250, 34, 62], "look": "car", "hp": 26},
+		{"at": [662, 420, 34, 62], "look": "car", "hp": 26},
+		{"at": [250, 404, 62, 34], "look": "car", "hp": 26},
+		{"at": [850, 404, 62, 34], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [330, 570], "r": 78, "look": "steam"},
+		{"at": [690, 570], "r": 70, "look": "steam"},
+		{"at": [1000, 420], "r": 66, "look": "steam"}
+	]
+}

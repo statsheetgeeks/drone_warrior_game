@@ -1,5 +1,5 @@
 extends CanvasLayer
-## The title, pause, win and lose pages, and the pause button.
+## The title, the lists of opponents and arenas, the pause, win and lose pages, and the pause button.
 
 signal play
 signal again
@@ -7,6 +7,12 @@ signal resume
 signal pause
 signal home
 signal sound_toggled
+signal over                    ## start this run or battle again from the beginning
+signal pick_rival              ## show the list of opponents
+signal rival_picked(id: String)
+signal arena_picked(id: String)
+signal rematch
+signal pick_arena
 
 const INK := Color("151d24")
 const ORANGE := Color("ff8a1f")
@@ -22,6 +28,11 @@ var _won_title: Label
 var _lost: Label
 var _again: Button
 var _logo: Control
+var _heads: Array[MarginContainer] = []   ## the tops of the lists, which stay clear of the camera cutout
+var _records := {}
+var _result_title: Label
+var _result_score: Label
+var _result: Label
 
 
 func build(sound_on: bool) -> void:
@@ -35,7 +46,7 @@ func build(sound_on: bool) -> void:
 	box.add_child(_button("Resume", func() -> void: resume.emit()))
 	_sound = _button("", func() -> void: sound_toggled.emit(), false)
 	box.add_child(_sound)
-	box.add_child(_button("Start over", func() -> void: play.emit(), false))
+	box.add_child(_button("Start over", func() -> void: over.emit(), false))
 	box.add_child(_button("Quit to title", func() -> void: home.emit(), false))
 	box = _page("lost")
 	box.add_child(_label("Drone down", 34))
@@ -51,6 +62,20 @@ func build(sound_on: bool) -> void:
 	box.add_child(_won)
 	box.add_child(_button("Play again", func() -> void: play.emit()))
 	box.add_child(_button("Quit to title", func() -> void: home.emit(), false))
+	box = _page("result")
+	_result_title = _label("", 34)
+	box.add_child(_result_title)
+	_result_score = _label("", 52)
+	_result_score.add_theme_color_override("font_color", ORANGE)
+	box.add_child(_result_score)
+	_result = _label("", 17, PLAIN)
+	box.add_child(_result)
+	box.add_child(_button("Rematch", func() -> void: rematch.emit()))
+	box.add_child(_button("Change arena", func() -> void: pick_arena.emit(), false))
+	box.add_child(_button("Change opponent", func() -> void: pick_rival.emit(), false))
+	box.add_child(_button("Quit to title", func() -> void: home.emit(), false))
+	_rivals()
+	_arenas()
 	show_sound(sound_on)
 
 
@@ -94,9 +119,158 @@ func _title() -> void:
 	low.offset_left = 40
 	low.offset_right = -40
 	low.add_theme_constant_override("separation", 10)
-	low.add_child(_button("Play", func() -> void: play.emit()))
-	low.add_child(_label("Destroy the 3 war robots", 16, PLAIN))
+	low.add_child(_button("Head-to-head", func() -> void: pick_rival.emit()))
+	low.add_child(_button("Story: Proving Ground", func() -> void: play.emit(), false))
 	page.add_child(low)
+
+
+# ---- Picking an opponent and an arena
+
+func _list(key: String, title: String, back: Callable) -> VBoxContainer:
+	var page := ColorRect.new()
+	page.color = Color(INK, 0.93)
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(page)
+	_pages[key] = page
+	var all := VBoxContainer.new()
+	all.set_anchors_preset(Control.PRESET_FULL_RECT)
+	all.add_theme_constant_override("separation", 0)
+	page.add_child(all)
+	var head := MarginContainer.new()
+	for side: String in ["left", "right", "bottom"]:
+		head.add_theme_constant_override("margin_" + side, 12)
+	all.add_child(head)
+	_heads.append(head)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	head.add_child(row)
+	var b := _button("<", back, false)
+	b.custom_minimum_size.x = 48
+	row.add_child(b)
+	var name_ := _label(title, 24)
+	name_.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(name_)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	scroll.scroll_deadzone = 12
+	all.add_child(scroll)
+	var room := MarginContainer.new()
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.mouse_filter = Control.MOUSE_FILTER_PASS
+	for side: String in ["left", "right"]:
+		room.add_theme_constant_override("margin_" + side, 12)
+	room.add_theme_constant_override("margin_bottom", 28)
+	scroll.add_child(room)
+	var cards := VBoxContainer.new()
+	cards.add_theme_constant_override("separation", 10)
+	cards.mouse_filter = Control.MOUSE_FILTER_PASS
+	room.add_child(cards)
+	return cards
+
+
+## A card is a button with a picture on the left and words on the right. It returns both places to fill.
+func _card(cards: VBoxContainer, pressed: Callable) -> Array[VBoxContainer]:
+	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	cards.add_child(card)
+	var b := _button("", pressed, false)
+	b.mouse_filter = Control.MOUSE_FILTER_PASS   # so that a finger can scroll the list from here
+	card.add_child(b)
+	var room := MarginContainer.new()
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["left", "right", "top", "bottom"]:
+		room.add_theme_constant_override("margin_" + side, 10)
+	card.add_child(room)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 12)
+	room.add_child(row)
+	var out: Array[VBoxContainer] = []
+	for i in 2:
+		var side := VBoxContainer.new()
+		side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		side.add_theme_constant_override("separation", 3)
+		side.alignment = BoxContainer.ALIGNMENT_CENTER
+		if i == 0:
+			side.custom_minimum_size.x = 90
+		else:
+			side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(side)
+		out.append(side)
+	return out
+
+
+func _line(box: Control, text: String, size: int, col := Color.WHITE, font: Font = PLAIN) -> Label:
+	var l := _label(text, size, font)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_constant_override("line_spacing", 0)
+	box.add_child(l)
+	return l
+
+
+func _rivals() -> void:
+	var cards := _list("rivals", "Pick your opponent", func() -> void: home.emit())
+	for r in Rivals.LIST:
+		var sides := _card(cards, func() -> void: rival_picked.emit(r.id))
+		var pic := TextureRect.new()
+		pic.texture = load("res://art/sprites/%s.png" % r.id)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(90, 90)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sides[0].add_child(pic)
+		var level := _line(sides[0], r.level, 15, {"Easy": Color("6ff0a0"), "Medium": Color("ffd257"), "Hard": Color("ff6a4d")}[r.level], BOLD)
+		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_records[r.id] = _line(sides[0], "", 13, Color(1, 1, 1, 0.75))
+		_records[r.id].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_line(sides[1], "%s, %s" % [Drones.KINDS[r.id].name, r.title.to_lower()], 19, Color.WHITE, BOLD)
+		_line(sides[1], r.about, 14, Color(1, 1, 1, 0.85))
+		_line(sides[1], "+ " + r.strong, 14, Color("6ff0a0"))
+		_line(sides[1], "– " + r.weak, 14, Color("ff9a80"))
+		var bars := GridContainer.new()
+		bars.columns = 4
+		bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bars.add_theme_constant_override("h_separation", 8)
+		bars.add_theme_constant_override("v_separation", 0)
+		sides[1].add_child(bars)
+		for key: String in r.bars:
+			var l := _line(bars, key, 14, Color(1, 1, 1, 0.85))
+			l.autowrap_mode = TextServer.AUTOWRAP_OFF
+			bars.add_child(Pictures.Dots.new(r.bars[key]))
+
+
+func _arenas() -> void:
+	var cards := _list("arenas", "Pick the arena", func() -> void: pick_rival.emit())
+	for id: String in Duel.ARENAS:
+		var map := Duel.load_arena(id)
+		var sides := _card(cards, func() -> void: arena_picked.emit(id))
+		sides[0].add_child(Pictures.ArenaMap.new(map))
+		_line(sides[1], map.kind, 14, ORANGE, BOLD)
+		_line(sides[1], map.name, 20, Color.WHITE, BOLD)
+		_line(sides[1], map.about, 14, Color(1, 1, 1, 0.85))
+		_line(sides[1], map.tip, 14, Color("ffd257"))
+
+
+## How often you beat each opponent: {id: [wins, losses]}
+func show_records(records: Dictionary) -> void:
+	for id: String in _records:
+		var r: Array = records.get(id, [0, 0])
+		_records[id].text = "Won %d, lost %d" % [r[0], r[1]] if r[0] + r[1] > 0 else "Not fought yet"
+
+
+func fill_result(duel: Duel) -> void:
+	var name_: String = Drones.KINDS[duel.rival.id].name
+	_result_title.text = "You beat %s!" % name_ if duel.yours > duel.theirs else "%s wins" % name_
+	_result_score.text = "%d – %d" % [duel.yours, duel.theirs]
+	_result.text = "%s\nTime in the air: %s" % [duel.arena.name, clock(duel.time)]
+	if duel.yours < duel.theirs:
+		_result.text += "\nIts weakness: " + String(duel.rival.weak).to_lower()
 
 
 func _page(key: String) -> VBoxContainer:
@@ -160,6 +334,8 @@ func fit(top: float) -> void:
 	_pause.offset_top = top + 12
 	_pause.offset_bottom = top + 60
 	_logo.offset_top = top + 34
+	for h in _heads:
+		h.add_theme_constant_override("margin_top", int(top) + 12)
 
 
 func show_sound(on: bool) -> void:

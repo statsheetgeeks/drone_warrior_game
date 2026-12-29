@@ -1,0 +1,23 @@
+{
+	"id": "desert",
+	"duel": true,
+	"name": "Red Mesa",
+	"kind": "Desert",
+	"size": [1260, 1560],
+	"start": [630, 1455],
+	"about": "Wide open sand, a few tall rocks, and two dust storms that never stop moving.",
+	"tip": "Cross the open ground inside a dust storm.",
+	"roads": [],
+	"blocks": [
+		{"at": [210, 300, 190, 140], "look": "mesa"},
+		{"at": [830, 250, 140, 180], "look": "mesa"},
+		{"at": [540, 480, 120, 86], "look": "mesa"},
+		{"at": [960, 620, 110, 110], "look": "mesa"},
+		{"at": [555, 725, 150, 110], "look": "mesa"},
+		{"at": [190, 640, 90, 80], "look": "mesa"},
+		{"at": [560, 205, 110, 70], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [330, 560], "r": 150, "look": "dust", "path": [[330, 220], [930, 520], [930, 860], [330, 900], [330, 560]], "pace": 38}
+	]
+}

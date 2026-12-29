@@ -1,0 +1,32 @@
+{
+	"id": "forest",
+	"duel": true,
+	"name": "Deepwood",
+	"kind": "Forest",
+	"size": [1080, 1440],
+	"start": [540, 1340],
+	"about": "Thick trees you can fly under. A drone under the leaves can't be seen until it fires.",
+	"tip": "Lift your right thumb under the trees to hold your fire.",
+	"roads": [[0, 690, 1080, 60]],
+	"blocks": [
+		{"at": [130, 250, 100, 86], "look": "boulder"},
+		{"at": [800, 200, 96, 88], "look": "boulder"},
+		{"at": [290, 560, 76, 72], "look": "boulder"},
+		{"at": [495, 680, 90, 80], "look": "boulder"},
+		{"at": [60, 480, 70, 64], "look": "boulder"},
+		{"at": [930, 560, 80, 74], "look": "boulder"},
+		{"at": [450, 250, 180, 34], "look": "log"},
+		{"at": [690, 480, 34, 150], "look": "log"}
+	],
+	"covers": [
+		{"at": [290, 330], "r": 92, "look": "tree"},
+		{"at": [660, 350], "r": 86, "look": "tree"},
+		{"at": [930, 380], "r": 84, "look": "tree"},
+		{"at": [470, 500], "r": 96, "look": "tree"},
+		{"at": [180, 640], "r": 90, "look": "tree"},
+		{"at": [70, 130], "r": 80, "look": "tree"},
+		{"at": [830, 640], "r": 82, "look": "tree"},
+		{"at": [330, 130], "r": 70, "look": "tree"},
+		{"at": [740, 90], "r": 72, "look": "tree"}
+	]
+}

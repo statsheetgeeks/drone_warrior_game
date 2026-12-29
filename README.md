@@ -2,9 +2,33 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-This is a **starter version**: the flying, the two-thumb controls, one enemy drone, one war robot and one test map. Where it goes next (quests, head-to-head battles, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has two ways to play so far: **head-to-head battles** against five computer opponents in five arenas, and the first level of the **story**. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
 
-## How it plays
+## Head-to-head
+
+Pick an opponent, pick an arena, and the first to two kills wins. The arena is whole again and both drones are repaired for each round, and the two sides swap ends.
+
+| Opponent | Level | Strong | Weak |
+| --- | --- | --- | --- |
+| Gnat, the pest | Easy | The fastest drone there is | Thin armor and a short range |
+| Bulwark, the wall | Easy | Heavy armor, deadly up close | Slow to move and slow to turn |
+| Mantis, the ambusher | Medium | Hides under cover and behind corners | Long pause between bursts |
+| Longbow, the sniper | Medium | Hits from across the arena | Helpless when you get close |
+| Viper, the ace | Hard | Good at everything | No tricks: outfly it |
+
+| Arena | What is different |
+| --- | --- |
+| Downtown (urban) | Towers, long streets, cars that break, and steam to hide in |
+| Deepwood (forest) | Thick trees to hide under |
+| Red Mesa (desert) | Open sand, tall rocks, and two dust storms that move and hide you |
+| Maple Street (suburban) | Houses and yards, with fences and cars that break |
+| The Grid (maze) | Narrow halls, and gates that open and shut |
+
+- **Hiding:** under trees, steam or dust a drone can't be seen from farther than about three drone lengths, until it fires. Your guns fire on their own, except while you're hidden: then they wait for your right thumb.
+- **Radar:** every 5 seconds, a red arrow shows where your opponent is, unless it's hidden. After 45 seconds nobody can hide.
+- Opponents play fair: they only know what they can see and what the radar shows them.
+
+## The story level
 
 - **Left thumb** flies. You're fastest nose first, slower sideways and slowest backward.
 - **Right thumb** aims. The guns fire on their own when an enemy is close, wherever the nose points. Lift the thumb and the nose follows your flight.
@@ -26,16 +50,21 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | To change | Open |
 | --- | --- |
 | A drone's speed, hits, guns and rate of fire, or add a new drone | `scripts/drones.gd` |
-| How enemy drones think | `scripts/brain.gd` |
+| How enemy drones think in the story | `scripts/brain.gd` |
+| The head-to-head opponents: their words on the list, and how they fight | `scripts/rivals.gd` |
+| How head-to-head opponents think | `scripts/duelist.gd` |
+| How many kills win a battle | `KILLS` in `scripts/duel.gd` |
+| An arena | its file in `maps/arenas`. Write one half, and the other half is the same turned around |
 | The war robot | the top of `scripts/robot.gd` |
 | Buildings, robot routes, where you start, how often enemies come | `maps/proving_ground.json` |
 
-If you move a building, repaint the ground too, so that its concrete pad moves with it (see `tools/art-source/render.mjs`).
+If you move a building or a block in an arena, repaint the ground too, so that its concrete pad moves with it (see `tools/art-source/render.mjs`).
 
 ## How it fits together
 
 - `scripts/world.gd` holds the rules. It doesn't draw anything or know about the screen, so the same file could run on an online server later.
 - Every drone, yours or not, is a `Craft` with a team. Thumbs, a `Brain`, or later another player over the internet can work its controls. Bullets hurt anyone on another team.
+- A map with `duel` set is an arena, where drones have health and can hide. `scripts/duel.gd` keeps the score, and each round is a new `World`.
 - `scripts/view.gd` draws the map, `scripts/screens.gd` the menus, and `scripts/sound.gd` plays the sounds.
 - `scripts/main.gd` connects them and handles touch, pausing and saving.
 - `tools/art-source` has the 3D models and the code that draws every picture and sound. It is only needed to redraw them.
@@ -48,10 +77,17 @@ To check the rules, and that a simple pilot can still win:
 godot --headless --path . --script res://tests/check_game.gd
 ```
 
+To check the arenas and the duel rules, and that every opponent can be beaten:
+
+```
+godot --headless --path . --script res://tests/check_duel.gd
+```
+
 To play the real game with simulated thumbs and save pictures of it:
 
 ```
 godot --path . --resolution 720x1560 --script res://tests/check_screens.gd -- /folder/for/pictures
+godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_duel_screens.gd -- /folder/for/pictures
 ```
 
 ## Android
