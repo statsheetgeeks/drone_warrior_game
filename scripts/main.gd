@@ -1,0 +1,269 @@
+extends Node
+## Runs the game: switches between screens, passes touches to your drone, and saves settings.
+
+const SAVE := "user://drone_warrior.cfg"
+const MAP := "res://maps/proving_ground.json"
+const THUMB := 46.0             ## how far a thumb slides for full speed
+const TICK := 1.0 / 60.0
+
+enum State { TITLE, PLAY, PAUSED, LOST, WON }
+
+var state := State.TITLE
+var world: World
+var map: Dictionary
+var best := 0.0                 ## your best time in seconds, or 0 for none yet
+var sound_on := true
+var calm := false               ## the phone asks for less motion
+var test_cutout := 0.0          ## tests set this to stand in for a phone's camera cutout
+var _fingers := [-1, -1]        ## the finger that moves the drone, and the one that turns it
+var _time := 0.0                ## the time of this run, counting the tries before this one
+var _downed := 0
+var _hits := 0
+var _freeze := 0.0
+var _ending := 0.0
+var _told := {}
+
+@onready var view: Node2D = $View
+@onready var screens: CanvasLayer = $Screens
+@onready var sound: Node = $Sound
+
+
+func _ready() -> void:
+	map = World.load_map(MAP)
+	calm = DisplayServer.accessibility_should_reduce_animation() == 1
+	view.calm = calm
+	view.setup(map)
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE) == OK:
+		best = cfg.get_value("best", "proving_ground", 0.0)
+		sound_on = cfg.get_value("settings", "sound", true)
+	sound.set_on(sound_on)
+	screens.build(sound_on)
+	screens.play.connect(func() -> void: start())
+	screens.again.connect(func() -> void: start(world.broken()))
+	screens.resume.connect(func() -> void: _show(State.PLAY))
+	screens.pause.connect(func() -> void: _show(State.PAUSED))
+	screens.home.connect(func() -> void: _show(State.TITLE))
+	screens.sound_toggled.connect(func() -> void:
+		sound_on = not sound_on
+		sound.set_on(sound_on)
+		screens.show_sound(sound_on)
+		_save())
+	get_viewport().size_changed.connect(_fit)
+	_make_world([])
+	_show(State.TITLE)
+
+
+## Start a run. With broken, try again without the robots you already beat.
+func start(broken: Array = []) -> void:
+	if broken.is_empty():
+		_time = 0.0
+		_downed = 0
+		_hits = 0
+	else:
+		_time += world.time
+		_downed += world.downed
+		_hits += world.hits
+	_make_world(broken)
+	_show(State.PLAY)
+
+
+func _make_world(broken: Array) -> void:
+	world = World.new(map, broken)
+	world.event.connect(_on_event)
+	_ending = 0.0
+	_freeze = 0.0
+	view.world = world
+	_fit()
+	view.jump()
+
+
+func _physics_process(_dt: float) -> void:
+	if state != State.PLAY:
+		return
+	if _freeze > 0.0:
+		_freeze -= TICK
+		return
+	var keys := _keys()
+	var you := world.you
+	if keys != Vector2.ZERO:
+		you.move = keys
+	elif _fingers[0] == -1:
+		you.move = Vector2.ZERO
+	if Input.is_physical_key_pressed(KEY_SPACE):
+		you.turn = _toward_nearest()
+	elif _fingers[1] == -1:
+		you.turn = Vector2.ZERO
+	world.step(TICK)
+	view.step(TICK)
+	sound.rotor(you.hp > 0, you.vel.length() / 215.0)
+	if world.time > 0.4:
+		_tell("fly", "Arrow keys fly. Hold Space to face the nearest enemy." if not _touch() else "Left thumb flies. Right thumb aims.")
+	if world.time > 7.0 and not world.robots.any(func(r: Robot) -> bool: return r.awake):
+		_tell("find", "Follow a yellow arrow to a war robot.")
+	if world.won or world.lost:
+		_ending += TICK
+		if _ending > (2.2 if world.won else 1.3):
+			_finish()
+
+
+func _finish() -> void:
+	var total := _time + world.time
+	if world.won:
+		var record := best == 0.0 or total < best
+		if record:
+			best = total
+			_save()
+		screens.fill_won(total, best, record, _downed + world.downed, _hits + world.hits)
+		_show(State.WON)
+	else:
+		screens.fill_lost(world.robots_left(), world.robots.size())
+		_show(State.LOST)
+
+
+## Something happened on the map. Pass it on to the picture, the sound and the phone.
+func _on_event(kind: String, at: Vector2, size: float) -> void:
+	view.happened(kind, at, size)
+	var far := clampf((at.distance_to(world.you.pos) - 200.0) / 500.0, 0.0, 1.0)
+	match kind:
+		"gun", "hit", "weak", "cannon", "step", "hurt": sound.play(kind, far)
+		"boom": sound.play("bigboom" if size > 1.4 else "boom", far)
+		"repair", "won": sound.play("good")
+		"aim": sound.play("warn", far)
+	match kind:
+		"hurt":
+			Input.vibrate_handheld(40)
+			if not calm:
+				_freeze = 0.06
+		"aim": _tell("beam", "Red beams mean it's about to fire. Slide sideways, or behind a building.")
+		"hit":
+			if world.robots.any(func(r: Robot) -> bool: return r.hp > 0 and r.hp < Robot.HP - 25):
+				_tell("vents", "Get behind it. The glowing vents take double damage.")
+
+
+## Each hint shows once per launch, and waits until the one before it has been read.
+func _tell(key: String, text: String) -> void:
+	if not _told.has(key) and view.tell(text):
+		_told[key] = true
+
+
+func _touch() -> bool:
+	return OS.has_feature("mobile")
+
+
+# ---- Thumbs and keys
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and state == State.PLAY:
+			var side := 0 if event.position.x < view.size.x / 2.0 else 1
+			if _fingers[side] == -1:
+				_fingers[side] = event.index
+				view.thumbs[side] = [event.position, event.position]
+		elif not event.pressed:
+			_lift(_fingers.find(event.index))
+	elif event is InputEventScreenDrag and state == State.PLAY:
+		_slide(_fingers.find(event.index), event.position)
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_P, KEY_ESCAPE]:
+		_toggle_pause()
+
+
+## Each stick starts wherever the thumb comes down, and follows a thumb that slides too far, so that
+## turning back is quick.
+func _slide(side: int, at: Vector2) -> void:
+	if side < 0:
+		return
+	var from: Vector2 = view.thumbs[side][0]
+	var way := (at - from) / THUMB
+	if way.length() > 1.0:
+		from = at - way.normalized() * THUMB
+		way = way.normalized()
+	view.thumbs[side] = [from, at]
+	if side == 0:
+		world.you.move = way if way.length() > 0.15 else Vector2.ZERO
+	elif way.length() > 0.25:
+		world.you.turn = way
+
+
+func _lift(side: int) -> void:
+	if side < 0:
+		return
+	_fingers[side] = -1
+	view.thumbs[side] = []
+	if side == 0:
+		world.you.move = Vector2.ZERO
+	else:
+		world.you.turn = Vector2.ZERO
+
+
+func _keys() -> Vector2:
+	var held := func(a: Key, b: Key) -> float:
+		return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
+	return Vector2(held.call(KEY_RIGHT, KEY_D) - held.call(KEY_LEFT, KEY_A), held.call(KEY_DOWN, KEY_S) - held.call(KEY_UP, KEY_W))
+
+
+func _toward_nearest() -> Vector2:
+	var way := Vector2.ZERO
+	var spots := world.robots.filter(func(r: Robot) -> bool: return r.hp > 0).map(func(r: Robot) -> Vector2: return r.pos)
+	var foe := world.nearest_enemy(world.you.pos, world.you.team)
+	if foe:
+		spots.append(foe.pos)
+	for at: Vector2 in spots:
+		var to := at - world.you.pos
+		if way == Vector2.ZERO or to.length() < way.length():
+			way = to
+	return way.normalized()
+
+
+# ---- Screens
+
+func _show(s: State) -> void:
+	state = s
+	_lift(0)
+	_lift(1)
+	view.title = s == State.TITLE
+	view.playing = s == State.PLAY
+	if s != State.PLAY:
+		sound.rotor(false)
+	screens.open(State.keys()[s].to_lower())
+
+
+func _toggle_pause() -> void:
+	if state == State.PLAY:
+		_show(State.PAUSED)
+	elif state == State.PAUSED:
+		_show(State.PLAY)
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if state == State.PLAY:
+				_show(State.PAUSED)
+		NOTIFICATION_WM_GO_BACK_REQUEST:   # Android's back button or swipe
+			if state == State.TITLE:
+				get_tree().quit()
+			elif state in [State.LOST, State.WON]:
+				_show(State.TITLE)
+			else:
+				_toggle_pause()
+
+
+## Fit the view to the phone, and keep the score clear of the camera cutout.
+func _fit() -> void:
+	var size := get_viewport().get_visible_rect().size
+	var top := test_cutout
+	if OS.has_feature("mobile"):
+		var window := DisplayServer.window_get_size()
+		top = DisplayServer.get_display_safe_area().position.y * size.y / maxf(1.0, window.y)
+	world.screen = size
+	view.size = size
+	view.top = top
+	screens.fit(top)
+
+
+func _save() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("best", "proving_ground", best)
+	cfg.set_value("settings", "sound", sound_on)
+	cfg.save(SAVE)
