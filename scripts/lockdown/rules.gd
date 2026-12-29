@@ -2,7 +2,8 @@ extends RefCounted
 ## The rules of Lockdown: fly from room to room through a robot base, one screen at a time. Like world.gd, this
 ## never draws or reads the screen. mode.gd passes it what the thumbs do and draws it.
 ##
-## Everything flies, walks and fires in eight directions, and one touch of anything ends a drone.
+## Your drone flies like it does in the rest of the game: any way, with the same speeds, and it takes a moment to
+## stop. The sentries walk and fire in eight directions. One touch of anything ends a drone.
 
 signal event(kind: String, at: Vector2)
 
@@ -18,10 +19,12 @@ const DRONES := 3              ## how many you start with
 const EXTRA := 5000            ## another drone each time you score this much
 const KILL := 100
 const SWEEP := 25              ## for each sentry in the room, when none are left
-const SPEED := 135.0
+const FLIGHT: Dictionary = Drones.KINDS.kestrel
+const NOSE_WAIT := 0.35        ## seconds after you stop firing before the nose follows the flight again
+const ON_TARGET := 0.3         ## how close to your thumb the nose must point before the guns fire
 const YOUR_R := 11.0           ## smaller than it looks, which feels fair
-const YOUR_SHOTS := 2          ## how many of your bullets can be in the air
-const RELOAD := 0.28
+const YOUR_SHOTS := 3          ## how many of your bullets can be in the air
+const RELOAD := 0.22
 const BULLET := 430.0
 const SENTRY_R := 15.0
 const WARDEN_R := 17.0
@@ -55,12 +58,14 @@ class Room:
 	var total := 0
 
 # The controls
-var move := Vector2.ZERO
-var fire := Vector2.ZERO       ## which way to shoot, or zero. You can't fly while you shoot
+var move := Vector2.ZERO       ## which way to fly, up to length 1
+var fire := Vector2.ZERO       ## which way to shoot, or zero
 
 var room: Room
 var pos := Vector2.ZERO
-var face := Vector2.UP
+var vel := Vector2.ZERO
+var aim := 0.0                 ## where the nose points: 0 is up, clockwise
+var bank := 0.0
 var shots: Array[Shot] = []
 var drones := DRONES
 var score := 0
@@ -73,6 +78,7 @@ var warden_out := false
 var rng := RandomNumberGenerator.new()
 var _seed := 0
 var _cool := 0.0
+var _lazy := 9.0               ## seconds since you last fired
 
 
 func _init(random_seed := 0) -> void:
@@ -89,16 +95,16 @@ static func count(n: int) -> int:
 
 
 static func pace(n: int) -> float:
-	return minf(58.0, 22.0 + n * 3.0)
+	return minf(76.0, 27.0 + n * 3.5)
 
 
 ## How many bullets the sentries may have in the air together. In the first room they don't fire.
 static func most_shots(n: int) -> int:
-	return 0 if n == 1 else mini(5, 1 + (n - 1) / 3)
+	return 0 if n == 1 else mini(6, 1 + n / 2)
 
 
 static func bullet(n: int) -> float:
-	return minf(250.0, 105.0 + n * 10.0)
+	return minf(290.0, 125.0 + n * 12.0)
 
 
 ## How often a sentry notices the wall in front of it
@@ -113,7 +119,7 @@ func warden_after() -> float:
 ## The fewer sentries are left, the faster it comes, but you can always outfly it.
 func warden_speed() -> float:
 	var gone := 1.0 - float(room.sentries.size()) / maxi(1, room.total)
-	return minf(SPEED * 0.92, lerpf(56.0, 104.0, gone) + room.number * 1.5)
+	return minf(FLIGHT.sideways * 0.9, lerpf(66.0, 118.0, gone) + room.number * 2.0)
 
 
 # ---- Rooms
@@ -149,7 +155,9 @@ func _enter(at: Vector2i, from: Vector2i, number: int) -> void:
 ## Fly in through the shut door, with everything that is left of the room back in its place
 func _start() -> void:
 	pos = SIZE / 2.0 + Vector2(room.from) * (SIZE / 2.0 - Vector2(48, 48))
-	face = -Vector2(room.from)
+	vel = Vector2.ZERO
+	aim = (-Vector2(room.from)).angle() + PI / 2.0
+	bank = 0.0
 	shots.clear()
 	time = 0.0
 	_cool = 0.0
@@ -274,17 +282,29 @@ func step(dt: float) -> void:
 	_clear_away()
 
 
+## Which way the nose points
+func ahead() -> Vector2:
+	return Vector2.UP.rotated(aim)
+
+
 func _fly(dt: float) -> void:
 	_cool -= dt
+	_lazy = 0.0 if fire != Vector2.ZERO else _lazy + dt
+	var push := move.limit_length(1.0)
+	var want := aim
 	if fire != Vector2.ZERO:
-		face = eight(fire)
+		want = fire.angle() + PI / 2.0
+	elif push.length() > 0.2 and _lazy > NOSE_WAIT:
+		want = push.angle() + PI / 2.0
+	aim = rotate_toward(aim, want, FLIGHT.turn * dt)
+	vel = vel.move_toward(push * World.top_speed(FLIGHT, angle_difference(aim, push.angle() + PI / 2.0)), FLIGHT.push * dt)
+	pos += vel * dt
+	bank += (clampf(vel.rotated(-aim).x / FLIGHT.sideways, -1.0, 1.0) - bank) * minf(1.0, dt * 8.0)
+	if fire != Vector2.ZERO and absf(angle_difference(aim, want)) < ON_TARGET:
 		if _cool <= 0.0 and shots.filter(func(s: Shot) -> bool: return s.by == null).size() < YOUR_SHOTS:
 			_cool = RELOAD
-			_shoot(pos + face * 20.0, face * BULLET, null)
+			_shoot(pos + ahead() * 20.0, ahead() * BULLET, null)
 			event.emit("gun", pos)
-	elif move != Vector2.ZERO:
-		face = eight(move)
-		pos += face * SPEED * dt
 	if touches(pos, YOUR_R):
 		_lose()
 
@@ -293,7 +313,12 @@ func _fly(dt: float) -> void:
 func _leave() -> bool:
 	for side in SIDES:
 		if (pos - SIZE / 2.0).dot(Vector2(side)) > (SIZE / 2.0).dot(Vector2(side).abs()) + 6.0:
+			var was := [pos, vel, aim]
 			_enter(room.at + side, -side, room.number + 1)
+			var along := Vector2(side.y, side.x).abs()   # you keep your speed, and your place in the doorway
+			pos += (was[0] - SIZE / 2.0) * along
+			vel = was[1]
+			aim = was[2]
 			event.emit("room", pos)
 			return true
 	return false
@@ -324,7 +349,7 @@ func _walk(s: Sentry, dt: float) -> void:
 		s.aiming -= dt
 		if s.aiming <= 0.0:
 			_shoot(s.pos + s.face * 22.0, s.face * bullet(room.number), s)
-			s.cool = rng.randf_range(1.2, 2.4)
+			s.cool = rng.randf_range(0.8, 1.8)
 			event.emit("cannon", s.pos)
 		return
 	var way := eight(to)

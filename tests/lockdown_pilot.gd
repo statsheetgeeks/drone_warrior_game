@@ -5,6 +5,7 @@ const Rules := preload("res://scripts/lockdown/rules.gd")
 var room: Rules.Room
 var goal := Vector2i.UP
 var stay := 7.0                ## seconds it fights before it heads for a door
+var miss := 0.08               ## how far off its aim can be
 var wits := 0.2                ## seconds it takes to notice something
 var _wait := 0.0
 var _dodge := Vector2.ZERO
@@ -30,30 +31,27 @@ func think(r: Rules, dt: float) -> void:
 						_dodge = side
 						break
 		if _dodge == Vector2.ZERO:
+			var near := 420.0
 			for s in r.room.sentries:
 				var to := s.pos - r.pos
-				if absf(to.cross(Rules.eight(to))) < 14.0 and to.length() < 420.0 and r.clear(r.pos, s.pos):
-					r.fire = Rules.eight(to)
-					break
-	if r.fire != Vector2.ZERO:
-		return
+				if to.length() < near and r.clear(r.pos, s.pos):
+					near = to.length()
+					r.fire = to.rotated(r.rng.randf_range(-miss, miss))
 	if _dodge != Vector2.ZERO and r.clear(r.pos, r.pos + _dodge * 6.0, 13.0):
 		r.move = _dodge
 		return
 	if r.time < stay and not r.room.sentries.is_empty():
-		_line_up(r)
+		_hold(r)
 		return
 	_go(r)
 
 
-## Move a little until the nearest sentry in plain sight is straight ahead.
-func _line_up(r: Rules) -> void:
+## Stop, and back away from anything that comes close.
+func _hold(r: Rules) -> void:
 	for s in r.room.sentries:
-		var to := s.pos - r.pos
-		if to.length() < 330.0 and r.clear(r.pos, s.pos):
-			var way := Vector2(signf(to.x), 0) if absf(to.x) < absf(to.y) else Vector2(0, signf(to.y))
-			if r.clear(r.pos, r.pos + way * 12.0, 14.0):
-				r.move = way
+		var off := r.pos - s.pos
+		if off.length() < 110.0 and r.clear(r.pos, s.pos) and r.clear(r.pos, r.pos + off.normalized() * 50.0, 16.0):
+			r.move = off.normalized() * 0.5
 			return
 
 
@@ -73,10 +71,10 @@ func _go(r: Rules) -> void:
 					way[n] = c
 					todo.append(n)
 		next = way.get(here, here)
-	var to := middle(next) - middle(here)
+	var to := Vector2(next - here)
 	var off := middle(here) - r.pos
-	var side := Vector2(off.x, 0) if to.x == 0.0 else Vector2(0, off.y)   # first get in line with the way out
-	r.move = Rules.eight(side) if side.length() > 4.0 else Rules.eight(to)
+	off -= off.project(to) if to != Vector2.ZERO else Vector2.ZERO   # how far it is from the line to fly along
+	r.move = (off * 0.03 + to * (0.75 if off.length() < 24.0 else 0.0)).limit_length(1.0)
 
 
 static func middle(c: Vector2i) -> Vector2:

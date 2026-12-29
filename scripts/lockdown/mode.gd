@@ -34,7 +34,6 @@ var _result: Label
 var _title: Label
 var _old: Rules.Room           ## the room you are leaving, while the picture slides
 var _slide := 0.0
-var _aim := 0.0
 var _spin := 0.0
 var _shake := 0.0
 var _note := ""
@@ -68,7 +67,7 @@ func _build() -> void:
 	box.add_child(s._label("Fight through the robots' base, room by room.", 17, s.PLAIN))
 	for line: String in [
 			"The walls burn. Touch one and you lose a drone.",
-			"You can't fly and shoot at once. Both thumbs work in eight directions.",
+			"Left thumb flies, right thumb aims and fires, any way you like. The drone takes a moment to stop.",
 			"Sentries aren't clever. Trick them into walls and into each other.",
 			"Leave by any open door. Stay too long and the Warden comes, and nothing stops it."]:
 		s._line(box, line, 15, Color(1, 1, 1, 0.85))
@@ -127,7 +126,6 @@ func _begin() -> void:
 	_bits.clear()
 	_note_age = 9.0
 	_shake = 0.0
-	_aim = 0.0
 
 
 func _show(p: Page) -> void:
@@ -150,14 +148,13 @@ func _physics_process(_dt: float) -> void:
 		b.age += TICK
 		b.pos += b.vel * TICK
 	_bits = _bits.filter(func(b: Dictionary) -> bool: return b.age < b.life)
-	_aim = rotate_toward(_aim, rules.face.angle() + PI / 2.0, 16.0 * TICK)
 	if _slide > 0.0:
 		_slide -= TICK
 		return
 	_old = null
 	_read_keys()
 	rules.step(TICK)
-	_sound.rotor(rules.down <= 0.0, 1.0 if rules.move != Vector2.ZERO and rules.fire == Vector2.ZERO else 0.0)
+	_sound.rotor(rules.down <= 0.0, rules.vel.length() / Rules.FLIGHT.ahead)
 	if rules.over:
 		_finish()
 
@@ -234,7 +231,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_fingers[side] = event.index
 				thumbs[side] = [event.position, event.position]
 				if side == 1:   # a tap shoots straight ahead
-					rules.fire = rules.face
+					rules.fire = rules.ahead()
 		elif not event.pressed:
 			_lift(_fingers.find(event.index))
 	elif event is InputEventScreenDrag and page == Page.PLAY:
@@ -250,11 +247,12 @@ func _push(side: int, at: Vector2) -> void:
 	var way := (at - from) / THUMB
 	if way.length() > 1.0:   # the stick follows a thumb that slides too far
 		from = at - way.normalized() * THUMB
+		way = way.normalized()
 	thumbs[side] = [from, at]
 	if side == 0:
-		rules.move = Rules.eight(way) if way.length() > 0.25 else Vector2.ZERO
-	elif way.length() > 0.3:
-		rules.fire = Rules.eight(way)
+		rules.move = way if way.length() > 0.15 else Vector2.ZERO
+	elif way.length() > 0.25:
+		rules.fire = way
 
 
 func _lift(side: int) -> void:
@@ -278,7 +276,17 @@ func _read_keys() -> void:
 	if _fingers[1] == -1:
 		rules.fire = Vector2.ZERO
 		if Input.is_physical_key_pressed(KEY_SPACE):
-			rules.fire = way if way != Vector2.ZERO else rules.face
+			rules.fire = _toward_nearest()
+
+
+## Keys can't aim, so Space fires at the nearest sentry in plain sight, or straight ahead.
+func _toward_nearest() -> Vector2:
+	var best := Vector2.ZERO
+	for s in rules.room.sentries:
+		var to: Vector2 = s.pos - rules.pos
+		if (best == Vector2.ZERO or to.length() < best.length()) and rules.clear(rules.pos, s.pos):
+			best = to
+	return best if best != Vector2.ZERO else rules.ahead()
 
 
 func _back() -> void:
@@ -357,9 +365,9 @@ func _flat() -> void:
 	draw_set_transform(_corner, 0.0, Vector2.ONE * _zoom)
 
 
-func _put(pic: String, at: Vector2, ang: float, big: float, tint := Color.WHITE) -> void:
+func _put(pic: String, at: Vector2, ang: float, big: float, tint := Color.WHITE, lean := Vector2.ONE) -> void:
 	var t: Texture2D = _art[pic]
-	draw_set_transform(_corner + at * _zoom, ang, Vector2.ONE * big * _zoom / 3.0)
+	draw_set_transform(_corner + at * _zoom, ang, lean * big * _zoom / 3.0)
 	draw_texture(t, -t.get_size() / 2.0, tint)
 
 
@@ -415,10 +423,12 @@ func _draw_sentry(s: Rules.Sentry, paint: Color) -> void:
 
 
 func _draw_you() -> void:
-	_put("kestrel", rules.pos + Vector2(7, 11), _aim, 0.72, Color(0, 0, 0, 0.35))
-	_put("kestrel", rules.pos, _aim, 0.72)
-	draw_set_transform(_corner + rules.pos * _zoom, _aim, Vector2.ONE * 0.72 * _zoom)
-	var rotors: Array = Drones.KINDS.kestrel.rotors
+	var ang := rules.aim + rules.bank * 0.1
+	var lean := Vector2(1.0 - absf(rules.bank) * 0.14, 1.0)
+	_put("kestrel", rules.pos + Vector2(7, 11), ang, 0.72, Color(0, 0, 0, 0.35), lean)
+	_put("kestrel", rules.pos, ang, 0.72, Color.WHITE, lean)
+	draw_set_transform(_corner + rules.pos * _zoom, ang, lean * 0.72 * _zoom)
+	var rotors: Array = Rules.FLIGHT.rotors
 	for i in rotors.size():
 		var at := Vector2(rotors[i][0], rotors[i][1])
 		draw_circle(at, rotors[i][2], Color(0.85, 0.95, 1.0, 0.16))
@@ -488,12 +498,8 @@ func _draw_thumbs(size: Vector2) -> void:
 		var from: Vector2 = thumbs[i][0] if on else Vector2(78.0 if i == 0 else size.x - 78.0, size.y - 62.0)
 		draw_circle(from, 46.0, Color(INK, 0.3), true, -1, true)
 		draw_arc(from, 46.0, 0, TAU, 56, Color(1, 1, 1, 0.7 if on else 0.4), 2.5, true)
-		for k in 8:
-			var way := Vector2.from_angle(k * PI / 4.0)
-			draw_line(from + way * 38.0, from + way * 44.0, Color(1, 1, 1, 0.5), 2.0, true)
 		if on:
-			var held: Vector2 = [rules.move, rules.fire][i]
-			draw_circle(from + held * 30.0, 19.0, Color(1, 1, 1, 0.8) if i == 0 else Color(HOT, 0.9), true, -1, true)
+			draw_circle(thumbs[i][1], 19.0, Color(1, 1, 1, 0.8) if i == 0 else Color(HOT, 0.9), true, -1, true)
 		else:
 			_text(["FLY", "FIRE"][i], from + Vector2(-13 if i == 0 else -17, 6), 16, Color(1, 1, 1, 0.85))
 

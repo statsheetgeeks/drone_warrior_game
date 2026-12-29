@@ -21,20 +21,21 @@ func _run() -> void:
 	await tap(find_button("lockdown_intro", "Start").get_global_rect().get_center())
 	assert(mode.page == mode.Page.PLAY)
 	mode.start(7)
-	# Real touches: fly up, then hold fire to the right
+	# Real touches: fly up and a little to the right, and fire down to the right on the way
 	var size: Vector2 = main.view.size
 	var from: Vector2 = mode.rules.pos
 	touch(0, Vector2(80, size.y - 70), true)
 	await wait(1)
-	slide(0, Vector2(84, size.y - 120))
+	slide(0, Vector2(85, size.y - 105))
 	await wait(20)
-	assert(mode.rules.pos.y < from.y - 30.0 and mode.rules.pos.x == from.x)
+	assert(mode.rules.pos.y < from.y - 30.0 and mode.rules.pos.x > from.x + 1.0 and mode.rules.pos.x < from.x + 15.0)
 	touch(1, Vector2(size.x - 80, size.y - 70), true)
 	await wait(1)
-	slide(1, Vector2(size.x - 40, size.y - 66))
+	slide(1, Vector2(size.x - 46, size.y - 55))
 	from = mode.rules.pos
-	await wait(6)
-	assert(mode.rules.fire == Vector2.RIGHT and mode.rules.pos == from)
+	await wait(18)
+	assert(absf(mode.rules.fire.angle() - Vector2(34, 15).angle()) < 0.01 and mode.rules.shots.size() > 0)
+	assert(absf(angle_difference(mode.rules.aim - PI / 2.0, mode.rules.fire.angle())) < 0.05 and mode.rules.pos.y < from.y)
 	await shot("3-thumbs")
 	touch(0, Vector2.ZERO, false)
 	touch(1, Vector2.ZERO, false)
