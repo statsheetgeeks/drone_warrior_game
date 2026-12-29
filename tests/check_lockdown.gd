@@ -94,15 +94,23 @@ func _check_rules() -> void:
 	_run(r, 2.0)
 	ok(r.drones == 2 and r.down > 0.0, "touching a wall costs a drone")
 	r = _empty()
-	r.move = Vector2.UP
-	r.fire = Vector2.RIGHT
+	var way := Vector2(0.3, -1.0).normalized()
+	r.move = way
+	r.fire = Vector2(-1.0, -0.4)
 	var from := r.pos
-	_run(r, 0.5)
-	ok(r.pos == from and r.shots.size() > 0, "you stop to shoot")
+	_run(r, 0.6)
+	ok((r.pos - from).normalized().dot(way) > 0.999 and r.pos.distance_to(from) > 40.0, "you can fly any way")
+	ok(r.shots.size() > 0 and r.shots[0].vel.normalized().dot(r.fire.normalized()) > 0.95, "you can shoot any other way while you fly")
+	r.move = Vector2.ZERO
+	from = r.pos
+	_run(r, 0.1)
+	ok(r.pos.distance_to(from) > 4.0 and r.vel != Vector2.ZERO, "the drone takes a moment to stop")
 	r = _empty()
 	r.move = Vector2.UP
-	_run(r, 6.0)
-	ok(r.room.number == 2 and r.room.at == Vector2i.UP and r.room.from == Vector2i.DOWN and r.drones == 3, "a door leads to the next room and shuts behind you")
+	for t in 600:
+		if r.room.number == 1:
+			r.step(TICK)
+	ok(r.room.number == 2 and r.room.at == Vector2i.UP and r.room.from == Vector2i.DOWN and r.vel.y < -100.0 and r.drones == 3, "a door leads to the next room and shuts behind you")
 	r = _empty()
 	_sentry(r, r.pos + Vector2(0, -200))
 	r.fire = Vector2.UP
@@ -136,7 +144,7 @@ func _check_rules() -> void:
 	var slow := true
 	for n in range(1, 60):
 		r.room.number = n
-		slow = slow and r.warden_speed() < Rules.SPEED
+		slow = slow and r.warden_speed() < Rules.FLIGHT.sideways
 	ok(slow, "you can always outfly the Warden")
 	r = _empty()
 	r.score = Rules.EXTRA - 50
