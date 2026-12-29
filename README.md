@@ -33,13 +33,13 @@ Pick an opponent, pick an arena, and the first to two kills wins. The arena is w
 An experiment in the style of early-1980s maze shooters. You fly through a robot base, one screen at a time.
 
 - **The walls burn.** One touch of a wall, a sentry or a bullet costs a drone. You start with 3, and get another for every 5,000 points.
-- **You can't fly and shoot at once.** The left thumb flies and the right thumb fires, both in eight directions.
-- **Sentries aren't clever.** They walk into walls and each other, and shoot each other. All of it counts for you: 100 points each, and more when a room is swept.
+- **You fly like in the other modes**, in any direction and with the same speeds, so the drone takes a moment to stop. The left thumb flies, and the right thumb aims and fires in any direction, also while you fly.
+- **Sentries aren't clever.** They only walk and fire in eight directions, walk into walls and each other, and shoot each other. All of it counts for you: 100 points each, and more when a room is swept.
 - **Three doors are open** in every room, and the one you came through is shut. You can leave without clearing the room.
 - **The Warden** comes when you stay too long. It goes through walls and can't be destroyed, and it gets faster as the sentries run out.
 - Later rooms have more and faster sentries, which fire more. In the first room they don't fire.
 
-On a computer: arrow keys or WASD fly, and **Space** with a direction fires.
+On a computer: arrow keys or WASD fly, and **Space** fires at the nearest sentry in sight.
 
 **To take it out of the game:** delete `scripts/lockdown`, `tests/lockdown_pilot.gd` and `tests/check_lockdown*`, then every line with `lockdown` in it, in any case, from `scripts/main.gd` and `scripts/screens.gd` (in `main.gd`, only the word `LOCKDOWN` from the `State` list), and this section. Nothing else uses it.
 
