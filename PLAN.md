@@ -16,6 +16,8 @@ Version 0.2 added head-to-head battles against the computer: five opponents, fiv
 
 Version 0.3 added Lockdown, an experiment in the style of early-1980s maze shooters. It may be changed or taken out before the game is shared, if it comes too close to the games that inspired it.
 
+Version 0.5 added Face-off, the first version of Arena mode: seven small one-screen games against a computer pilot, in the style of late-1970s two-player tank and plane games. It is a prototype to find out which style of play is fun. Its look, name and fields are our own, and it should be checked again for likeness before the game is shared.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided
