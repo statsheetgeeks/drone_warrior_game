@@ -14,6 +14,8 @@ Everything marked *suggestion* is a starting point, not a decision.
 
 Version 0.2 added head-to-head battles against the computer: five opponents, five arenas and best of three.
 
+Version 0.3 added Lockdown, an experiment in the style of early-1980s maze shooters. It may be changed or taken out before the game is shared, if it comes too close to the games that inspired it.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided
