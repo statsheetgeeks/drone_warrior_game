@@ -2,7 +2,7 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-It has two ways to play so far: **head-to-head battles** against five computer opponents in five arenas, and the first level of the **story**. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has three ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Lockdown**, a room-by-room maze shooter, and the first level of the **story**. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
 
 ## Head-to-head
 
@@ -27,6 +27,21 @@ Pick an opponent, pick an arena, and the first to two kills wins. The arena is w
 - **Hiding:** under trees, steam or dust a drone can't be seen from farther than about three drone lengths, until it fires. Your guns fire on their own, except while you're hidden: then they wait for your right thumb.
 - **Radar:** every 5 seconds, a red arrow shows where your opponent is, unless it's hidden. After 45 seconds nobody can hide.
 - Opponents play fair: they only know what they can see and what the radar shows them.
+
+## Lockdown
+
+An experiment in the style of early-1980s maze shooters. You fly through a robot base, one screen at a time.
+
+- **The walls burn.** One touch of a wall, a sentry or a bullet costs a drone. You start with 3, and get another for every 5,000 points.
+- **You can't fly and shoot at once.** The left thumb flies and the right thumb fires, both in eight directions.
+- **Sentries aren't clever.** They walk into walls and each other, and shoot each other. All of it counts for you: 100 points each, and more when a room is swept.
+- **Three doors are open** in every room, and the one you came through is shut. You can leave without clearing the room.
+- **The Warden** comes when you stay too long. It goes through walls and can't be destroyed, and it gets faster as the sentries run out.
+- Later rooms have more and faster sentries, which fire more. In the first room they don't fire.
+
+On a computer: arrow keys or WASD fly, and **Space** with a direction fires.
+
+**To take it out of the game:** delete `scripts/lockdown`, `tests/lockdown_pilot.gd` and `tests/check_lockdown*`, then every line with `lockdown` in it, in any case, from `scripts/main.gd` and `scripts/screens.gd` (in `main.gd`, only the word `LOCKDOWN` from the `State` list), and this section. Nothing else uses it.
 
 ## The story level
 
@@ -55,6 +70,7 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | How head-to-head opponents think | `scripts/duelist.gd` |
 | How many kills win a battle | `KILLS` in `scripts/duel.gd` |
 | An arena | its file in `maps/arenas`. Write one half, and the other half is the same turned around |
+| Lockdown's speeds, scores, doors and how hard each room is | the top of `scripts/lockdown/rules.gd` |
 | The war robot | the top of `scripts/robot.gd` |
 | Buildings, robot routes, where you start, how often enemies come | `maps/proving_ground.json` |
 
@@ -67,6 +83,7 @@ If you move a building or a block in an arena, repaint the ground too, so that i
 - A map with `duel` set is an arena, where drones have health and can hide. `scripts/duel.gd` keeps the score, and each round is a new `World`.
 - `scripts/view.gd` draws the map, `scripts/screens.gd` the menus, and `scripts/sound.gd` plays the sounds.
 - `scripts/main.gd` connects them and handles touch, pausing and saving.
+- `scripts/lockdown` is a game of its own, with its own rules, drawing and touches. It only borrows the menus, sounds and pictures.
 - `tools/art-source` has the 3D models and the code that draws every picture and sound. It is only needed to redraw them.
 
 The flying numbers are the ones from US Air's Open Sky mission.
@@ -83,11 +100,18 @@ To check the arenas and the duel rules, and that every opponent can be beaten:
 godot --headless --path . --script res://tests/check_duel.gd
 ```
 
+To check Lockdown's rooms and rules, and that a stand-in player gets a fair game:
+
+```
+godot --headless --path . --script res://tests/check_lockdown.gd
+```
+
 To play the real game with simulated thumbs and save pictures of it:
 
 ```
 godot --path . --resolution 720x1560 --script res://tests/check_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_duel_screens.gd -- /folder/for/pictures
+godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_lockdown_screens.gd -- /folder/for/pictures
 ```
 
 ## Android
