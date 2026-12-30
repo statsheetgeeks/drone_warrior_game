@@ -258,10 +258,14 @@ function dozer() {
   for (const s of [-1, 1]) add(g, box(5, 5, 22, 1.4), 'steel', s * 17, 9, -22), add(g, cyl(2.6, 3, 9), 'char', s * 13, 14, 12);
   add(g, box(17, 3, 4, 1.2), 'red', 0, 20, -7); add(g, cyl(3, 3, 16), 'char', 0, 14, -22, Math.PI / 2); vents(g, 11, 26, 5, 5.4, 9); return g;
 }
-function scuttler() {   // wider than it is long, with a gun at each side
-  const g = new THREE.Group(); add(g, slab(mirror([[5, -13], [13, -8], [15, 0], [12, 9], [5, 13]]), 8, 2), 'teal', 0, -2, 0); add(g, slab(mirror([[3, -8], [8, -4], [8, 4], [3, 7]]), 3, 1), 'navy', 0, 7, 0);
-  for (const s of [-1, 1]) { add(g, box(9, 6, 8, 1.4), 'char', s * 16, 4, 0); add(g, cyl(2.2, 2.2, 9), 'steel', s * 23, 4, 0, 0, 0, Math.PI / 2); add(g, new THREE.SphereGeometry(2, 14, 10), 'red', s * 4, 7, -12); }
-  vents(g, 5, 12, 3, 4, 4); return g;
+function scuttler() {   // a round crab that can walk any way, so nothing on it points to the sides
+  const g = new THREE.Group(); add(g, slab(mirror([[5, -13], [12, -9], [15, 0], [12, 9], [5, 13]]), 8, 2), 'teal', 0, -2, 0); add(g, cyl(9.5, 10.5, 4), 'navy', 0, 8, 0);
+  for (const s of [-1, 1]) add(g, box(3, 2.4, 9, .8), 'shell', s * 12, 7, 0); vents(g, 5, 12, 3, 4, 4); return g;
+}
+function scuttler_gun() {   // its head: two eyes and two barrels
+  const g = new THREE.Group(); add(g, cyl(8, 9, 6, 8), 'shell', 0, 3, 1, 0, Math.PI / 8); add(g, box(11, 6, 9, 1.6), 'teal', 0, 5, -5);
+  for (const s of [-1, 1]) { add(g, cyl(1.8, 1.8, 15), 'steel', s * 3, 5, -15, Math.PI / 2); add(g, cyl(2.6, 2.6, 3), 'black', s * 3, 5, -22, Math.PI / 2); add(g, new THREE.SphereGeometry(1.9, 14, 10), 'red', s * 4.4, 8.4, -6); }
+  return g;
 }
 function broadside() {
   const g = new THREE.Group(); add(g, slab(mirror([[7, -42], [18, -30], [24, -8], [23, 20], [14, 36]]), 13, 2.4), 'navy', 0, -3, 0); add(g, slab(mirror([[5, -30], [13, -20], [16, 0], [14, 20], [8, 27]]), 5, 1.6), 'teal', 0, 11, 0);
@@ -278,9 +282,11 @@ function hailstorm() {
   for (const s of [-1, 1]) { add(g, box(5, 5, 30, 1.4), 'cyan', s * 28, 9, -2); add(g, cyl(5, 6, 9), 'steel', s * 21, 13, 19); } vents(g, 11, 30, 5, 5, 8); return g;
 }
 function hailstorm_gun() { const g = new THREE.Group(); add(g, cyl(18, 20, 8, 10), 'slate', 0, 2, 2); add(g, box(34, 9, 18, 2.5), 'shell', 0, 6, 6); for (const x of [-11, 0, 11]) mortar(g, x, -8, 5.4, 26); add(g, box(18, 3, 3.4, 1), 'red', 0, 12, 7); return g; }
-function mite() {
-  const g = new THREE.Group(); add(g, new THREE.SphereGeometry(7, 24, 16), 'iron', 0, 0, 3); add(g, slab(mirror([[3, -10], [5.4, -4], [3, 2]]), 5, 1), 'orange', 0, 1, 0); add(g, cyl(1.4, 1.4, 7), 'char', 0, 3, -11, Math.PI / 2);
-  for (const s of [-1, 1]) add(g, new THREE.SphereGeometry(1.5, 12, 8), 'red', s * 2.4, 7, -6); add(g, box(6, 2, 3, .6), 'hot', 0, 6.6, 6); return g;
+function mite() {   // the big orange head with eyes and a gun is the front, and the small dark tail is the back
+  const g = new THREE.Group(); add(g, new THREE.SphereGeometry(5, 24, 16), 'iron', 0, -1, 9); add(g, slab(mirror([[4, -9], [8, -4], [7.4, 4], [3.4, 8]]), 7, 1.6), 'orange', 0, -1, 0);
+  add(g, cyl(2.2, 2.2, 11), 'steel', 0, 5, -12, Math.PI / 2); add(g, cyl(3.1, 3.1, 3.4), 'black', 0, 5, -17, Math.PI / 2);
+  for (const s of [-1, 1]) { add(g, new THREE.SphereGeometry(2, 14, 10), 'red', s * 4.6, 6.4, -5); add(g, new THREE.ConeGeometry(1.4, 7, 8), 'char', s * 5.4, 2, -11, -Math.PI / 2, 0, s * .3); }
+  add(g, slab(mirror([[1.2, -1], [3, 3], [1.6, 6]]), 1.4, .5), 'char', 0, 5.6, 0); return g;
 }
 function assembler() {   // a factory on eight legs, with a furnace in the middle and a door at the back
   const g = new THREE.Group(); add(g, cyl(33, 36, 13, 8), 'iron', 0, -1, 0, 0, Math.PI / 8); add(g, cyl(26, 29, 5, 8), 'char', 0, 8, 0, 0, Math.PI / 8); add(g, ring(23, 2), 'hot', 0, 11, 0);
@@ -322,8 +328,8 @@ function walker() {   // the whole robot, for the title page
   }
   return g;
 }
-const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, cobra, boa, mine, tree, hull, turret, thigh, shin, foot, wreck, repair, overseer, hips, claw, tusk, dozer, scuttler, broadside, thumper, thumper_gun, hailstorm, hailstorm_gun, mite, assembler, assembler_gun, lancer, lancer_gun, warlord, warlord_gun, pine };
-const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, cobra: 76, boa: 62, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36, overseer: 92, hips: 74, claw: 56, tusk: 64, dozer: 100, scuttler: 64, broadside: 100, thumper: 44, thumper_gun: 48, hailstorm: 88, hailstorm_gun: 72, mite: 36, assembler: 96, assembler_gun: 84, lancer: 44, lancer_gun: 64, warlord: 100, warlord_gun: 110, pine: 196 };
+const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, cobra, boa, mine, tree, hull, turret, thigh, shin, foot, wreck, repair, overseer, hips, claw, tusk, dozer, scuttler, broadside, thumper, thumper_gun, hailstorm, hailstorm_gun, mite, assembler, assembler_gun, lancer, lancer_gun, warlord, warlord_gun, pine, scuttler_gun };
+const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, cobra: 76, boa: 62, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36, overseer: 92, hips: 74, claw: 56, tusk: 64, dozer: 100, scuttler: 64, broadside: 100, thumper: 44, thumper_gun: 48, hailstorm: 88, hailstorm_gun: 72, mite: 44, assembler: 96, assembler_gun: 84, lancer: 44, lancer_gun: 64, warlord: 100, warlord_gun: 110, pine: 196, scuttler_gun: 56 };
 
 function stage(w, h, bright = 1.25) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });

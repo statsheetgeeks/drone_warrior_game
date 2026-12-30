@@ -10,7 +10,7 @@ const INK := Color("151d24")
 const SHADE := Color(0.13, 0.08, 0.05, 0.32)
 const WALLS: Array[Color] = [Color("8d9aa0"), Color("a56a45"), Color("76878a"), Color("9a8f7c")]
 const NAMES := ["kestrel", "stinger", "hull", "turret", "thigh", "shin", "foot", "wreck", "repair", "gnat", "bulwark", "mantis", "longbow", "viper", "tree",
-	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "cobra", "boa", "mine", "overseer", "hips", "claw", "tusk", "dozer", "scuttler", "broadside", "thumper", "thumper_gun", "hailstorm", "hailstorm_gun",
+	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "cobra", "boa", "mine", "overseer", "hips", "claw", "tusk", "dozer", "scuttler", "scuttler_gun", "broadside", "thumper", "thumper_gun", "hailstorm", "hailstorm_gun",
 	"mite", "assembler", "assembler_gun", "lancer", "lancer_gun", "warlord", "warlord_gun", "pine"]
 const TOWERS: Array[Color] = [Color("7f93a6"), Color("a4785c"), Color("66808a"), Color("8f8896")]
 const ROOFS: Array[Color] = [Color("a8503c"), Color("55708a"), Color("7a5a48"), Color("5f7d5a")]

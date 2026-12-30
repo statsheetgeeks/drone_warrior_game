@@ -5,8 +5,8 @@
 	"name": "Quay One",
 	"size": [1100, 1440],
 	"start": [550, 1350],
-	"about": "Ships used to load here. Now Scuttlers run along the quay, always sideways.",
-	"tip": "Scuttlers only fire from their sides. Fly straight at them, or behind them.",
+	"about": "Ships used to load here. Now Scuttlers run along the quay, in every direction at once.",
+	"tip": "A Scuttler circles you while its gun follows. Turn with it, and fire while it reloads.",
 	"roads": [[560, 0, 60, 540]],
 	"blocks": [
 		{"at": [170, 1140, 170, 54], "look": "container"},
@@ -38,9 +38,9 @@
 	"waves": [
 		{"scuttler": 2, "dart": 1},
 		{"scuttler": 3},
-		{"scuttler": 3, "dart": 2}
+		{"scuttler": 4, "dart": 2}
 	],
 	"attackers": 2,
 	"roles": true,
-	"pace": 1.7
+	"pace": 2.0
 }

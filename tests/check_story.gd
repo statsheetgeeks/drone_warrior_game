@@ -469,6 +469,48 @@ func _check_machines() -> void:
 			break
 	ok(m.dazed > 2.0, "It's dazed when it runs into a wall")
 
+	# Legs, walls and turns, in real levels: nobody may freeze, scrape along a wall or stretch a leg
+	for id: String in ["12-2", "14-1", "15-4"]:
+		var map := Story.load_level(id)
+		map.robots = []
+		map.waves = [{"scuttler": 2, "mite": 3, "lancer": 1}, {"midge": 1}]
+		var world := World.new(map, [], 5)
+		world.you.safe = 9999.0
+		world.you.trigger = false
+		var leg := 0.0
+		var seconds := 0.0
+		var stuck := 0.0
+		var shots := {}
+		var was := {}
+		for i in 60 * 60:
+			world.you.pos = world.clear_of(world.start + Vector2(sin(i * TICK * 0.4) * 250.0, -260.0 + cos(i * TICK * 0.23) * 200.0), 30.0)
+			world.step(TICK)
+			for r in world.robots:
+				for l in r.legs:
+					leg = maxf(leg, l.foot.distance_to(r.pos) / r.radius)
+				if r.kind.has("strafe") and i > 60 * 5:
+					seconds += TICK
+					stuck += TICK * float((r.pos - was.get(r, r.pos)).length() < r._drift.length() * TICK * 0.4)
+					if r.act == "guns":
+						shots[r] = shots.get(r, 0) + 1
+				was[r] = r.pos
+		ok(world.robots.size() == 6 and leg < 3.3, "%s: no leg ever stretches (%.1f times the body's radius)" % [id, leg])
+		ok(stuck / seconds < 0.08, "%s: they hardly ever push against a wall or each other (%d%% of the time)" % [id, 100.0 * stuck / seconds])
+		ok(shots.size() == 5, "%s: every Mite and Scuttler gets to attack (%d of 5)" % [id, shots.size()])
+
+	w = _machine("mite", Vector2(500, 450), Vector2(500, 700))
+	m = w.robots[0]
+	var askew := 0.0
+	var many := 0
+	for i in 60 * 30:
+		w.you.pos = Vector2(500, 700) + Vector2.from_angle(i * TICK * 0.8) * 120.0
+		w.shots.clear()
+		w.step(TICK)
+		for s in w.shots:
+			many += 1
+			askew = maxf(askew, absf(angle_difference(m.heading, s.vel.angle() + PI / 2.0)))
+	ok(many > 10 and askew < 0.1, "A Mite only fires straight ahead, from its face (%d bullets, %d degrees off at most)" % [many, rad_to_deg(askew)])
+
 	w = _machine("broadside", Vector2(500, 500), Vector2(500, 900))
 	m = w.robots[0]
 	var fired := 0

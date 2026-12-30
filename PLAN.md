@@ -30,6 +30,8 @@ The last boss is the first on land: the Overseer, a quick two-legged walker that
 
 Version 1.0 adds levels 51 to 75: areas 11 to 15, in five new places that belong to the robots. Each area has one boss, and all five are robots. Smaller robots hunt you in waves next to a few drones. The clumsy stand-in player should win about 6 of 10 tries in area 11, and 4 to 5 in area 15.
 
+Version 1.1 fixes how the new robots move after the first playtest: legs no longer stretch, Scuttlers and Mites walk in any direction and look where they are going, a Scuttler's gun swivels, and Mites get attack turns of their own.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

@@ -46,8 +46,8 @@
 		{"scuttler": 2, "lancer": 2}
 	],
 	"boss": "warlord",
-	"calls": {"lancer": 1, "mite": 3},
+	"calls": {"lancer": 1, "mite": 2},
 	"attackers": 2,
 	"roles": true,
-	"pace": 2.3
+	"pace": 1.8
 }

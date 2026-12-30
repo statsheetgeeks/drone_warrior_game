@@ -31,7 +31,7 @@ From area 11 on you are in the robots' own land. Robots no longer just patrol: t
 | Area | Boss | New robot |
 | --- | --- | --- |
 | 11 Scrapyard | **Dozer**: its blade stops every bullet from the front, and it charges. When it runs into a wall it's dazed for a moment | Tusk, a small ram that you can sidestep |
-| 12 Harbor | **Broadside**: a walking warship that only fires from its two sides. A red light on the ground shows where | Scuttler, which runs sideways and also only fires from its sides |
+| 12 Harbor | **Broadside**: a walking warship that only fires from its two sides. A red light on the ground shows where | Scuttler, which circles you in any direction while the gun on its back follows you |
 | 13 Frostline | **Hailstorm**: lobs three shells at a time over the walls, and is helpless up close | Thumper, which lobs one shell at a time |
 | 14 Foundry | **Assembler**: slow and heavy, and it keeps building Mites | Mite, a little spider that comes in numbers |
 | 15 Citadel | **Warlord**: guns, a sweeping red beam that walls stop, and shells. It gets faster at half its health | Lancer, with a thin red line first and then a beam that turns after you |

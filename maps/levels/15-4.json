@@ -44,9 +44,9 @@
 	"waves": [
 		{"lancer": 2, "mite": 2},
 		{"lancer": 2, "scuttler": 2},
-		{"overseer": 1, "adder": 1, "mite": 3}
+		{"overseer": 1, "adder": 1, "mite": 2}
 	],
 	"attackers": 2,
 	"roles": true,
-	"pace": 2.0
+	"pace": 1.5
 }

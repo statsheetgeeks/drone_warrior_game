@@ -19,6 +19,7 @@ const LOUD := 1.3          ## seconds a hidden drone can be seen after it fires
 const RADAR := 5.0         ## seconds between radar sweeps in a duel
 const LOCK := 45.0         ## after this long, a duel has nowhere left to hide
 const GATE_WARN := 1.0     ## seconds a gate blinks before it shuts
+const SMALL := 2           ## how many of the smallest robots may attack at once, besides the others
 const LULL := 1.6          ## seconds between a wave that is beaten and the next one
 const REPAIR := 45         ## health that a repair gives back in a level
 const MINE_REACH := 46.0   ## how close you can get to a mine
@@ -144,6 +145,7 @@ var attackers := 2                 ## how many enemies may attack at the same ti
 var roles := false                 ## attackers work together: one in front, the next from the side
 var pace := 1.0                    ## how often enemies attack: 2 is twice as often
 var _turn_wait := 0.0              ## seconds until the next turn can start
+var _light_wait := 0.0             ## the same for the smallest robots
 var _info: Dictionary
 var _coming: Array = []            ## enemies on their way in: [type, where, seconds left]
 var _lull := 0.0
@@ -748,6 +750,7 @@ func _plated(c: Craft, s: Shot) -> bool:
 ## Who attacks next: the one that has waited longest. A robot that has you in its sights counts as an attacker too.
 func _step_turns(dt: float) -> void:
 	_turn_wait -= dt
+	_light_wait -= dt
 	if _turn_wait > 0.0:
 		return
 	var busy := robots.filter(func(r: Robot) -> bool: return r.hp > 0 and r.busy).size()
@@ -773,18 +776,26 @@ func end_turn(c: Craft) -> void:
 		_turn_wait = 0.5 / pace
 
 
-## A robot in a wave asks before it attacks, so that robots and drones share the same turns.
+## A robot in a wave asks before it attacks, so that robots and drones share the same turns. The smallest ones have
+## turns of their own.
 func may_attack(r: Machine) -> bool:
 	if r.attacking:
 		return true
-	var on := robots.filter(func(o: Robot) -> bool: return o.hp > 0 and o.busy).size() + attackers_now()
-	if on >= attackers or _turn_wait > 0.0:
+	var light: bool = r.kind.has("light")
+	var on := robots.filter(func(o: Robot) -> bool: return o.hp > 0 and o.busy and o.kind.has("light") == light).size()
+	if light:
+		if on >= SMALL or _light_wait > 0.0:
+			return false
+	elif on + attackers_now() >= attackers or _turn_wait > 0.0:
 		return false
 	for o in robots:   # the one that has waited longest goes first
-		if o is Machine and o != r and o.hp > 0 and is_hunter(o) and not o.attacking and o.cool <= 0.0 and o.last_turn < r.last_turn and time - r.last_turn < 6.0:
+		if o is Machine and o != r and o.hp > 0 and is_hunter(o) and o.wants and not o.attacking and o.kind.has("light") == light and o.last_turn < r.last_turn:
 			return false
 	r.attacking = true
-	_turn_wait = 0.6 / pace
+	if light:
+		_light_wait = 0.4 / pace
+	else:
+		_turn_wait = 0.6 / pace
 	return true
 
 
@@ -792,7 +803,8 @@ func end_robot_turn(r: Robot) -> void:
 	if r is Machine and r.attacking:
 		r.attacking = false
 		r.last_turn = time
-		_turn_wait = 0.5 / pace
+		if not r.kind.has("light"):
+			_turn_wait = 0.5 / pace
 
 
 ## The ways around the walls for robots of this size

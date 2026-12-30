@@ -41,11 +41,11 @@
 	"doors": [[480, 60], [820, 60], [60, 400], [1240, 400], [60, 920], [1240, 920]],
 	"robots": [],
 	"waves": [
-		{"mite": 5, "buckler": 1},
-		{"mite": 5, "thumper": 1}
+		{"mite": 4, "buckler": 1},
+		{"mite": 4, "thumper": 1}
 	],
 	"boss": "assembler",
-	"attackers": 3,
+	"attackers": 2,
 	"roles": true,
-	"pace": 1.9
+	"pace": 1.3
 }

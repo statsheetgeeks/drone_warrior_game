@@ -45,9 +45,9 @@
 	"waves": [
 		{"mite": 5},
 		{"buckler": 2, "mite": 4},
-		{"mite": 6, "buckler": 2}
+		{"mite": 5, "buckler": 2}
 	],
-	"attackers": 3,
+	"attackers": 2,
 	"roles": true,
-	"pace": 1.15
+	"pace": 1.0
 }

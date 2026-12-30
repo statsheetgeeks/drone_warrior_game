@@ -7,6 +7,9 @@ class_name Machine extends Robot
 ##   turn      how fast it turns                  wits     seconds before it reacts to seeing you
 ##   arcs      the directions it can fire in, measured from its face: 0 is ahead, 90 is to the right
 ##   wide      how far to each side of those directions its guns reach
+##   strafe    it walks in any direction, whichever way it faces, and circles around you
+##   fixed     its gun is part of its face, so it only fires straight ahead
+##   light     it is small, and doesn't use up the turns of the others: two of these may attack besides them
 ##   plate     the part of the bullets from the front that its armor stops: 1 is all of them, 0.5 every other one
 ##   shy       it backs away when you come closer than this
 ##   rage      how much faster a boss attacks below half its health
@@ -21,9 +24,11 @@ const RUN := 1.7
 const WARM := 1.1              ## seconds of thin red line before a beam burns
 const PULSE := 0.3             ## seconds between the times a beam hurts you
 const BUILD := 0.9
+const PATIENCE := 4.0         ## seconds it may take to get into place before somebody else gets the turn
 const STEADY := 0.35           ## seconds it takes to aim before the first shot
 
 var attacking := false
+var wants := false             ## it is ready and waits for its turn
 var hunts := true              ## it is part of a wave, not a boss
 var last_turn := -99.0
 var act := ""                  ## what it is doing now
@@ -36,6 +41,9 @@ var _fires := 0.0              ## the direction of fire it uses now, from its fa
 var _pulse := 0.0
 var _block := false
 var _side := 1.0
+var _flip := 0.0               ## seconds until it may change direction again
+var _drift := Vector2.ZERO     ## how a robot that strafes moves
+var _waiting := 0.0            ## how long it has had the turn without attacking
 var _nav: Nav
 var _aware := 0.0
 var _known := Vector2.INF
@@ -72,6 +80,7 @@ func step(world: World, dt: float) -> void:
 	dazed -= dt
 	_known_age += dt
 	_path_age += dt
+	_flip -= dt
 	_nav = world.nav_for(radius + 6.0, kind.get("tramples", false))
 	var before := pos
 	var prey := world.nearest_enemy(pos, team)
@@ -86,16 +95,27 @@ func step(world: World, dt: float) -> void:
 		_known_age = 0.0
 	_aware = minf(_aware + dt, 1.0) if sees else maxf(0.0, _aware - dt)
 	var speed := 0.0
+	wants = false
 	if dazed > 0.0:
 		pass
 	elif act != "":
 		time += dt
 		speed = call("_" + act, world, prey, sees, dt)
 	else:
-		speed = _move(world, sees, dt)
-		_choose(world, sees)
+		if kind.has("strafe"):
+			guns = rotate_toward(guns, (_known - pos).angle() + PI / 2.0 if sees else heading, TURRET * dt)
+			_strafe(world, sees, 1.0, dt)
+		else:
+			speed = _move(world, sees, dt)
+		_choose(world)
+		_waiting = _waiting + dt if attacking and act == "" else 0.0
+		if _waiting > (PATIENCE if sees else 1.5):   # it can't get at you, so somebody else may
+			world.end_robot_turn(self)
+			cool = 0.8
+	if kind.has("fixed"):
+		guns = heading
 	busy = attacking or act != ""
-	pos += Vector2.UP.rotated(heading) * speed * dt
+	pos += (_drift if kind.has("strafe") else Vector2.UP.rotated(heading) * speed) * dt
 	for r in world.robots:       # they don't walk through each other
 		if r != self and r.hp > 0 and r.pos.distance_to(pos) < r.radius + radius + 8.0:
 			pos += (pos - r.pos).normalized() * 60.0 * dt
@@ -108,8 +128,9 @@ func step(world: World, dt: float) -> void:
 		_finish(world)
 		dazed = kind.dazed
 		world.event.emit("boom", pos + Vector2(0, -radius).rotated(heading), 0.7)
-	elif free.distance_to(pos) > 0.5 and kind.has("arcs"):
+	elif free.distance_to(pos) > 0.5 and _flip <= 0.0:
 		_side = -_side
+		_flip = 0.8
 	pos = free
 	_step_legs(world, (pos - before) / dt, dt)
 
@@ -134,20 +155,69 @@ func _move(world: World, sees: bool, dt: float) -> float:
 		return _follow(away, dt)
 	if far > place + 50.0 or (not sees and far > 60.0 and (hunts or not kind.has("shy"))):
 		return _follow(_known, dt)
-	if kind.has("arcs"):         # it walks past you and keeps one side toward you
-		_turn(_off(_known) - deg_to_rad(kind.arcs[0 if _side < 0.0 else 1]), 1.0, dt)
-		return kind.pace * 0.75
 	_turn(_off(_known), 1.0, dt)
 	return 0.0
 
 
-func _follow(to: Vector2, dt: float) -> float:
+## Walks in any direction: up to you, back when you are too close, and otherwise around you. It looks ahead, so
+## it turns around before it meets a wall. Its body turns to you, or shows you the side that its guns are on.
+func _strafe(world: World, sees: bool, part: float, dt: float) -> void:
+	var to := _known - pos
+	var far := to.length()
+	var on := to.normalized() if far > 1.0 else Vector2.UP
+	var place: float = kind.near if attacking or not hunts else kind.hold
+	var way := Vector2.ZERO
+	if far > place + 50.0 or (not sees and far > 90.0):
+		way = _toward(_known)
+	else:
+		var closer := clampf((far - place) / 60.0, -1.0, 1.0)
+		for side: float in [_side, -_side, 0.0]:
+			for lean: float in [closer, 0.0, -signf(closer)]:
+				var out := (on.orthogonal() * side + on * lean).limit_length(1.0)
+				if way == Vector2.ZERO and out.length() > 0.4 and _clear(world, out):
+					way = out
+					if side == -_side and _flip <= 0.0:
+						_side = side
+						_flip = 0.8
+		if way == Vector2.ZERO:
+			way = _toward(_nav.near(pos + on * 60.0))
+	_drift = _drift.move_toward(way * kind.pace * part, kind.pace * 5.0 * dt)
+	var face := (_drift if far > place + 160.0 or not sees else to).angle() + PI / 2.0
+	if kind.has("arcs") and sees:
+		var best := INF
+		for a: float in kind.arcs:
+			var off := angle_difference(heading, to.angle() + PI / 2.0 - deg_to_rad(a))
+			if absf(off) < absf(best):
+				best = off
+		face = heading + best
+	_turn(angle_difference(heading, face), 1.0, dt)
+
+
+func _clear(world: World, way: Vector2) -> bool:
+	for far: float in [0.5, 1.0]:
+		var at := pos + way.normalized() * (radius + 26.0) * far
+		if world.clear_of(at, radius) != at or at.clamp(Vector2.ONE * (radius + 10.0), world.size - Vector2.ONE * (radius + 10.0)) != at:
+			return false
+	return true
+
+
+## The first step of the way there
+func _toward(to: Vector2) -> Vector2:
+	var at := _step_to(to)
+	return Vector2.ZERO if pos.distance_to(at) < 8.0 else (at - pos).normalized()
+
+
+func _step_to(to: Vector2) -> Vector2:
 	if _path_age > 0.4:
 		_path = _nav.path(pos, to)
 		_path_age = 0.0
 	while _path.size() > 1 and pos.distance_to(_path[0]) < 36.0:
 		_path.remove_at(0)
-	var at := _path[0] if _path.size() > 0 else to
+	return _path[0] if _path.size() > 0 else to
+
+
+func _follow(to: Vector2, dt: float) -> float:
+	var at := _step_to(to)
 	if pos.distance_to(at) < 12.0:
 		return 0.0
 	var off := _off(at)
@@ -163,8 +233,11 @@ func _smash(world: World) -> void:
 
 # ---- Attacking
 
-func _choose(world: World, sees: bool) -> void:
-	if cool > 0.0 or (hunts and not world.may_attack(self)):
+func _choose(world: World) -> void:
+	if cool > 0.0:
+		return
+	wants = _aware > 0.0 or (kind.attacks[0] == "lob" and _known_age < 1.5)
+	if hunts and (not (wants or attacking) or not world.may_attack(self)):
 		return
 	var what: String = kind.attacks[_next % kind.attacks.size()]
 	var far := pos.distance_to(_known)
@@ -210,7 +283,7 @@ func _guns(world: World, prey: World.Craft, sees: bool, dt: float) -> float:
 	if sees:
 		guns = rotate_toward(guns, (prey.pos - pos).angle() + PI / 2.0, 0.6 * dt)
 	var wide: float = kind.get("wide", PI / 4.0)
-	guns = heading + _fires + clampf(angle_difference(heading + _fires, guns), -wide, wide)
+	guns = heading if kind.has("fixed") else heading + _fires + clampf(angle_difference(heading + _fires, guns), -wide, wide)
 	if time >= STEADY + _done * kind.gap:
 		_done += 1
 		loud = World.LOUD
@@ -220,7 +293,9 @@ func _guns(world: World, prey: World.Craft, sees: bool, dt: float) -> float:
 		world.event.emit("cannon", pos, 1.0)
 		if _done >= kind.volleys:
 			_finish(world)
-	return kind.pace * 0.4 if kind.has("arcs") else 0.0
+	if kind.has("strafe"):
+		_strafe(world, sees, 0.5, dt)
+	return 0.0
 
 
 ## It stops, turns to you, and runs. Once it runs it hardly turns.
@@ -298,21 +373,30 @@ func stops(way: Vector2) -> bool:
 	return kind.plate >= 1.0 or _block
 
 
-## A foot steps when the body has moved on, and never next to another one that is in the air.
+## A foot steps when the body has moved on. The one that is furthest behind goes first, and it waits while the ones
+## next to it are in the air, unless it is stretched. No foot ever stays further behind than its leg is long.
 func _step_legs(world: World, speed: Vector2, dt: float) -> void:
+	var reach := radius * 0.9 + 6.0
+	var quick := clampf(radius * 0.7 / maxf(speed.length(), 1.0), 0.07, 0.18)
+	var late := -1
+	var most := maxf(5.0, radius * 0.4)
 	for i in legs.size():
 		var l := legs[i]
 		var at := pos + home(i).rotated(heading)
 		if l.swing < 1.0:
-			l.swing = minf(1.0, l.swing + dt / 0.18)
-			l.foot = l.from.lerp(at + speed * 0.14, smoothstep(0.0, 1.0, l.swing))
+			l.swing = minf(1.0, l.swing + dt / quick)
+			l.foot = l.from.lerp(at + (speed * 0.1).limit_length(reach * 0.5), smoothstep(0.0, 1.0, l.swing))
 			if l.swing == 1.0 and radius > 24.0:
 				world.event.emit("step", l.foot, 1.0)
-		elif l.foot.distance_to(at) > maxf(7.0, radius * 0.5):
+		elif l.foot.distance_to(at) > most:
 			var free := true
 			for o: int in [i - 2, i + 2, i + (1 if i % 2 == 0 else -1)]:
 				if o >= 0 and o < legs.size() and legs[o].swing < 1.0:
 					free = false
-			if free:
-				l.from = l.foot
-				l.swing = 0.0
+			if free or l.foot.distance_to(at) > reach * 0.7:
+				late = i
+				most = l.foot.distance_to(at)
+		l.foot = at + (l.foot - at).limit_length(reach)
+	if late >= 0:
+		legs[late].from = legs[late].foot
+		legs[late].swing = 0.0

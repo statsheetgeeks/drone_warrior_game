@@ -47,7 +47,7 @@
 		{"mite": 5, "buckler": 2},
 		{"mite": 8, "thumper": 3}
 	],
-	"attackers": 3,
+	"attackers": 2,
 	"roles": true,
-	"pace": 2.0
+	"pace": 1.5
 }

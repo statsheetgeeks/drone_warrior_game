@@ -56,7 +56,7 @@
 		{"mite": 6, "buckler": 2},
 		{"tusk": 3, "mite": 5}
 	],
-	"attackers": 3,
+	"attackers": 2,
 	"roles": true,
 	"pace": 2.0
 }

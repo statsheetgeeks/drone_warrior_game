@@ -6,7 +6,7 @@
 	"size": [1200, 1500],
 	"start": [600, 1410],
 	"about": "A town of steel boxes, with streets just wide enough.",
-	"tip": "In a narrow street a Scuttler can't turn its side to you.",
+	"tip": "In a narrow street a Scuttler can't circle you.",
 	"light": "dawn",
 	"roads": [],
 	"blocks": [
