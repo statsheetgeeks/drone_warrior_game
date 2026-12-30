@@ -26,9 +26,10 @@
 	"doors": [[500, 60], [60, 460], [940, 460], [60, 870], [940, 870]],
 	"robots": [],
 	"waves": [
-		{"buckler": 1},
 		{"buckler": 2},
-		{"buckler": 2}
+		{"buckler": 2},
+		{"buckler": 3}
 	],
-	"attackers": 2
+	"attackers": 2,
+	"pace": 1.5
 }

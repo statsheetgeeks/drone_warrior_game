@@ -151,6 +151,17 @@ function adder(withBlades) {   // Viper with a blunt head and one engine
   add(g, slab(mirror([[2, -19], [6, -12], [7.5, 0], [3, 13]]), 5, 1.2), 'black', 0, 0, 0); add(g, slab(mirror([[.8, -13], [3.4, -5], [1.2, 8]]), 2.2, .6), 'rust', 0, 5.8, 0);
   for (const s of [-1, 1]) { add(g, box(1.5, 1.3, 6, .4), 'red', s * 3, 6.6, -9, 0, s * -.35, 0); add(g, cyl(1.1, 1.1, 10), 'steel', s * 4.5, 2, -14, Math.PI / 2); } return g;
 }
+function cobra(withBlades) {   // heavy, with a spread hood and a mortar on its back
+  const g = new THREE.Group(); rotors(g, [[-22, -8, 10], [22, -8, 10], [-15, 19, 9], [15, 19, 9]], 'black', 'rust', withBlades);
+  add(g, slab(mirror([[3, -25], [12, -17], [16, -5], [9, 6], [7, 20]]), 7, 1.8), 'black', 0, 0, 0); add(g, slab(mirror([[2, -20], [9, -14], [11.5, -5], [5, 3]]), 2.6, .8), 'rust', 0, 8, 0);
+  for (const s of [-1, 1]) { add(g, ring(3, 1), 'gold', s * 6, 11.4, -8); add(g, box(1.8, 1.4, 5, .5), 'red', s * 2.6, 10.6, -19, 0, s * -.4, 0); }
+  add(g, cyl(5.6, 6.4, 9), 'steel', 0, 11, 7); add(g, cyl(4, 4, 1.4), 'char', 0, 15.6, 7); add(g, ring(5.2, .9), 'hot', 0, 15.8, 7); return g;
+}
+function boa(withBlades) {   // a coil around a glowing eye
+  const g = new THREE.Group(); rotors(g, [[-16, -10, 8], [16, -10, 8], [0, 18, 8]], 'black', 'rust', withBlades);
+  add(g, ring(11, 3.6), 'black', 0, 3, 0); add(g, ring(6, 2.8), 'rust', 0, 6, 0); for (let i = 0; i < 9; i++) add(g, box(3.2, 1.2, 3.2, .4), i % 2 ? 'gold' : 'rust', Math.sin(i * .698) * 11, 6.6, Math.cos(i * .698) * 11, 0, i * .698, 0);
+  add(g, new THREE.SphereGeometry(3.4, 20, 14), 'cyan', 0, 8, 0); add(g, slab(mirror([[1.4, -20], [4, -15], [3, -10]]), 4, 1), 'black', 0, 3, 0); for (const s of [-1, 1]) add(g, new THREE.SphereGeometry(1.1, 12, 8), 'red', s * 2, 8, -15); return g;
+}
 function mine() {
   const g = new THREE.Group(); add(g, cyl(7, 8, 4), 'char'); add(g, new THREE.SphereGeometry(5, 24, 16), 'iron', 0, 2, 0); add(g, ring(7.2, .9), 'hazard', 0, 2, 0);
   for (let i = 0; i < 6; i++) add(g, cyl(.8, 1.2, 5), 'steel', Math.sin(i * 1.047) * 8.5, 1, Math.cos(i * 1.047) * 8.5, Math.PI / 2, 0, -i * 1.047); add(g, new THREE.SphereGeometry(2, 16, 12), 'red', 0, 7, 0); return g;
@@ -212,8 +223,8 @@ function walker() {   // the whole robot, for the title page
   }
   return g;
 }
-const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, mine, tree, hull, turret, thigh, shin, foot, wreck, repair };
-const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36 };
+const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, cobra, boa, mine, tree, hull, turret, thigh, shin, foot, wreck, repair };
+const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, cobra: 76, boa: 62, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36 };
 
 function stage(w, h, bright = 1.25) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });

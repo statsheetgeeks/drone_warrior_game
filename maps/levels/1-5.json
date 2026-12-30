@@ -41,5 +41,6 @@
 	],
 	"boss": "gnat",
 	"calls": {"midge": 2},
-	"attackers": 2
+	"attackers": 2,
+	"pace": 0.5
 }

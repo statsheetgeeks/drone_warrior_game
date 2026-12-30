@@ -57,11 +57,21 @@ class Craft:
 	var seen_age := 99.0
 	var plate := false              ## its front plate stopped the last bullet, so the next one gets through
 	var mending: Craft = null       ## the drone it is repairing
-	var warn := 0.0                 ## how long it has been glowing before a burst
+	var fired := 0                  ## how many times it has fired
+	var shield := 0.0               ## seconds left during which a Boa protects it
 	var rush := false               ## it is flying into you on purpose
 	var wants := false              ## it would like a turn to attack
 	var attacking := false          ## it has one
 	var last_turn := -99.0          ## when its last turn ended
+
+## A shot that flies over the walls and bursts where it lands
+class Lob:
+	var from := Vector2.ZERO
+	var to := Vector2.ZERO
+	var age := 0.0
+	var flight := 1.0
+	var r := 0.0
+	var power := 0
 
 class Mine:
 	var pos := Vector2.ZERO
@@ -125,10 +135,12 @@ var waves: Array = []              ## who comes in each wave: {type: how many}
 var wave := 0                      ## how many waves have come
 var doors: Array[Vector2] = []     ## where enemies come in
 var mines: Array[Mine] = []
+var lobs: Array[Lob] = []
 var boss: Craft
 var nav: Nav                       ## one map of the ways around the walls, shared by every pilot in a level
 var attackers := 2                 ## how many enemies may attack at the same time
 var roles := false                 ## attackers work together: one in front, the next from the side
+var pace := 1.0                    ## how often enemies attack: 2 is twice as often
 var _turn_wait := 0.0              ## seconds until the next turn can start
 var _info: Dictionary
 var _coming: Array = []            ## enemies on their way in: [type, where, seconds left]
@@ -183,6 +195,7 @@ func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 		waves = map.waves
 		attackers = map.get("attackers", 2)
 		roles = map.get("roles", false)
+		pace = map.get("pace", 1.0)
 
 
 func _add_block(rect: Rect2, info := {}) -> void:
@@ -249,6 +262,7 @@ func step(dt: float) -> void:
 	_step_repairs()
 	if level and not won and not lost:
 		_step_mines(dt)
+		_step_lobs(dt)
 		_step_waves(dt)
 	if not won and not lost and not duel:
 		_send(dt)
@@ -380,7 +394,7 @@ func _step_shots(dt: float) -> void:
 			# Your own drone is a little harder to hit than it looks, which feels fair
 			if c.hp > 0 and c.team != s.team and c.pos.distance_to(s.pos) < (13.0 if c == you else c.kind.r + 3.0):
 				s.gone = true
-				if _plated(c, s):
+				if c.shield > 0.0 or _plated(c, s):
 					event.emit("chip", s.pos, 1.0)
 					break
 				_hurt(c, s.power, s.pos)
@@ -539,16 +553,6 @@ func _guns(c: Craft, dt: float) -> void:
 			_fire(c)
 			c.cool = kind.reload
 		return
-	if kind.has("warn") and c.burst == 0:
-		if c.warn > 0.0 or ready:
-			if c.warn == 0.0:
-				event.emit("warn", c.pos, 1.0)
-			c.warn += dt
-			c.loud = LOUD   # the glow shows through the leaves
-			if c.warn < kind.warn:
-				return
-			c.warn = 0.0
-			ready = true
 	if c.burst > 0:
 		if c.cool <= 0.0:
 			c.burst -= 1
@@ -563,6 +567,7 @@ func _guns(c: Craft, dt: float) -> void:
 func _fire(c: Craft) -> void:
 	c.muzzle = 0.05
 	c.loud = LOUD
+	c.fired += 1
 	for side: float in c.kind.guns:
 		for fan: float in c.kind.get("fan", [0.0]):
 			shoot(c.pos + Vector2(side, -c.kind.nose).rotated(c.aim), c.aim + fan, c.kind.bullet, c.team, c.type, c.kind.power, c.kind.get("reach", 0.0))
@@ -709,7 +714,7 @@ func _step_turns(dt: float) -> void:
 			next = c
 	if next:
 		next.attacking = true
-		_turn_wait = 0.6
+		_turn_wait = 0.6 / pace
 
 
 func attackers_now() -> int:
@@ -720,7 +725,7 @@ func end_turn(c: Craft) -> void:
 	if c.attacking:
 		c.attacking = false
 		c.last_turn = time
-		_turn_wait = 0.5
+		_turn_wait = 0.5 / pace
 
 
 ## Enemy drones that attack, unlike the ones that only support
@@ -823,6 +828,7 @@ func hatch(type: String, at: Vector2) -> void:
 func _win() -> void:
 	won = true
 	mines.clear()
+	lobs.clear()
 	for s in shots:
 		s.gone = true
 	event.emit("won", _last, 1.0)
@@ -833,6 +839,34 @@ func lay_mine(at: Vector2, power: int) -> void:
 	m.pos = at
 	m.power = power
 	mines.append(m)
+
+
+## Send a shot over the walls. It lands on this place after a while, wherever you are by then.
+func lob(c: Craft, to: Vector2) -> void:
+	var l := Lob.new()
+	l.from = c.pos
+	l.to = to.clamp(Vector2(EDGE, EDGE), size - Vector2(EDGE, EDGE))
+	l.flight = c.kind.lob
+	l.r = c.kind.burst_r
+	l.power = c.kind.power
+	lobs.append(l)
+	c.fired += 1
+	c.muzzle = 0.08
+	c.loud = LOUD
+	event.emit("cannon", c.pos, 1.0)
+
+
+func _step_lobs(dt: float) -> void:
+	for c in crafts:
+		c.shield = maxf(0.0, c.shield - dt)
+	for l: Lob in lobs.duplicate():
+		l.age += dt
+		if l.age < l.flight:
+			continue
+		lobs.erase(l)
+		event.emit("boom", l.to, 1.6)
+		if you.hp > 0 and you.pos.distance_to(l.to) < l.r + 6.0:
+			_hurt(you, l.power, l.to)
 
 
 func _step_mines(dt: float) -> void:

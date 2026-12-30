@@ -47,10 +47,11 @@
 	],
 	"waves": [
 		{"adder": 2},
-		{"adder": 2, "hound": 2}
+		{"cobra": 1, "boa": 1}
 	],
 	"boss": "viper",
 	"calls": {"adder": 1},
-	"attackers": 3,
-	"roles": true
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.5
 }

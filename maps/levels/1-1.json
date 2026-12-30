@@ -26,8 +26,9 @@
 	"doors": [[480, 60], [60, 450], [900, 450], [60, 800], [900, 800]],
 	"robots": [],
 	"waves": [
-		{"midge": 2},
-		{"midge": 4}
+		{"midge": 3},
+		{"midge": 5}
 	],
-	"attackers": 1
+	"attackers": 1,
+	"pace": 1.0
 }

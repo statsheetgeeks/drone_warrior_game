@@ -5,8 +5,8 @@
 	"name": "Assembly Line",
 	"size": [1050, 1500],
 	"start": [525, 1425],
-	"about": "Where they are built. Bucklers block the halls while Menders patch them up.",
-	"tip": "Use the gates to split them up. They blink before they shut.",
+	"about": "Where they are built. The first Cobras lob their shots over the walls.",
+	"tip": "A wall won't save you from a Cobra. Leave the red circle.",
 	"neon": "ffb02e",
 	"roads": [],
 	"blocks": [
@@ -44,10 +44,11 @@
 		{"kind": "warden", "route": [[75, 825], [75, 675], [975, 675], [975, 825], [975, 675], [75, 675]]}
 	],
 	"waves": [
-		{"buckler": 1, "mender": 1},
-		{"adder": 2, "mender": 1},
-		{"buckler": 2, "adder": 1}
+		{"adder": 2},
+		{"cobra": 1, "adder": 1},
+		{"cobra": 2}
 	],
 	"attackers": 2,
-	"roles": true
+	"roles": true,
+	"pace": 0.85
 }

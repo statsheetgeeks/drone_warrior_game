@@ -13,8 +13,8 @@ const DRONES := {
 		"range": 235.0, "hold": 330.0, "rest": 3.0, "weave": 0.4, "wits": 0.4, "miss": 0.1, "lead": 0.4, "dodge": 0.0, "breaks": 0, "support": true,
 	},
 	"buckler": {
-		"about": "A small Bulwark. Its front plate stops half your bullets, so get beside it.",
-		"range": 170.0, "hold": 270.0, "rest": 2.6, "weave": 0.3, "wits": 0.4, "miss": 0.06, "lead": 0.3, "dodge": 0.0,
+		"about": "A small Bulwark. It pushes forward behind a plate that stops half your bullets. Get beside it.",
+		"range": 150.0, "hold": 205.0, "rest": 1.3, "weave": 0.25, "wits": 0.3, "miss": 0.06, "lead": 0.3, "dodge": 0.0, "breaks": 0, "steady": true,
 	},
 	"mender": {
 		"about": "Repairs the others with a green beam, and hurt ones run to it. Shoot it first.",
@@ -33,12 +33,20 @@ const DRONES := {
 		"range": 320.0, "hold": 390.0, "rest": 2.4, "weave": 0.4, "wits": 0.4, "miss": 0.05, "lead": 0.5, "dodge": 0.0,
 	},
 	"hound": {
-		"about": "Has no gun. It glows, then flies straight at you. Step aside and shoot it as it passes.",
+		"about": "Has no gun. It stops for a moment, then flies straight at you. Step aside and shoot it as it passes.",
 		"range": 230.0, "hold": 320.0, "rest": 3.0, "weave": 0.5, "wits": 0.3, "miss": 0.0, "lead": 0.0, "dodge": 0.0, "breaks": 0,
 	},
 	"adder": {
 		"about": "A young Viper. It works with the others: one in front, one from the side.",
 		"range": 215.0, "hold": 310.0, "rest": 2.3, "weave": 0.85, "wits": 0.35, "miss": 0.1, "lead": 0.5, "dodge": 0.25,
+	},
+	"cobra": {
+		"about": "Big and slow. Its shot flies over walls and bursts wide. Leave the red circle before it lands.",
+		"range": 290.0, "hold": 340.0, "rest": 2.2, "weave": 0.3, "wits": 0.4, "miss": 0.0, "lead": 0.35, "dodge": 0.0, "breaks": 0,
+	},
+	"boa": {
+		"about": "Hugs a friend, and nothing can hurt that friend for 4 seconds. Shoot the Boa first.",
+		"range": 210.0, "hold": 300.0, "rest": 2.4, "weave": 0.7, "wits": 0.4, "miss": 0.12, "lead": 0.3, "dodge": 0.2, "breaks": 0, "support": true,
 	},
 }
 
@@ -46,25 +54,25 @@ const DRONES := {
 ## are their own here. In a head-to-head battle they are still the drones in drones.gd and rivals.gd.
 const BOSSES := {
 	"gnat": {
-		"kind": {"armor": 85, "ahead": 205.0, "sideways": 175.0, "backward": 150.0, "push": 700.0, "sight": 290.0,
-			"bullet": 225.0, "power": 5, "reach": 330.0, "warn": 0.45, "burst": 4, "gap": 0.14, "reload": 1.5},
+		"kind": {"armor": 110, "ahead": 205.0, "sideways": 175.0, "backward": 150.0, "push": 700.0, "sight": 290.0,
+			"bullet": 225.0, "power": 5, "reach": 330.0, "burst": 4, "gap": 0.14, "reload": 1.5},
 		"range": 205.0, "hold": 320.0, "rest": 1.9, "weave": 1.0, "wits": 0.35, "miss": 0.12, "lead": 0.3, "dodge": 0.1,
 	},
 	"bulwark": {
-		"kind": {"armor": 145, "sight": 270.0, "bullet": 200.0, "power": 8, "reach": 320.0, "warn": 0.65, "reload": 1.7,
+		"kind": {"armor": 185, "sight": 270.0, "bullet": 200.0, "power": 8, "reach": 320.0, "reload": 1.7,
 			"fan": [-0.52, -0.26, 0.0, 0.26, 0.52]},
 		"range": 180.0, "hold": 250.0, "rest": 1.7, "weave": 0.35, "wits": 0.35, "miss": 0.05, "lead": 0.3, "dodge": 0.0,
 	},
 	"mantis": {
-		"kind": {"armor": 75, "ahead": 190.0, "bullet": 270.0, "power": 5, "burst": 3, "warn": 0.5, "gap": 0.13},
+		"kind": {"armor": 90, "ahead": 190.0, "bullet": 270.0, "power": 5, "burst": 3, "gap": 0.13},
 		"range": 210.0, "hold": 310.0, "rest": 2.4, "weave": 0.7, "wits": 0.35, "miss": 0.1, "lead": 0.5, "dodge": 0.25, "hides": true, "breaks": 2,
 	},
 	"longbow": {
-		"kind": {"armor": 90, "power": 24, "charge": 1.2, "reload": 1.6},
+		"kind": {"armor": 115, "power": 24, "charge": 1.2, "reload": 1.6},
 		"range": 360.0, "hold": 420.0, "rest": 1.6, "weave": 0.45, "wits": 0.35, "miss": 0.03, "lead": 0.6, "dodge": 0.15,
 	},
 	"viper": {
-		"kind": {"armor": 100, "ahead": 200.0, "sideways": 165.0, "bullet": 285.0, "power": 2, "warn": 0.45, "burst": 5, "gap": 0.14, "reload": 1.5},
+		"kind": {"armor": 145, "ahead": 200.0, "sideways": 165.0, "bullet": 285.0, "power": 2, "burst": 5, "gap": 0.14, "reload": 1.5},
 		"range": 225.0, "hold": 320.0, "rest": 1.7, "weave": 0.9, "wits": 0.3, "miss": 0.09, "lead": 0.6, "dodge": 0.45, "breaks": 2,
 	},
 }
@@ -78,27 +86,27 @@ const BOSSES := {
 const ROBOTS := {
 	"runner": {
 		"name": "Runner", "about": "A light, quick robot with a stinging gun, like Gnat.",
-		"size": 0.62, "hp": 45, "pace": 62.0, "range": 270.0, "aim": 0.9, "volleys": 3, "rest": 2.4,
+		"size": 0.62, "hp": 55, "pace": 62.0, "range": 270.0, "aim": 0.9, "volleys": 3, "rest": 2.4,
 		"bullet": 200.0, "power": 3, "reach": 330.0, "tint": Color(1.5, 1.35, 0.7),
 	},
 	"crusher": {
 		"name": "Crusher", "about": "A heavy robot with a scatter gun, like Bulwark. Get behind it.",
-		"size": 0.95, "hp": 123, "pace": 24.0, "range": 290.0, "aim": 1.1, "volleys": 3, "rest": 2.8,
+		"size": 0.95, "hp": 150, "pace": 24.0, "range": 290.0, "aim": 1.1, "volleys": 3, "rest": 2.8,
 		"bullet": 190.0, "power": 5, "reach": 340.0, "fan": [-0.28, 0.0, 0.28], "tint": Color(0.75, 0.95, 1.25),
 	},
 	"stalker": {
 		"name": "Stalker", "about": "Waits under the trees, like Mantis. Its red beams give it away.",
-		"size": 0.72, "hp": 70, "pace": 38.0, "range": 250.0, "aim": 1.0, "volleys": 3, "rest": 2.6,
+		"size": 0.72, "hp": 85, "pace": 38.0, "range": 250.0, "aim": 1.0, "volleys": 3, "rest": 2.6,
 		"bullet": 210.0, "power": 4, "reach": 320.0, "hides": true, "tint": Color(0.75, 1.25, 0.65),
 	},
 	"ranger": {
 		"name": "Ranger", "about": "A walking sniper, like Longbow. Come close, or stay behind a rock.",
-		"size": 0.78, "hp": 70, "pace": 30.0, "range": 540.0, "aim": 1.4, "volleys": 1, "rest": 2.8,
+		"size": 0.78, "hp": 85, "pace": 30.0, "range": 540.0, "aim": 1.4, "volleys": 1, "rest": 2.8,
 		"bullet": 600.0, "power": 8, "reach": 640.0, "tint": Color(1.15, 0.8, 1.45),
 	},
 	"warden": {
 		"name": "Warden", "about": "The Grid's own guard. Quick to aim, and it fires long bursts.",
-		"size": 0.7, "hp": 78, "pace": 46.0, "range": 330.0, "aim": 0.95, "volleys": 4, "rest": 2.5,
+		"size": 0.7, "hp": 95, "pace": 46.0, "range": 330.0, "aim": 0.95, "volleys": 4, "rest": 2.5,
 		"bullet": 215.0, "power": 3, "reach": 390.0, "tint": Color(1.35, 0.75, 0.75),
 	},
 }
@@ -136,6 +144,10 @@ static func pilot(type: String, rng: RandomNumberGenerator) -> Brain:
 		return Crew.Rammer.new(rng, style(type))
 	if what.has("mend"):
 		return Crew.Mender.new(rng, style(type))
+	if what.has("shield"):
+		return Crew.Hugger.new(rng, style(type))
+	if what.has("lob"):
+		return Crew.Lobber.new(rng, style(type))
 	if what.has("brood"):
 		return Crew.Carrier.new(rng, style(type))
 	if what.has("mine"):

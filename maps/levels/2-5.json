@@ -39,5 +39,6 @@
 	],
 	"boss": "bulwark",
 	"calls": {"mender": 1},
-	"attackers": 2
+	"attackers": 2,
+	"pace": 0.66
 }

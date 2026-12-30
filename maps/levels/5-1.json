@@ -34,10 +34,11 @@
 	"doors": [[75, 75], [525, 75], [975, 75], [75, 675], [975, 675]],
 	"robots": [],
 	"waves": [
-		{"adder": 1, "midge": 2},
-		{"adder": 2, "midge": 2},
-		{"adder": 3, "midge": 1}
+		{"adder": 2},
+		{"adder": 3},
+		{"adder": 3}
 	],
 	"attackers": 2,
-	"roles": true
+	"roles": true,
+	"pace": 0.66
 }

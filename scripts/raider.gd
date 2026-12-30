@@ -2,13 +2,14 @@ class_name Raider extends Duelist
 ## Flies an enemy in the story. Unlike a duelist, it is part of a group with a plan:
 ##   1. It holds its distance until world.gd gives it a turn. Only a few enemies have a turn at the same time.
 ##   2. It takes up a place at its own range, and backs off if you come closer.
-##   3. It glows for a moment, fires one burst, and hardly turns while it does, so that you can slide away.
+##   3. It fires one burst, and hardly turns while it does, so that you can slide away.
 ##   4. It pulls back to reload, and the turn goes to another one.
 ## When it is badly hurt it breaks off and hides, or goes to a Mender. In levels with "roles", one attacker keeps
 ## you busy from the front while the next one comes in from the side.
 ## The words in troops.gd that only a raider knows:
 ##   hold      how far away it waits          rest      seconds between its attacks
 ##   breaks    how often it runs when hurt    support   it leaves the attacking to others while it can
+##   steady    it comes straight at you and keeps its front to you, even while it waits
 
 enum Mode {HOLD, CLOSE_IN, STRIKE}
 const TURN := 7.0              ## seconds it may take to line up before the turn goes to someone else
@@ -21,6 +22,7 @@ var mode := Mode.HOLD
 var _rest := 0.0
 var _turn_left := 0.0
 var _bursts := 0               ## how many more bursts it fires in this turn
+var _count := 0                ## how often it had fired when it began to line up
 var _around := false           ## it is flying around to your side before it fires
 var _broke := 0                ## how often it has run away
 var _hiding := 0.0
@@ -79,7 +81,6 @@ func _maybe_break_off(world: World, me: World.Craft) -> void:
 
 func _leave(world: World, me: World.Craft) -> void:
 	mode = Mode.HOLD
-	me.warn = 0.0
 	me.burst = 0
 	me.charge = 0.0
 	_stay = Vector2.INF
@@ -93,6 +94,7 @@ func _hold(world: World, me: World.Craft, at: Vector2, sees: bool) -> void:
 	if me.attacking:
 		mode = Mode.CLOSE_IN
 		_turn_left = TURN
+		_count = me.fired
 		_cramped = 0.0
 		_bursts = 2 if world.roles and world.attackers_now() == 1 and world.fighters_left() > 1 else 1
 		look = _way_in(world, me, at)
@@ -111,7 +113,8 @@ func _hold(world: World, me: World.Craft, at: Vector2, sees: bool) -> void:
 	if _flip <= 0.0 or (me.vel.length() < 20.0 and _flip < 1.5):
 		way = -way
 		_flip = _rng.randf_range(2.5, 5.0)
-	var out := (me.pos - at).angle() + way * 0.35
+	var steady: bool = style.get("steady", false)
+	var out := (me.pos - at).angle() + way * (0.12 if steady else 0.35)
 	_head_for(world, me, _place(world, at, out, style.hold), 0.75)
 
 
@@ -151,13 +154,13 @@ func _close_in(world: World, me: World.Craft, prey: World.Craft, at: Vector2, se
 	var room: bool = far > style.range * 0.6 or _cramped > 1.2
 	var in_view: bool = absf(off.x) < SIDE + 25.0 or me.kind.has("charge")
 	me.trigger = me.trigger and not _around and room and in_view and far < style.range * 1.3 and _aware >= style.wits
-	if not me.kind.has("ram") and (me.warn > 0.0 or me.charge > 0.0 or me.burst > 0):
+	if me.fired > _count or me.charge > 0.0:
 		mode = Mode.STRIKE
 
 
-## One burst. What it aims at is nearly settled when it starts to glow.
+## One burst. What it aims at is nearly settled when it starts.
 func _strike(world: World, me: World.Craft, prey: World.Craft) -> void:
-	var busy := me.warn > 0.0 or me.charge > 0.0 or me.burst > 0
+	var busy := me.charge > 0.0 or me.burst > 0
 	if busy:
 		_aim(me, prey, false)
 		if not me.kind.has("charge"):
@@ -170,8 +173,9 @@ func _strike(world: World, me: World.Craft, prey: World.Craft) -> void:
 	if _bursts > 0 and me.attacking:
 		mode = Mode.CLOSE_IN
 		_turn_left = TURN
+		_count = me.fired
 		return
-	_rest = style.rest * _rng.randf_range(0.85, 1.2)
+	_rest = style.rest / world.pace * _rng.randf_range(0.85, 1.2)
 	_leave(world, me)
 
 

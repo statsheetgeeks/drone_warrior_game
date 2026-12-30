@@ -5,8 +5,8 @@
 	"name": "The Core",
 	"size": [1200, 1500],
 	"start": [675, 1425],
-	"about": "The machine at the heart of the Grid. Every boss has sent someone.",
-	"tip": "Sort out who matters: Mender, Sower, then the rest.",
+	"about": "The machine at the heart of the Grid, with all of Viper's army around it.",
+	"tip": "Boa first, then the Cobra, then the Adders.",
 	"neon": "6ff0a0",
 	"roads": [],
 	"blocks": [
@@ -46,10 +46,11 @@
 		{"kind": "warden", "route": [[75, 1125], [75, 975], [225, 975], [225, 1125], [1125, 1125], [225, 1125], [225, 975], [75, 975]]}
 	],
 	"waves": [
-		{"nymph": 2, "adder": 1},
-		{"hive": 1, "buckler": 1},
-		{"adder": 2, "sower": 1, "dart": 1}
+		{"adder": 1, "boa": 1},
+		{"cobra": 1, "adder": 1},
+		{"cobra": 1, "adder": 1, "boa": 1}
 	],
-	"attackers": 3,
-	"roles": true
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.8
 }

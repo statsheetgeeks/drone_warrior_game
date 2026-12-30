@@ -40,5 +40,6 @@
 		{"buckler": 1, "mender": 1},
 		{"buckler": 2, "mender": 1}
 	],
-	"attackers": 2
+	"attackers": 2,
+	"pace": 0.6
 }

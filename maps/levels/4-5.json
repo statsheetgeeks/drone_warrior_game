@@ -32,11 +32,12 @@
 		{"kind": "ranger", "route": [[480, 180], [820, 180]]}
 	],
 	"waves": [
-		{"dart": 2, "hound": 1},
-		{"hound": 3, "dart": 1}
+		{"dart": 2, "hound": 2},
+		{"hound": 3, "dart": 2}
 	],
 	"boss": "longbow",
-	"calls": {"hound": 2},
-	"attackers": 2,
-	"roles": true
+	"calls": {"hound": 3},
+	"attackers": 3,
+	"roles": true,
+	"pace": 1.7
 }

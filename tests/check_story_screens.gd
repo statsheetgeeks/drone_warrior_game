@@ -63,6 +63,8 @@ func _watch(id: String) -> void:
 	var took := 0
 	var last := 0
 	var boss := false
+	var lobbed := false
+	var hugged := false
 	for t in 60 * 150:
 		var w: World = main.world
 		if main.state != main.State.PLAY:
@@ -72,6 +74,14 @@ func _watch(id: String) -> void:
 			boss = true
 			await wait(30)
 			await shot("%s-boss" % id)
+		if not lobbed and w.lobs.any(func(l): return l.to.distance_to(w.you.pos) < 200.0):
+			lobbed = true
+			await wait(40)
+			await shot("%s-lob" % id)
+		if not hugged and w.crafts.any(func(c): return c.shield > 0.0 and c.pos.distance_to(w.you.pos) < 300.0):
+			hugged = true
+			await wait(10)
+			await shot("%s-shield" % id)
 		var foes := 0
 		for c in w.crafts:
 			foes += int(c != w.you and w.spots(w.you, c) and c.pos.distance_to(w.you.pos) < 330.0)

@@ -45,5 +45,6 @@
 		{"nymph": 4}
 	],
 	"attackers": 2,
-	"roles": true
+	"roles": true,
+	"pace": 1.2
 }

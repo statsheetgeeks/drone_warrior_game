@@ -215,6 +215,8 @@ func _level_hints() -> void:
 		_tell("repair", "Green arrows point to repairs.")
 	if world.you.covered:
 		_tell("cover", "You're hidden here until you fire. Your guns wait for your right thumb.")
+	if not world.lobs.is_empty():
+		_tell("lob", "A Cobra's shot lands in the red circle. Get out of it.")
 	if not world.mines.is_empty():
 		_tell("mine", "A blinking red light is a mine. Shoot it, or fly around.")
 
@@ -365,14 +367,14 @@ func _on_event(kind: String, at: Vector2, size: float) -> void:
 			_announce(world.boss.kind.name, Rivals.find(level.boss).title)
 		"calls": _tell("calls", "%s called for help!" % world.boss.kind.name)
 		"aim": sound.play("warn", far)
-		"warn": sound.play("warn", maxf(far, 0.35))
+		"rush": sound.play("warn", far)
 	match kind:
 		"hurt":
 			Input.vibrate_handheld(40)
 			if not calm and not world.duel:
 				_freeze = 0.06
 		"aim": _tell("beam", "Red beams mean it's about to fire. Slide sideways, or get behind something.")
-		"warn": _tell("glow", "An enemy that glows is about to fire. Slide sideways, then hit it while it reloads.")
+		"hug": _tell("hug", "A Boa is shielding its friend. Shoot the Boa, or wait until the shield fades.")
 		"lock": _tell("lock", "The radar is locked on. Nobody can hide now.")
 		"hit":
 			if not level and world.robots.any(func(r: Robot) -> bool: return r.hp > 0 and r.hp < Robot.HP - 25):

@@ -29,10 +29,11 @@
 	"doors": [[500, 60], [60, 80], [940, 80], [60, 880], [940, 900]],
 	"robots": [],
 	"waves": [
-		{"hound": 3},
-		{"dart": 2, "hound": 1},
-		{"dart": 2, "hound": 3}
+		{"hound": 4, "dart": 2},
+		{"dart": 4, "hound": 2},
+		{"dart": 4, "hound": 4}
 	],
-	"attackers": 2,
-	"roles": true
+	"attackers": 3,
+	"roles": true,
+	"pace": 1.5
 }

@@ -57,5 +57,6 @@
 	"boss": "mantis",
 	"calls": {"nymph": 1},
 	"attackers": 2,
-	"roles": true
+	"roles": true,
+	"pace": 1.0
 }

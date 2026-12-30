@@ -5,8 +5,8 @@
 	"name": "Crossfire",
 	"size": [1200, 1500],
 	"start": [525, 1425],
-	"about": "Two long halls meet in the middle, and a Dart waits at the end of each.",
-	"tip": "Don't stop in the crossing.",
+	"about": "Two long halls meet in the middle, and a Boa keeps the Adders safe there.",
+	"tip": "Shoot the Boa first, or wait until its shield fades.",
 	"neon": "c05cff",
 	"roads": [],
 	"blocks": [
@@ -45,10 +45,11 @@
 		{"kind": "warden", "route": [[225, 375], [225, 1125]]}
 	],
 	"waves": [
-		{"dart": 2},
-		{"hound": 3, "adder": 1},
-		{"dart": 2, "adder": 2}
+		{"adder": 2},
+		{"adder": 2, "boa": 1},
+		{"adder": 3, "boa": 1}
 	],
-	"attackers": 3,
-	"roles": true
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.75
 }

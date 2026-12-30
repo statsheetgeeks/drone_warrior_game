@@ -28,10 +28,11 @@
 		{"kind": "ranger", "route": [[400, 400], [880, 400]]}
 	],
 	"waves": [
-		{"dart": 3},
-		{"hound": 5},
-		{"dart": 3, "hound": 2}
+		{"dart": 3, "hound": 1},
+		{"hound": 5, "dart": 1},
+		{"dart": 4, "hound": 3}
 	],
-	"attackers": 2,
-	"roles": true
+	"attackers": 3,
+	"roles": true,
+	"pace": 2.2
 }

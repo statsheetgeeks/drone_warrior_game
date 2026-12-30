@@ -42,5 +42,6 @@
 		{"midge": 2, "hive": 1},
 		{"midge": 4}
 	],
-	"attackers": 2
+	"attackers": 2,
+	"pace": 1.0
 }

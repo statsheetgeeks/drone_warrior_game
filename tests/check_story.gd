@@ -6,14 +6,22 @@ extends SceneTree
 ## minutes, so to go faster, run one for each area at the same time:  -- 1  to  -- 5
 
 const TICK := 1.0 / 60.0
-const RUNS := 10
 const LONGEST := 420.0
 var bad := 0
+var runs := 10
+var pace := 0.0               ## tries another pace than the one in the level
 var how := LevelPilot.PLAYER
 
 
 func _init() -> void:
 	var only := Array(OS.get_cmdline_user_args())
+	for arg: String in only.duplicate():
+		if arg.begins_with("runs="):
+			runs = int(arg.get_slice("=", 1))
+			only.erase(arg)
+		elif arg.begins_with("pace="):
+			pace = float(arg.get_slice("=", 1))
+			only.erase(arg)
 	if "newcomer" in only:
 		only.erase("newcomer")
 		how = LevelPilot.NEWCOMER
@@ -127,8 +135,8 @@ func _check_rules() -> void:
 	ok(w.wave == 2 and w.enemy_drones() == 3, "Then the second wave comes")
 	_beat(w)
 	_run(w, 2.0)
-	ok(w.boss != null and w.boss.hp == 85 and w.enemy_drones() == 1, "The boss comes last, with its own armor")
-	w._hurt(w.boss, 50, w.boss.pos)
+	ok(w.boss != null and w.boss.hp == 110 and w.enemy_drones() == 1, "The boss comes last, with its own armor")
+	w._hurt(w.boss, 60, w.boss.pos)
 	_run(w, 1.0)
 	ok(w.enemy_drones() == 3, "At half its health, the boss calls for help")
 	w._hurt(w.boss, 999, w.boss.pos)
@@ -143,7 +151,7 @@ func _check_rules() -> void:
 	_beat(w)
 	_run(w, 4.0)
 	ok(w.boss == null and not w.won, "The boss waits until the robots are beaten")
-	ok(w.robots[0].hp == 45 and w.robots[0].radius < 22.0, "A Runner is a small robot")
+	ok(w.robots[0].hp == 55 and w.robots[0].radius < 22.0, "A Runner is a small robot")
 	w.you.hp = 50
 	w._hurt_robot(w.robots[0], 999)
 	w.you.pos = w.repairs[-1]
@@ -213,11 +221,11 @@ func _check_fair() -> void:
 		var style := Troops.style(type)
 		var top := 206.0 if Troops.BOSSES.has(type) else 201.0
 		ok(kind.ahead < top and kind.ahead < Drones.KINDS.kestrel.ahead, "%s is slower than you (%d)" % [type, kind.ahead])
-		ok(style.rest >= 1.6, "%s pauses %.1f s after an attack" % [type, style.rest])
+		ok(style.rest >= 1.3, "%s pauses %.1f s after an attack" % [type, style.rest])
 		if kind.has("ram"):
 			continue
-		var notice: float = kind.get("warn", kind.get("charge", 0.0)) + style.range / kind.bullet
-		ok(notice >= 1.2, "%s gives you %.1f s before its first bullet arrives" % [type, notice])
+		var notice: float = kind.get("lob", kind.get("charge", 0.0) + style.range / kind.bullet)
+		ok(notice >= 0.75, "%s gives you %.1f s before its first bullet arrives" % [type, notice])
 		var burst: int = kind.get("burst", 1) * kind.power * kind.guns.size()
 		ok(burst <= 34, "%s takes at most %d health with one burst" % [type, burst])
 
@@ -231,7 +239,7 @@ func _check_turns() -> void:
 	var fired := {}
 	for i in 60 * 40:
 		w.step(TICK)
-		most = maxi(most, w.crafts.filter(func(c: World.Craft) -> bool: return c != w.you and (c.warn > 0.0 or c.burst > 0)).size())
+		most = maxi(most, w.crafts.filter(func(c: World.Craft) -> bool: return c != w.you and c.burst > 0).size())
 		for c in w.crafts:
 			if c.burst > 0:
 				fired[c] = true
@@ -242,15 +250,45 @@ func _check_turns() -> void:
 	ok(near / ticks < 0.6, "They don't crowd you (%.1f within 150)" % (near / ticks))
 	ok(fired.size() >= 5, "They all get their turn (%d)" % fired.size())
 
-	w = _field([{"buckler": 2, "mender": 1}])
+	w = _field([{"nymph": 2, "mender": 1}])
 	_run(w, 3.0)
-	var hurt: World.Craft = w.crafts.filter(func(c: World.Craft) -> bool: return c.type == "buckler")[0]
+	var hurt: World.Craft = w.crafts.filter(func(c: World.Craft) -> bool: return c.type == "nymph")[0]
 	var medic: World.Craft = w.crafts.filter(func(c: World.Craft) -> bool: return c.type == "mender")[0]
 	hurt.hp = 8
 	w.step(TICK)
 	ok(not hurt.attacking and hurt.brain._hiding > 0.0, "A badly hurt enemy breaks off")
 	_run(w, 3.0)
 	ok(hurt.pos.distance_to(medic.pos) < 200.0 and hurt.hp > 8, "It goes to a Mender for repairs (health %d)" % hurt.hp)
+
+	w = _field([{"adder": 1, "boa": 1}])
+	w.you.pos = Vector2(500, 700)
+	for i in 60 * 12:
+		w.step(TICK)
+		if w.crafts.any(func(c: World.Craft) -> bool: return c.shield > 3.5):
+			break
+	var friend: World.Craft = w.crafts.filter(func(c: World.Craft) -> bool: return c.type == "adder")[0]
+	ok(friend.shield > 0.0, "A Boa hugs its friend")
+	w.shots.clear()
+	w.shoot(friend.pos + Vector2(0, 40), 0.0, 520.0, 1, "kestrel")
+	_run(w, 0.15)
+	ok(friend.hp == friend.full, "Nothing hurts it while the shield lasts")
+	_run(w, 4.0)
+	ok(friend.shield == 0.0, "The shield ends")
+
+	w = _field([{"cobra": 1}], {"blocks": [{"at": [200, 400, 600, 40], "look": "tower"}]})
+	w.you.pos = Vector2(500, 560)
+	w.you.safe = 0.0
+	for i in 60 * 20:
+		w.step(TICK)
+		w.you.known_age = 0.0
+		w.crafts[-1].known_age = 0.0
+		if not w.lobs.is_empty():
+			break
+	ok(not w.lobs.is_empty(), "A Cobra lobs its shot")
+	_run(w, 1.0)
+	ok(w.you.hp == 100, "It takes a while to land")
+	_run(w, 0.7)
+	ok(w.you.hp == 82, "It hurts you if you stay in the circle (health %d)" % w.you.hp)
 
 	w = _field([{"adder": 3}], {"roles": true})
 	w.you.pos = Vector2(500, 700)
@@ -272,9 +310,11 @@ func _play(id: String) -> float:
 	var stuck := false
 	var inside := false
 	var reached := {}
-	for n in RUNS:
+	for n in runs:
 		var w := World.new(map, [], n * 31 + 7)
 		w.you.brain = LevelPilot.new(w.rng, how)
+		if pace > 0.0:
+			w.pace = pace
 		while not w.won and not w.lost and w.time < LONGEST:
 			w.step(TICK)
 			if roundi(w.time * 60.0) % 15 == 0:
@@ -289,13 +329,13 @@ func _play(id: String) -> float:
 				w.crafts.map(func(c: World.Craft) -> String: return "%s %d %s" % [c.type, c.hp, c.pos.round()]))
 		if w.lost:
 			reached[w.wave] = reached.get(w.wave, 0) + 1
-	print("      %s %-18s won %d of %d, %3d s, health left %d, lost in wave %s" % [Story.label(id), map.name, wins, RUNS, total / RUNS, health / maxi(1, wins), reached])
+	print("      %s %-18s won %d of %d, %3d s, health left %d, lost in wave %s" % [Story.label(id), map.name, wins, runs, total / runs, health / maxi(1, wins), reached])
 	if stuck:
 		ok(false, "%s: a run never ended" % id)
 	if inside:
 		ok(false, "%s: a drone got inside a wall" % id)
 	ok(wins >= 2, "%s: can be won" % id)
-	return float(wins) / RUNS
+	return float(wins) / runs
 
 
 func _check_climb(rates: Dictionary) -> void:

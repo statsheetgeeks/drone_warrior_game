@@ -22,6 +22,20 @@ Version 0.6 added the story's first 25 levels: five areas of five, each ending w
 
 Version 0.7 made the story's enemies smarter and fairer after the first playtest: they take turns, keep their distance, warn before they fire and pause after it, and break off when they are hurt. Head-to-head is unchanged, and its difficulty is still to be discussed. A quick dash for the player was considered and left out for now.
 
+Version 0.8 sets a steady climb in difficulty, measured with a clumsy stand-in player. It should win about 7 to 8 of 10 tries in area 1, 5 to 6 in area 3, and 3 to 4 at the end of area 5. Enemies no longer glow before they fire, Bucklers push forward, and area 5 has its own drones, Cobra and Boa.
+
+**The next 25 levels** come once the first 25 feel right. Two bosses share each area. Levels 1 to 4 mix the drones of both. In level 5 the second boss joins when the first is at half health, and the first drops a repair when it falls.
+
+| Area | Bosses |
+| --- | --- |
+| 6 Red Mesa | Gnat and Bulwark |
+| 7 The Grid | Mantis and Gnat |
+| 8 Downtown | Longbow and Mantis |
+| 9 Deepwood | Bulwark and Longbow |
+| 10 Maple Street | Viper and a new final boss |
+
+The final boss is the first on land: a quick two-legged walker that turns slowly and only shoots within a quarter circle in front of its face. The levels after that mix land-based enemies with drones.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

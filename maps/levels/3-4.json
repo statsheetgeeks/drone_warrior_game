@@ -53,5 +53,6 @@
 		{"nymph": 3, "sower": 2}
 	],
 	"attackers": 2,
-	"roles": true
+	"roles": true,
+	"pace": 1.0
 }

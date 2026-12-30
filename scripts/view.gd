@@ -10,7 +10,7 @@ const INK := Color("151d24")
 const SHADE := Color(0.13, 0.08, 0.05, 0.32)
 const WALLS: Array[Color] = [Color("8d9aa0"), Color("a56a45"), Color("76878a"), Color("9a8f7c")]
 const NAMES := ["kestrel", "stinger", "hull", "turret", "thigh", "shin", "foot", "wreck", "repair", "gnat", "bulwark", "mantis", "longbow", "viper", "tree",
-	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "mine"]
+	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "cobra", "boa", "mine"]
 const TOWERS: Array[Color] = [Color("7f93a6"), Color("a4785c"), Color("66808a"), Color("8f8896")]
 const ROOFS: Array[Color] = [Color("a8503c"), Color("55708a"), Color("7a5a48"), Color("5f7d5a")]
 ## The time of day in a level is a color laid over the whole map.
@@ -225,6 +225,8 @@ func _draw() -> void:
 					_draw_rush(c)
 				if c.mending:
 					_draw_mending(c)
+				if c.shield > 0.0:
+					_draw_shield(c)
 				_draw_craft(c)
 	for i in world.walls.size():
 		if world.walls[i].grow(60.0).intersects(sight):
@@ -237,9 +239,8 @@ func _draw() -> void:
 		if m.age > World.MINE_ARM and fmod(m.age, 0.7) < 0.35:
 			draw_circle(m.pos, 9.0, Color(RED, 0.35), true, -1, true)
 			draw_circle(m.pos, 3.5, Color("ffb09a"), true, -1, true)
-	for c in world.crafts:   # and so does the glow of an enemy that is about to fire
-		if c.warn > 0.0 and c.hp > 0:
-			_draw_warning(c)
+	for l in world.lobs:
+		_draw_lob(l)
 	if _map.has("light"):
 		draw_rect(Rect2(look, size / zoom), LIGHT[_map.light])
 	for e in fx:
@@ -358,13 +359,28 @@ func _clear_run(from: Vector2, on: Vector2, most: float) -> float:
 	return long
 
 
-## An enemy that is about to fire glows, more and more.
-func _draw_warning(c: World.Craft) -> void:
+## Where a lobbed shot will land, and the shot on its way: it gets bigger as it rises.
+func _draw_lob(l: World.Lob) -> void:
 	_plain()
-	var k := clampf(c.warn / c.kind.get("warn", 0.6), 0.0, 1.0)
-	draw_circle(c.pos, c.kind.r + 14.0, Color(1.0, 0.75, 0.2, 0.18 + 0.3 * k), true, -1, true)
-	draw_arc(c.pos, c.kind.r + 30.0 - 18.0 * k, 0, TAU, 36, Color(1.0, 0.85, 0.35, 0.5 + 0.5 * k), 3.0, true)
-	draw_circle(c.pos + Vector2.UP.rotated(c.aim) * c.kind.nose, 3.0 + 5.0 * k, Color("ffe08a"), true, -1, true)
+	var k := l.age / l.flight
+	draw_circle(l.to, l.r, Color(RED, 0.1 + 0.16 * k), true, -1, true)
+	draw_arc(l.to, l.r, 0, TAU, 48, Color(RED, 0.85), 2.5, true)
+	draw_circle(l.to, l.r * k, Color(RED, 0.16), true, -1, true)
+	var at := l.from.lerp(l.to, k)
+	var up := sin(k * PI)
+	draw_circle(at + Vector2(14, 22) * (0.3 + up), 8.0, SHADE, true, -1, true)
+	var big := 8.0 + 9.0 * up
+	draw_circle(at, big + 3.0, Color("5a0d0a"), true, -1, true)
+	draw_circle(at, big, RED, true, -1, true)
+	draw_circle(at, big * 0.5, Color("ffe3c0"), true, -1, true)
+
+
+func _draw_shield(c: World.Craft) -> void:
+	_plain()
+	var fade := 1.0 if c.shield > 0.8 or fmod(c.shield, 0.2) < 0.12 else 0.35   # it flickers before it ends
+	var r: float = c.kind.r + 15.0
+	draw_circle(c.pos, r, Color(0.45, 0.8, 1.0, 0.2 * fade), true, -1, true)
+	draw_arc(c.pos, r, 0, TAU, 40, Color(0.6, 0.9, 1.0, 0.9 * fade), 3.0, true)
 
 
 ## A Hound on its run leaves fire behind it.
@@ -374,7 +390,6 @@ func _draw_rush(c: World.Craft) -> void:
 	for side: float in [-4.4, 4.4]:
 		var from := c.pos + Vector2(side, 17).rotated(c.aim)
 		draw_line(from, from + back * randf_range(14.0, 30.0), Color(1.0, 0.6, 0.15, 0.85), 5.0, true)
-	draw_arc(c.pos, c.kind.r + 9.0, 0, TAU, 32, Color(RED, 0.7), 2.5, true)
 
 
 func _draw_mending(c: World.Craft) -> void:

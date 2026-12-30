@@ -35,9 +35,10 @@
 	"robots": [],
 	"waves": [
 		{"nymph": 3},
-		{"sower": 2},
-		{"nymph": 3, "sower": 1}
+		{"sower": 2, "nymph": 1},
+		{"nymph": 4, "sower": 1}
 	],
 	"attackers": 2,
-	"roles": true
+	"roles": true,
+	"pace": 1.2
 }
