@@ -1,0 +1,53 @@
+{
+	"id": "14-3",
+	"duel": true,
+	"area": "foundry",
+	"name": "Hammer Hall",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "A wide floor with a press in each corner. Thumpers use it as a shooting range.",
+	"tip": "The Mites want you to stand still for the shells. Don't.",
+	"neon": "ff6a2e",
+	"roads": [[0, 836, 1300, 28], [0, 636, 1300, 28]],
+	"blocks": [
+		{"at": [160, 1090, 170, 150], "look": "tower"},
+		{"at": [970, 260, 170, 150], "look": "tower"},
+		{"at": [420, 1150, 22, 180], "look": "neon"},
+		{"at": [858, 170, 22, 180], "look": "neon"},
+		{"at": [442, 1229, 190, 22], "look": "neon"},
+		{"at": [668, 249, 190, 22], "look": "neon"},
+		{"at": [960, 1100, 170, 150], "look": "tower"},
+		{"at": [170, 250, 170, 150], "look": "tower"},
+		{"at": [760, 1080, 54, 150], "look": "container"},
+		{"at": [486, 270, 54, 150], "look": "container"},
+		{"at": [150, 900, 240, 22], "look": "neon"},
+		{"at": [910, 578, 240, 22], "look": "neon"},
+		{"at": [500, 890, 130, 120], "look": "tower"},
+		{"at": [670, 490, 130, 120], "look": "tower"},
+		{"at": [820, 880, 300, 22], "look": "neon"},
+		{"at": [180, 598, 300, 22], "look": "neon"},
+		{"at": [180, 740, 150, 54], "look": "container"},
+		{"at": [970, 706, 150, 54], "look": "container"},
+		{"at": [590, 690, 120, 120], "look": "tower"}
+	],
+	"covers": [
+		{"at": [560, 1100], "r": 68, "look": "steam"},
+		{"at": [880, 1000], "r": 62, "look": "steam"},
+		{"at": [420, 780], "r": 62, "look": "steam"},
+		{"at": [740, 400], "r": 68, "look": "steam"},
+		{"at": [420, 500], "r": 62, "look": "steam"},
+		{"at": [880, 720], "r": 62, "look": "steam"}
+	],
+	"doors": [[650, 60], [60, 300], [1240, 300], [60, 1000], [1240, 960]],
+	"robots": [
+		{"kind": "runner", "route": [[470, 1040], [700, 1040]]}
+	],
+	"waves": [
+		{"mite": 5, "thumper": 1},
+		{"mite": 5, "buckler": 2},
+		{"mite": 8, "thumper": 3}
+	],
+	"attackers": 3,
+	"roles": true,
+	"pace": 2.0
+}

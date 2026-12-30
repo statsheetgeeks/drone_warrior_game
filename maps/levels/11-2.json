@@ -1,0 +1,51 @@
+{
+	"id": "11-2",
+	"duel": true,
+	"area": "scrap",
+	"name": "Car Graveyard",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "Row after row of cars. A Tusk goes right through them.",
+	"tip": "Cars don't stop a Tusk. The big piles do, and then it's dazed.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [110, 1110, 160, 130], "look": "scrap"},
+		{"at": [930, 1110, 160, 130], "look": "scrap"},
+		{"at": [520, 1000, 160, 120], "look": "scrap"},
+		{"at": [110, 700, 150, 140], "look": "scrap"},
+		{"at": [940, 700, 150, 140], "look": "scrap"},
+		{"at": [510, 620, 180, 130], "look": "scrap"},
+		{"at": [120, 280, 160, 130], "look": "scrap"},
+		{"at": [920, 280, 160, 130], "look": "scrap"},
+		{"at": [530, 250, 140, 110], "look": "scrap"},
+		{"at": [350, 1130, 34, 62], "look": "car", "hp": 26},
+		{"at": [420, 1130, 34, 62], "look": "car", "hp": 26},
+		{"at": [750, 1130, 34, 62], "look": "car", "hp": 26},
+		{"at": [820, 1130, 34, 62], "look": "car", "hp": 26},
+		{"at": [350, 850, 34, 62], "look": "car", "hp": 26},
+		{"at": [420, 850, 34, 62], "look": "car", "hp": 26},
+		{"at": [750, 850, 34, 62], "look": "car", "hp": 26},
+		{"at": [820, 850, 34, 62], "look": "car", "hp": 26},
+		{"at": [350, 470, 34, 62], "look": "car", "hp": 26},
+		{"at": [420, 470, 34, 62], "look": "car", "hp": 26},
+		{"at": [750, 470, 34, 62], "look": "car", "hp": 26},
+		{"at": [820, 470, 34, 62], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [600, 860], "r": 64, "look": "steam"},
+		{"at": [300, 620], "r": 60, "look": "steam"},
+		{"at": [900, 620], "r": 60, "look": "steam"},
+		{"at": [600, 460], "r": 64, "look": "steam"}
+	],
+	"doors": [[600, 60], [60, 520], [1140, 520], [60, 960], [1140, 960]],
+	"robots": [],
+	"waves": [
+		{"tusk": 2, "midge": 1},
+		{"tusk": 2, "midge": 2},
+		{"tusk": 3, "midge": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.0
+}

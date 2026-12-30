@@ -139,6 +139,11 @@ func _walk(world: World, speed: Vector2, dt: float) -> void:
 				l.swing = 0.0
 
 
+## Whether its armor stops a bullet flying this way
+func stops(_way: Vector2) -> bool:
+	return false
+
+
 ## Whether a bullet flying this way hits the vents at the back
 func from_behind(way: Vector2) -> bool:
 	return way.normalized().dot(Vector2.UP.rotated(heading)) > 0.55

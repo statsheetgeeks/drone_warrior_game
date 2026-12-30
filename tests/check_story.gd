@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the 50 levels of the story without drawing anything: every layout is sound, the rules hold, and a
+## Checks the 75 levels of the story without drawing anything: every layout is sound, the rules hold, and a
 ## stand-in player can win every level.
 ##   godot --headless --path . --script res://tests/check_story.gd
 ## Add  -- 2-3  to play only that level, or  -- rules  to skip the playing. Playing every level takes a few
@@ -26,7 +26,7 @@ func _init() -> void:
 		only.erase("newcomer")
 		how = LevelPilot.NEWCOMER
 	if only.is_empty() or only[0] == "rules":
-		ok(Story.ids().size() == 50, "There are 50 levels")
+		ok(Story.ids().size() == 75, "There are 75 levels")
 		for id in Story.ids():
 			_check_level(id)
 		_check_rules()
@@ -34,6 +34,7 @@ func _init() -> void:
 		_check_turns()
 		_check_pairs()
 		_check_walker()
+		_check_machines()
 	if only.is_empty() or only[0] != "rules":
 		var rates := {}
 		for id in Story.ids():
@@ -85,6 +86,17 @@ func _check_level(id: String) -> void:
 					shut_in += 1
 					shut_at = nav.grid.get_point_position(Vector2i(x, y))
 		need.call(shut_in == 0, "%d places are walled off, one at %s" % [shut_in, shut_at])
+	var widest := 0.0          # room for the biggest robot that comes in a wave, or for the boss
+	for e in Story.enemies(map):
+		if Troops.ROBOTS.has(e) and Troops.ROBOTS[e].has("attacks"):
+			widest = maxf(widest, Troops.ROBOTS[e].body + 6.0)
+	if widest > 0.0:
+		var nav := w.nav_for(widest, false)
+		var been := _flood(nav, w.start)
+		need.call(not nav.grid.is_point_solid(nav.cell(w.start)), "a big robot can't stand at the start")
+		for d in w.doors:
+			need.call(not nav.grid.is_point_solid(nav.cell(d)), "the door at %s is too tight for a big robot" % d)
+			need.call(been.has(nav.cell(d)), "a big robot can't walk from the door at %s to the start" % d)
 	need.call(w._ways_in().size() >= 2, "enemies have fewer than two ways in at the start")
 	for e in Story.enemies(map):
 		need.call(Troops.ROBOTS.has(e) or Drones.KINDS.has(e), "there is no enemy called " + e)
@@ -370,6 +382,162 @@ func _check_walker() -> void:
 	ok(w.robots_left() == 0, "It can be beaten")
 
 
+## A field with one of the new robots, and no more waves until it is beaten
+func _machine(type: String, at: Vector2, you: Vector2, more := {}) -> World:
+	var w := _field([{type: 1}, {"midge": 1}], more)
+	w.doors = [at, at] as Array[Vector2]
+	w.you.pos = you
+	_run(w, 0.1)
+	w.robots[0].pos = at
+	return w
+
+
+## The most health one attack takes from someone who doesn't move at all, and the seconds until it first hurts
+func _worst(type: String) -> Vector2:
+	var most := 0
+	var soonest := 99.0
+	for n in 3:
+		var w := _machine(type, Vector2(500, 420 + n * 60), Vector2(500, 700), {"roles": true})
+		w.you.safe = 0.0
+		w.you.full = 100000
+		w.you.hp = 100000
+		var m: Machine = w.robots[0]
+		var before := w.you.hp
+		var began := 0.0
+		var act := ""
+		for i in 60 * 40:
+			w.you.vel = Vector2.ZERO
+			w.you.pos = Vector2(500, 700)
+			w.robots = [m] as Array[Robot]     # only its own shots, not those of what it builds
+			w.step(TICK)
+			if m.act != "" and act == "":
+				if began > 0.0:            # nothing from the attack before was still on its way
+					most = maxi(most, before - w.you.hp)
+				before = w.you.hp
+				began = w.time if w.shots.is_empty() and w.lobs.is_empty() else 0.0
+			elif w.you.hp < before and began > 0.0:
+				soonest = minf(soonest, w.time - began + m.kind.wits)
+			act = m.act
+	return Vector2(most, soonest)
+
+
+func _check_machines() -> void:
+	for type: String in Troops.ROBOTS:
+		var kind: Dictionary = Troops.ROBOTS[type]
+		if not kind.has("attacks"):
+			continue
+		ok(kind.pace < 130.0 and kind.get("run", 0.0) <= 212.0, "%s is slower than you" % type)
+		ok(kind.rest >= 1.0, "%s pauses %.1f s after an attack" % [type, kind.rest])
+		var worst := _worst(type)
+		ok(worst.x > 0 and worst.x <= 40, "%s takes %d health with one attack if you don't move at all" % [type, worst.x])
+		ok(worst.y >= 0.75, "%s gives you %.1f s before it hurts" % [type, worst.y])
+
+	var w := _field([{"mite": 2}, {"midge": 1}])
+	_run(w, 9.0)
+	ok(w.wave == 1 and w.hunters_left() == 2 and w.foes_left() == 0, "The next wave waits until the robots of this one are beaten")
+	var hunting := true
+	for r in w.robots:
+		hunting = hunting and r.pos.distance_to(w.you.pos) < 500.0
+	ok(hunting, "They come looking for you")
+	for r in w.robots:
+		w._hurt_robot(r, 999)
+	_run(w, 0.2)
+	ok(w.repairs.size() == 1, "A beaten wave of robots leaves one repair")
+	_run(w, 4.0)
+	ok(w.wave == 2, "Then the next wave comes")
+
+	w = _field([{"mite": 6}])
+	var most := 0
+	for i in 60 * 30:
+		w.step(TICK)
+		most = maxi(most, w.robots.filter(func(r: Robot) -> bool: return r.busy).size())
+	ok(most == 2, "Out of six Mites, at most two attack at the same time (%d)" % most)
+
+	w = _machine("dozer", Vector2(500, 300), Vector2(500, 1200))
+	var m: Machine = w.robots[0]
+	m.heading = PI
+	ok(m.stops(Vector2.UP) and m.stops(Vector2.UP), "A Dozer's blade stops every bullet from the front")
+	ok(not m.stops(Vector2.DOWN) and not m.stops(Vector2.RIGHT), "But none from the back or the side")
+	m.dazed = 1.0
+	ok(not m.stops(Vector2.UP), "It stops none while the Dozer is dazed")
+	w = _machine("dozer", Vector2(500, 300), Vector2(500, 540), {"blocks": [{"at": [350, 640, 300, 80], "look": "scrap"}]})
+	m = w.robots[0]
+	for i in 60 * 14:
+		w.you.pos = Vector2(500, 580) if m.act != "ram" or m.time < Machine.CHARGE else Vector2(250, 500)
+		w.step(TICK)
+		if m.dazed > 0.0:
+			break
+	ok(m.dazed > 2.0, "It's dazed when it runs into a wall")
+
+	w = _machine("broadside", Vector2(500, 500), Vector2(500, 900))
+	m = w.robots[0]
+	var fired := 0
+	var worst_off := 0.0
+	for i in 60 * 40:
+		w.you.pos = (m.pos + Vector2.from_angle(i * TICK * 0.5) * 190.0).clamp(Vector2(60, 60), Vector2(940, 1340))
+		w.shots.clear()
+		w.step(TICK)
+		for s in w.shots:
+			fired += 1
+			var off := absf(angle_difference(m.heading, s.vel.angle() + PI / 2.0))
+			worst_off = maxf(worst_off, absf(off - PI / 2.0))
+	ok(fired > 20 and worst_off <= m.kind.wide + 0.06, "Broadside only fires from its sides (%d bullets, %d degrees off at most)" % [fired, rad_to_deg(worst_off)])
+
+	w = _machine("thumper", Vector2(500, 300), Vector2(500, 620), {"blocks": [{"at": [200, 420, 600, 40], "look": "ice"}]})
+	w.you.safe = 0.0
+	for i in 60 * 14:
+		w.you.pos = Vector2(500, 620)
+		w.you.known_age = 0.0
+		w.step(TICK)
+		if w.you.hp < 100:
+			break
+	ok(w.you.hp < 100, "A Thumper's shell flies over a wall")
+
+	for wall in 2:
+		w = _machine("lancer", Vector2(500, 450), Vector2(500, 700))
+		m = w.robots[0]
+		w.you.safe = 0.0
+		var line := 0.0
+		for i in 60 * 14:
+			w.you.pos = Vector2(500, 700)
+			w.step(TICK)
+			if m.act == "beam" and m.beam == 0.0:
+				line = m.time
+				if wall == 1 and w.walls.is_empty():
+					w.walls.append(Rect2(300, 560, 400, 40))
+					w.blocks.append(World.Block.new())
+					w.blocks[-1].hp = 9999
+			if line > 0.0 and m.act == "":
+				break
+		if wall == 0:
+			ok(line > 1.0 and w.you.hp < 100, "A Lancer's thin line shows for %.1f s before its beam burns" % line)
+		else:
+			ok(w.you.hp == 100, "A wall stops the beam")
+
+	w = _machine("assembler", Vector2(500, 300), Vector2(500, 1200))
+	most = 0
+	for i in 60 * 40:
+		w.step(TICK)
+		most = maxi(most, w.robots.size() - 1)
+	ok(most == Troops.ROBOTS.assembler.most, "An Assembler builds Mites, but no more than %d at once" % most)
+
+	w = _field([{"midge": 1}], {"boss": "warlord", "calls": {"mite": 2}})
+	_run(w, 1.0)
+	_beat(w)
+	_run(w, 4.0)
+	ok(w.boss is Machine and w.robots_left() == 1, "A robot can be the boss")
+	w._hurt_robot(w.boss, w.boss.full / 2 + 10)
+	_run(w, 1.0)
+	ok(w.hunters_left() == 2, "It calls other robots at half its health")
+	w._hurt_robot(w.boss, 9999)
+	_run(w, 0.2)
+	ok(not w.won, "They still have to be beaten")
+	for r in w.robots:
+		w._hurt_robot(r, 9999)
+	_run(w, 0.2)
+	ok(w.won, "Then the level is won")
+
+
 ## Returns how many of the runs the stand-in player won.
 func _play(id: String) -> float:
 	var map := Story.load_level(id)
@@ -415,4 +583,4 @@ func _check_climb(rates: Dictionary) -> void:
 			sum += rates["%d-%d" % [a + 1, n + 1]]
 		by_area.append(sum / Story.LEVELS)
 	print("      won by area: ", by_area)
-	ok(by_area[0] > by_area[4] and by_area[5] > by_area[9], "The last area of each half is harder than its first")
+	ok(by_area[0] > by_area[4] and by_area[5] > by_area[9] and by_area[10] > by_area[14], "In each set of five areas, the last is harder than the first")

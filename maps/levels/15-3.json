@@ -1,0 +1,58 @@
+{
+	"id": "15-3",
+	"duel": true,
+	"area": "citadel",
+	"name": "The Armory",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "One of everything they ever built.",
+	"tip": "Learn who does what, and take the shells out first.",
+	"neon": "ffb02e",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 289, 22, 322], "look": "neon"},
+		{"at": [139, 1039, 22, 172], "look": "neon"},
+		{"at": [289, 139, 22, 172], "look": "neon"},
+		{"at": [589, 139, 22, 172], "look": "neon"},
+		{"at": [589, 739, 22, 322], "look": "neon"},
+		{"at": [589, 1189, 22, 172], "look": "neon"},
+		{"at": [739, 739, 22, 172], "look": "neon"},
+		{"at": [889, 139, 22, 172], "look": "neon"},
+		{"at": [889, 1339, 22, 161], "look": "neon"},
+		{"at": [1039, 889, 22, 472], "look": "neon"},
+		{"at": [439, 139, 322, 22], "look": "neon"},
+		{"at": [139, 289, 172, 22], "look": "neon"},
+		{"at": [889, 289, 172, 22], "look": "neon"},
+		{"at": [1039, 589, 161, 22], "look": "neon"},
+		{"at": [439, 739, 172, 22], "look": "neon"},
+		{"at": [739, 739, 322, 22], "look": "neon"},
+		{"at": [139, 1039, 172, 22], "look": "neon"},
+		{"at": [739, 1039, 172, 22], "look": "neon"},
+		{"at": [289, 1189, 172, 22], "look": "neon"},
+		{"at": [589, 1189, 172, 22], "look": "neon"},
+		{"at": [889, 1189, 172, 22], "look": "neon"},
+		{"at": [1061, 439, 128, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [911, 1039, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [461, 1039, 128, 22], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [311, 1039, 128, 22], "look": "gate", "gate": [5, 4, 6.75]},
+		{"at": [300, 460, 54, 140], "look": "container"},
+		{"at": [846, 460, 54, 140], "look": "container"},
+		{"at": [525, 560, 150, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [450, 400], "r": 60, "look": "steam"},
+		{"at": [750, 400], "r": 60, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 75], [75, 825], [1125, 825]],
+	"robots": [
+		{"kind": "warden", "route": [[225, 1125], [975, 1125]]}
+	],
+	"waves": [
+		{"tusk": 1, "adder": 1},
+		{"scuttler": 3, "thumper": 2},
+		{"lancer": 2, "tusk": 3, "mite": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.9
+}

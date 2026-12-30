@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .5, metalness: .25, ...o });
 const glow = (color, k = 1.6) => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: color, emissiveIntensity: k });
 const mats = {
+  snow: M(0xf4f9ff, { roughness: .95, metalness: 0 }),
   shell: M(0xf1f5f4), teal: M(0x12a5a8), dark: M(0x27313a), steel: M(0x7d8a94, { metalness: .6 }), orange: M(0xff8a1f),
   rust: M(0xb5382c), char: M(0x3a3336), iron: M(0x5b5558, { metalness: .5 }), bone: M(0xd8b9a0),
   cyan: glow(0x35f0ff), red: glow(0xff2a1a, 2), hot: glow(0xff9a1a, 1.8), green: glow(0x55ff88), violet: glow(0xc05cff, 1.8), lime: glow(0xc8ff3a, 1.7), yellow: glow(0xffd23a, 1.8),
@@ -167,6 +168,19 @@ function mine() {
   for (let i = 0; i < 6; i++) add(g, cyl(.8, 1.2, 5), 'steel', Math.sin(i * 1.047) * 8.5, 1, Math.cos(i * 1.047) * 8.5, Math.PI / 2, 0, -i * 1.047); add(g, new THREE.SphereGeometry(2, 16, 12), 'red', 0, 7, 0); return g;
 }
 // A treetop to hide under
+function pine() {   // a fir under the snow, from above: rings of branches, each with snow on it
+  const g = new THREE.Group(); let n = 17; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 6; k++) {
+    const far = 88 - k * 14, many = 13 - k;
+    for (let i = 0; i < many; i++) {
+      const a = (i + (k % 2) / 2 + (rnd() - .5) * .3) / many * Math.PI * 2, l = far * (.88 + rnd() * .16), w = 19 - k * 1.4;
+      for (const [mat, wide, long, up] of [[k % 2 ? 'leafC' : 'leafA', 1, 1, 0], ['snow', .72, .86, 3.5]]) {
+        const c = new THREE.ConeGeometry(w * wide, l * long, 7); c.translate(0, l * long / 2, 0); c.rotateX(-Math.PI / 2); add(g, c, mat, 0, k * 9 + up, 0, 0, a, 0).scale.y = .5;
+      }
+    }
+  }
+  add(g, new THREE.SphereGeometry(7, 16, 12), 'snow', 0, 56, 0); return g;
+}
 function tree() {
   const g = new THREE.Group(); let n = 11; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
   const leaf = new THREE.IcosahedronGeometry(1, 1);
@@ -227,6 +241,67 @@ function claw() {   // three toes, and one behind
   for (const a of [-.55, 0, .55]) { add(g, box(6, 5, 17, 1.6), 'char', Math.sin(a) * -13, 0, Math.cos(a) * -13, 0, a, 0); add(g, box(3.4, 3, 5, 1), 'bone', Math.sin(a) * -22, 0, Math.cos(a) * -22, 0, a, 0); }
   add(g, box(6, 5, 11, 1.6), 'char', 0, 0, 10); return g;
 }
+// The robots from area 11 on. Each place has its own color. The legs are drawn by the game, so these are only
+// the bodies, with their vents at the back, and the guns that turn on top of them.
+const vents = (g, y, z, n, w, h = 6) => { add(g, box(n * w + 4, 4, h + 3, 1), 'char', 0, y, z); for (let i = 0; i < n; i++) add(g, box(w * .6, 3, h, .5), 'hot', (i - (n - 1) / 2) * w, y + 1.8, z); };
+const treads = (g, x, w, l) => { for (const s of [-1, 1]) { add(g, box(w, 8, l, 3), 'black', s * x, -3, 0); for (let z = -l / 2 + 3; z < l / 2; z += 5) add(g, box(w + .6, 1.6, 2, .3), 'steel', s * x, 1.6, z); } };
+function tusk() {
+  const g = new THREE.Group(); treads(g, 13, 7, 34);
+  add(g, slab(mirror([[7, -13], [10, -4], [9, 12], [6, 16]]), 8, 1.4), 'hazard', 0, -2, 0); add(g, slab(mirror([[4, -6], [6, 0], [5, 8]]), 3, .8), 'black', 0, 7, 0);
+  add(g, slab(mirror([[0, -29], [5, -20], [15, -15], [15, -11], [4, -13]]), 9, 1), 'iron', 0, -2, 0); add(g, box(8, 2.4, 2.6, .8), 'red', 0, 10, -5); vents(g, 5, 14, 3, 4, 4); return g;
+}
+function dozer() {
+  const g = new THREE.Group(); treads(g, 26, 14, 66);
+  add(g, slab(mirror([[15, -24], [21, -12], [20, 22], [14, 30]]), 13, 2.2), 'hazard', 0, -3, 0); add(g, slab(mirror([[9, -14], [13, -4], [12, 12]]), 6, 1.6), 'black', 0, 12, 0);
+  add(g, slab([[-40, -31], [-34, -41], [34, -41], [40, -31], [36, -29], [30, -35], [-30, -35], [-36, -29]], 15, 1.6), 'iron', 0, -3, 0);
+  for (let i = -3; i <= 3; i++) add(g, box(5, 3, 3.4, .6), i % 2 ? 'hazard' : 'black', i * 9.4, 13.5, -38, 0, .5, 0);
+  for (const s of [-1, 1]) add(g, box(5, 5, 22, 1.4), 'steel', s * 17, 9, -22), add(g, cyl(2.6, 3, 9), 'char', s * 13, 14, 12);
+  add(g, box(17, 3, 4, 1.2), 'red', 0, 20, -7); add(g, cyl(3, 3, 16), 'char', 0, 14, -22, Math.PI / 2); vents(g, 11, 26, 5, 5.4, 9); return g;
+}
+function scuttler() {   // wider than it is long, with a gun at each side
+  const g = new THREE.Group(); add(g, slab(mirror([[5, -13], [13, -8], [15, 0], [12, 9], [5, 13]]), 8, 2), 'teal', 0, -2, 0); add(g, slab(mirror([[3, -8], [8, -4], [8, 4], [3, 7]]), 3, 1), 'navy', 0, 7, 0);
+  for (const s of [-1, 1]) { add(g, box(9, 6, 8, 1.4), 'char', s * 16, 4, 0); add(g, cyl(2.2, 2.2, 9), 'steel', s * 23, 4, 0, 0, 0, Math.PI / 2); add(g, new THREE.SphereGeometry(2, 14, 10), 'red', s * 4, 7, -12); }
+  vents(g, 5, 12, 3, 4, 4); return g;
+}
+function broadside() {
+  const g = new THREE.Group(); add(g, slab(mirror([[7, -42], [18, -30], [24, -8], [23, 20], [14, 36]]), 13, 2.4), 'navy', 0, -3, 0); add(g, slab(mirror([[5, -30], [13, -20], [16, 0], [14, 20], [8, 27]]), 5, 1.6), 'teal', 0, 11, 0);
+  for (const s of [-1, 1]) { for (const z of [-22, 0, 22]) { add(g, box(14, 8, 12, 1.6), 'char', s * 25, 7, z); add(g, cyl(3, 3, 15), 'steel', s * 35, 7, z, 0, 0, Math.PI / 2); add(g, cyl(4, 4, 5), 'black', s * 42, 7, z, 0, 0, Math.PI / 2); } add(g, box(3, 2, 44, .8), 'orange', s * 13, 18, -2); add(g, new THREE.SphereGeometry(3, 16, 12), 'red', s * 5, 13, -32); }
+  add(g, cyl(8, 9, 8), 'slate', 0, 18, 2); add(g, box(9, 3, 4, 1), 'cyan', 0, 23, -2); vents(g, 12, 32, 4, 5, 8); return g;
+}
+function thumper() {
+  const g = new THREE.Group(); add(g, slab(mirror([[8, -14], [14, -6], [14, 8], [8, 15]]), 8, 2), 'shell', 0, -2, 0); add(g, cyl(9, 10, 4), 'slate', 0, 8, 0); for (const s of [-1, 1]) add(g, box(3, 3, 14, .8), 'cyan', s * 12, 7, 0); vents(g, 5, 14, 3, 4.4, 4); return g;
+}
+const mortar = (g, x, z, r, l) => { add(g, cyl(r, r * 1.15, l), 'steel', x, 8, z, -Math.PI / 2 + .5); add(g, cyl(r * 1.3, r * 1.3, 4), 'char', x, 8 + l * .24, z - l * .44, -Math.PI / 2 + .5); add(g, cyl(r * .75, r * .75, 4.6), 'black', x, 8.4 + l * .26, z - l * .47, -Math.PI / 2 + .5); };
+function thumper_gun() { const g = new THREE.Group(); add(g, box(15, 7, 13, 2), 'slate', 0, 3, 2); mortar(g, 0, -6, 5, 18); add(g, box(7, 2, 2.4, .6), 'red', 0, 8, 5); return g; }
+function hailstorm() {
+  const g = new THREE.Group(); add(g, slab(mirror([[14, -34], [30, -20], [32, 14], [20, 33]]), 13, 2.6), 'shell', 0, -3, 0); add(g, slab(mirror([[10, -26], [22, -14], [23, 10], [14, 22]]), 4, 1.4), 'slate', 0, 12, 0);
+  for (const s of [-1, 1]) { add(g, box(5, 5, 30, 1.4), 'cyan', s * 28, 9, -2); add(g, cyl(5, 6, 9), 'steel', s * 21, 13, 19); } vents(g, 11, 30, 5, 5, 8); return g;
+}
+function hailstorm_gun() { const g = new THREE.Group(); add(g, cyl(18, 20, 8, 10), 'slate', 0, 2, 2); add(g, box(34, 9, 18, 2.5), 'shell', 0, 6, 6); for (const x of [-11, 0, 11]) mortar(g, x, -8, 5.4, 26); add(g, box(18, 3, 3.4, 1), 'red', 0, 12, 7); return g; }
+function mite() {
+  const g = new THREE.Group(); add(g, new THREE.SphereGeometry(7, 24, 16), 'iron', 0, 0, 3); add(g, slab(mirror([[3, -10], [5.4, -4], [3, 2]]), 5, 1), 'orange', 0, 1, 0); add(g, cyl(1.4, 1.4, 7), 'char', 0, 3, -11, Math.PI / 2);
+  for (const s of [-1, 1]) add(g, new THREE.SphereGeometry(1.5, 12, 8), 'red', s * 2.4, 7, -6); add(g, box(6, 2, 3, .6), 'hot', 0, 6.6, 6); return g;
+}
+function assembler() {   // a factory on eight legs, with a furnace in the middle and a door at the back
+  const g = new THREE.Group(); add(g, cyl(33, 36, 13, 8), 'iron', 0, -1, 0, 0, Math.PI / 8); add(g, cyl(26, 29, 5, 8), 'char', 0, 8, 0, 0, Math.PI / 8); add(g, ring(23, 2), 'hot', 0, 11, 0);
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; add(g, box(6, 4, 9, 1), 'orange', Math.sin(a) * 30, 7, Math.cos(a) * 30, 0, a, 0); }
+  add(g, box(24, 7, 14, 2), 'char', 0, 4, 32); for (let i = -2; i <= 2; i++) add(g, box(3, 3, 10, .6), 'hot', i * 4.6, 7.6, 32); return g;
+}
+function assembler_gun() { const g = new THREE.Group(); add(g, cyl(14, 16, 8, 8), 'iron', 0, 3, 0, 0, Math.PI / 8); add(g, cyl(8, 8, 3), 'hot', 0, 8.4, 2); add(g, box(13, 8, 14, 2), 'orange', 0, 4, -13); for (const s of [-1, 1]) add(g, cyl(2.8, 2.8, 20), 'char', s * 4.2, 5, -28, Math.PI / 2); add(g, box(9, 2.6, 3, .8), 'red', 0, 9, -11); return g; }
+function lancer() {
+  const g = new THREE.Group(); add(g, slab(mirror([[4, -17], [12, -5], [14, 9], [7, 15]]), 8, 1.8), 'gold', 0, -2, 0); add(g, slab(mirror([[3, -11], [9, -3], [10, 8], [5, 11]]), 3, 1), 'plum', 0, 7, 0); vents(g, 5, 14, 3, 4.4, 4); return g;
+}
+const lens = (g, l, r, y) => { add(g, box(r * 2.6, r * 2, l * .55, 1.4), 'black', 0, y, -l * .2); for (const s of [-1, 1]) add(g, box(1.8, r * 1.4, l * .7, .6), 'gold', s * r * 1.5, y, -l * .55); add(g, cyl(r * .55, r * .55, l * .5), 'red', 0, y, -l * .68, Math.PI / 2); };
+function lancer_gun() { const g = new THREE.Group(); add(g, cyl(8, 9, 6, 8), 'plum', 0, 3, 2, 0, Math.PI / 8); lens(g, 26, 3, 7); add(g, cyl(3, 3, 2), 'red', 0, 7.4, 4); return g; }
+function warlord() {
+  const g = new THREE.Group(); add(g, slab(mirror([[10, -40], [27, -24], [35, 2], [28, 26], [14, 36]]), 14, 2.8), 'black', 0, -4, 0); add(g, slab(mirror([[8, -30], [20, -17], [26, 2], [20, 19], [10, 25]]), 5, 1.6), 'plum', 0, 12, 0);
+  for (const s of [-1, 1]) { add(g, slab([[s * 30, -16], [s * 41, -4], [s * 38, 14], [s * 30, 20]], 11, 1.6), 'gold', 0, 0, 0); mortar(g, s * 23, 12, 4.4, 15); add(g, box(3, 3, 9, 1), 'red', s * 9, 17.6, -27, 0, s * .5, 0); }
+  add(g, box(28, 6, 13, 2), 'char', 0, 10, 32); for (let i = -2; i <= 2; i++) add(g, box(3.2, 3, 10, .6), 'hot', i * 5.2, 13.2, 32); return g;
+}
+function warlord_gun() {
+  const g = new THREE.Group(); add(g, cyl(17, 19, 9, 8), 'black', 0, 3, 0, 0, Math.PI / 8); add(g, ring(15, 1.4), 'gold', 0, 8, 0); lens(g, 52, 5, 9); for (const s of [-1, 1]) { add(g, box(6, 6, 16, 1.4), 'iron', s * 15, 7, -10); add(g, cyl(2.3, 2.3, 18), 'steel', s * 15, 7, -25, Math.PI / 2); }
+  for (let i = -1; i <= 1; i++) add(g, new THREE.ConeGeometry(2.6, 8, 4), 'gold', i * 7, 13, 8 - Math.abs(i) * 2); return g;
+}
 function wreck() {
   const g = hull(); g.traverse(o => { if (o.isMesh) o.material = M(o.material.emissiveIntensity > 1 ? 0x111111 : 0x2c2928, { roughness: .95 }); });
   const t = thigh(); t.position.set(34, 0, 20); t.rotation.y = 1.1; const f = foot(); f.position.set(-38, 0, -12);
@@ -247,8 +322,8 @@ function walker() {   // the whole robot, for the title page
   }
   return g;
 }
-const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, cobra, boa, mine, tree, hull, turret, thigh, shin, foot, wreck, repair, overseer, hips, claw };
-const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, cobra: 76, boa: 62, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36, overseer: 92, hips: 74, claw: 56 };
+const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, cobra, boa, mine, tree, hull, turret, thigh, shin, foot, wreck, repair, overseer, hips, claw, tusk, dozer, scuttler, broadside, thumper, thumper_gun, hailstorm, hailstorm_gun, mite, assembler, assembler_gun, lancer, lancer_gun, warlord, warlord_gun, pine };
+const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, cobra: 76, boa: 62, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36, overseer: 92, hips: 74, claw: 56, tusk: 64, dozer: 100, scuttler: 64, broadside: 100, thumper: 44, thumper_gun: 48, hailstorm: 88, hailstorm_gun: 72, mite: 36, assembler: 96, assembler_gun: 84, lancer: 44, lancer_gun: 64, warlord: 100, warlord_gun: 110, pine: 196 };
 
 function stage(w, h, bright = 1.25) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });

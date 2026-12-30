@@ -175,7 +175,7 @@ func _story() -> void:
 		head.add_child(words)
 		_line(words, "Area %d: %s" % [a + 1, area.kind.to_lower()], 14, ORANGE, BOLD)
 		_line(words, area.name, 20, Color.WHITE, BOLD)
-		_line(words, "Bosses: " + Story.boss_names(area) if area.has("boss2") else "Boss: %s, %s" % [Story.boss_names(area), Rivals.find(area.boss).title.to_lower()], 14, Color(1, 1, 1, 0.8))
+		_line(words, "Bosses: " + Story.boss_names(area) if area.has("boss2") else "Boss: %s, %s" % [Story.boss_names(area), Troops.about(area.boss).title.to_lower()], 14, Color(1, 1, 1, 0.8))
 		var row := HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_theme_constant_override("separation", 6)
@@ -273,7 +273,7 @@ func fill_brief(id: String, level: Dictionary, best: float) -> void:
 func fill_cleared(id: String, level: Dictionary, time: float, best: float, downed: int) -> void:
 	var after := Story.after(id)
 	_cleared_title.text = Story.boss_names(level) + (" are down!" if level.has("boss2") else " is down!") if level.has("boss") else "%s cleared" % level.name
-	_cleared_text.text = "Time %s%s\nDrones shot down: %d" % [clock(time), "  (your best)" if time <= best else "\nYour best %s" % clock(best), downed]
+	_cleared_text.text = "Time %s%s\nEnemies beaten: %d" % [clock(time), "  (your best)" if time <= best else "\nYour best %s" % clock(best), downed]
 	if after == "":
 		_cleared_text.text += "\n\nThat was the last boss. The robots are beaten!"
 	elif level.has("boss"):

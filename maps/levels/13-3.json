@@ -1,0 +1,49 @@
+{
+	"id": "13-3",
+	"duel": true,
+	"area": "snow",
+	"name": "Frozen Lake",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "Nothing but ice, and a Stalker that has learned to sit under a white tree.",
+	"tip": "On the open ice you see every shell coming. Use that.",
+	"pools": [[650, 960], [650, 540], [480, 620], [820, 680]],
+	"roads": [],
+	"blocks": [
+		{"at": [170, 1120, 170, 130], "look": "ice"},
+		{"at": [960, 250, 170, 130], "look": "ice"},
+		{"at": [560, 1160, 180, 90], "look": "ice"},
+		{"at": [560, 250, 180, 90], "look": "ice"},
+		{"at": [960, 1080, 170, 130], "look": "ice"},
+		{"at": [170, 290, 170, 130], "look": "ice"},
+		{"at": [330, 920, 120, 110], "look": "ice"},
+		{"at": [850, 470, 120, 110], "look": "ice"},
+		{"at": [820, 880, 130, 110], "look": "ice"},
+		{"at": [350, 510, 130, 110], "look": "ice"},
+		{"at": [120, 760, 130, 120], "look": "ice"},
+		{"at": [1050, 620, 130, 120], "look": "ice"},
+		{"at": [590, 700, 120, 100], "look": "ice"}
+	],
+	"covers": [
+		{"at": [530, 1070], "r": 80, "look": "pine"},
+		{"at": [860, 1040], "r": 86, "look": "pine"},
+		{"at": [260, 900], "r": 74, "look": "pine"},
+		{"at": [1080, 900], "r": 80, "look": "pine"},
+		{"at": [870, 420], "r": 86, "look": "pine"},
+		{"at": [530, 460], "r": 80, "look": "pine"},
+		{"at": [1040, 600], "r": 74, "look": "pine"},
+		{"at": [220, 600], "r": 80, "look": "pine"}
+	],
+	"doors": [[650, 60], [60, 300], [1240, 300], [60, 1020], [1240, 1020]],
+	"robots": [
+		{"kind": "stalker", "route": [[530, 1070], [530, 470]]}
+	],
+	"waves": [
+		{"thumper": 2, "nymph": 1},
+		{"thumper": 2, "scuttler": 1},
+		{"thumper": 3, "nymph": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.2
+}

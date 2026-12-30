@@ -20,6 +20,7 @@ class ArenaMap extends Control:
 	const PAINT := {
 		"tower": Color("5c7288"), "container": Color("2f8f93"), "car": Color("d8443a"), "boulder": Color("9aa190"), "log": Color("8d6641"),
 		"mesa": Color("8f4a2c"), "house": Color("a8503c"), "hedge": Color("2f5c2a"), "fence": Color("ecd0a0"), "neon": Color("35d3d6"), "gate": Color("ffb02e"),
+		"scrap": Color("8a5a3c"), "ice": Color("9cc4d8"), "pine": Color(0.45, 0.62, 0.6, 0.9),
 		"tree": Color(0.2, 0.42, 0.16, 0.9), "steam": Color(1, 1, 1, 0.6), "dust": Color(0.98, 0.84, 0.6, 0.6),
 	}
 	var world: World
@@ -55,8 +56,8 @@ class Portrait extends Control:
 
 	func _draw() -> void:
 		var robot := Troops.ROBOTS.has(id)
-		var walker := id == "overseer"
-		for part: String in (["overseer"] if walker else ["hull", "turret"] if robot else [id]):
+		var walker: bool = robot and (id == "overseer" or Troops.ROBOTS[id].has("attacks"))
+		for part: String in ([id, Troops.ROBOTS[id].gun] if walker and Troops.ROBOTS[id].has("gun") else [id] if walker else ["hull", "turret"] if robot else [id]):
 			var pic: Texture2D = load("res://art/sprites/%s.png" % part)
-			var n := pic.get_size() * size.x / (330.0 if robot and not walker else maxf(pic.get_width(), pic.get_height()))
+			var n: Vector2 = pic.get_size() * size.x / (330.0 if robot and not walker else 300.0 * Troops.ROBOTS[id].body / 34.0 if walker and Troops.ROBOTS[id].has("gun") else maxf(pic.get_width(), pic.get_height()))
 			draw_texture_rect(pic, Rect2((size - n) / 2.0, n), false, Troops.ROBOTS[id].tint if robot else Color.WHITE)

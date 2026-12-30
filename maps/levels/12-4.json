@@ -1,0 +1,55 @@
+{
+	"id": "12-4",
+	"duel": true,
+	"area": "harbor",
+	"name": "Night Shift",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "The lamps are out. Two Rangers and a dozen legs in the fog.",
+	"tip": "Listen for the steps, and keep a wall between you and the red beams.",
+	"light": "night",
+	"roads": [[0, 690, 1300, 130]],
+	"blocks": [
+		{"at": [140, 1120, 200, 170], "look": "tower"},
+		{"at": [960, 210, 200, 170], "look": "tower"},
+		{"at": [440, 1160, 170, 54], "look": "container"},
+		{"at": [690, 286, 170, 54], "look": "container"},
+		{"at": [440, 1214, 170, 54], "look": "container"},
+		{"at": [690, 232, 170, 54], "look": "container"},
+		{"at": [960, 1100, 190, 180], "look": "tower"},
+		{"at": [150, 220, 190, 180], "look": "tower"},
+		{"at": [700, 1090, 54, 170], "look": "container"},
+		{"at": [546, 240, 54, 170], "look": "container"},
+		{"at": [170, 900, 170, 54], "look": "container"},
+		{"at": [960, 546, 170, 54], "look": "container"},
+		{"at": [440, 880, 160, 130], "look": "tower"},
+		{"at": [700, 490, 160, 130], "look": "tower"},
+		{"at": [830, 860, 54, 160], "look": "container"},
+		{"at": [416, 480, 54, 160], "look": "container"},
+		{"at": [1000, 900, 170, 54], "look": "container"},
+		{"at": [130, 546, 170, 54], "look": "container"},
+		{"at": [565, 700, 170, 54], "look": "container"},
+		{"at": [565, 754, 170, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [390, 1070], "r": 70, "look": "steam"},
+		{"at": [820, 1140], "r": 70, "look": "steam"},
+		{"at": [690, 930], "r": 62, "look": "steam"},
+		{"at": [910, 430], "r": 70, "look": "steam"},
+		{"at": [480, 360], "r": 70, "look": "steam"},
+		{"at": [610, 570], "r": 62, "look": "steam"}
+	],
+	"doors": [[650, 60], [70, 740], [1230, 740], [70, 330], [1230, 330]],
+	"robots": [
+		{"kind": "ranger", "route": [[380, 650], [380, 500]]},
+		{"kind": "ranger", "route": [[920, 850], [920, 1010]]}
+	],
+	"waves": [
+		{"scuttler": 3, "dart": 1},
+		{"scuttler": 2, "dart": 2, "tusk": 2},
+		{"scuttler": 4, "dart": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.4
+}

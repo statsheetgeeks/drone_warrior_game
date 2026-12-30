@@ -1,0 +1,46 @@
+{
+	"id": "15-1",
+	"duel": true,
+	"area": "citadel",
+	"name": "Outer Wall",
+	"size": [1050, 1350],
+	"start": [525, 1275],
+	"about": "The last fortress. Lancers guard the gates, and their beams follow you.",
+	"tip": "When the thin red line finds you, get behind a wall.",
+	"neon": "ff3b5c",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 589, 22, 172], "look": "neon"},
+		{"at": [439, 1039, 22, 172], "look": "neon"},
+		{"at": [589, 139, 22, 172], "look": "neon"},
+		{"at": [739, 0, 22, 161], "look": "neon"},
+		{"at": [739, 1189, 22, 161], "look": "neon"},
+		{"at": [889, 1039, 22, 172], "look": "neon"},
+		{"at": [139, 139, 172, 22], "look": "neon"},
+		{"at": [439, 289, 322, 22], "look": "neon"},
+		{"at": [0, 439, 161, 22], "look": "neon"},
+		{"at": [889, 439, 161, 22], "look": "neon"},
+		{"at": [739, 589, 172, 22], "look": "neon"},
+		{"at": [589, 739, 172, 22], "look": "neon"},
+		{"at": [289, 889, 172, 22], "look": "neon"},
+		{"at": [739, 889, 311, 22], "look": "neon"},
+		{"at": [139, 1039, 172, 22], "look": "neon"},
+		{"at": [439, 1189, 172, 22], "look": "neon"},
+		{"at": [139, 1211, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [911, 739, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [289, 1211, 22, 128], "look": "gate", "gate": [5, 4, 2.25]}
+	],
+	"covers": [
+		{"at": [525, 525], "r": 64, "look": "steam"}
+	],
+	"doors": [[75, 75], [525, 75], [975, 75], [75, 675], [975, 675]],
+	"robots": [],
+	"waves": [
+		{"lancer": 1, "adder": 1},
+		{"lancer": 2},
+		{"lancer": 2, "adder": 1}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.2
+}

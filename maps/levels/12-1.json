@@ -1,0 +1,46 @@
+{
+	"id": "12-1",
+	"duel": true,
+	"area": "harbor",
+	"name": "Quay One",
+	"size": [1100, 1440],
+	"start": [550, 1350],
+	"about": "Ships used to load here. Now Scuttlers run along the quay, always sideways.",
+	"tip": "Scuttlers only fire from their sides. Fly straight at them, or behind them.",
+	"roads": [[560, 0, 60, 540]],
+	"blocks": [
+		{"at": [170, 1140, 170, 54], "look": "container"},
+		{"at": [170, 1194, 170, 54], "look": "container"},
+		{"at": [760, 1100, 54, 170], "look": "container"},
+		{"at": [814, 1100, 54, 170], "look": "container"},
+		{"at": [430, 1000, 220, 130], "look": "tower"},
+		{"at": [150, 900, 54, 150], "look": "container"},
+		{"at": [860, 880, 170, 54], "look": "container"},
+		{"at": [330, 760, 170, 54], "look": "container"},
+		{"at": [330, 814, 170, 54], "look": "container"},
+		{"at": [700, 720, 54, 170], "look": "container"},
+		{"at": [150, 480, 180, 150], "look": "tower"},
+		{"at": [480, 540, 54, 170], "look": "container"},
+		{"at": [640, 480, 170, 54], "look": "container"},
+		{"at": [880, 560, 54, 150], "look": "container"},
+		{"at": [300, 280, 54, 130], "look": "container"},
+		{"at": [460, 320, 170, 54], "look": "container"},
+		{"at": [780, 230, 190, 150], "look": "tower"}
+	],
+	"covers": [
+		{"at": [680, 960], "r": 62, "look": "steam"},
+		{"at": [260, 1040], "r": 58, "look": "steam"},
+		{"at": [600, 640], "r": 64, "look": "steam"},
+		{"at": [410, 440], "r": 60, "look": "steam"}
+	],
+	"doors": [[400, 60], [700, 60], [70, 380], [1030, 460], [70, 820], [1030, 1010]],
+	"robots": [],
+	"waves": [
+		{"scuttler": 2, "dart": 1},
+		{"scuttler": 3},
+		{"scuttler": 3, "dart": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.7
+}

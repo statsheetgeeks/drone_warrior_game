@@ -1,0 +1,49 @@
+{
+	"id": "11-5",
+	"duel": true,
+	"area": "scrap",
+	"name": "The Breaker",
+	"size": [1300, 1600],
+	"start": [650, 1510],
+	"about": "Dozer runs the yard. Nothing has ever stopped it, except a wall.",
+	"tip": "Your bullets bounce off its blade. Make it charge into a pile, then hit its back.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [170, 1210, 170, 140], "look": "scrap"},
+		{"at": [960, 1210, 170, 140], "look": "scrap"},
+		{"at": [440, 1010, 140, 130], "look": "scrap"},
+		{"at": [720, 1010, 140, 130], "look": "scrap"},
+		{"at": [130, 820, 150, 140], "look": "scrap"},
+		{"at": [1020, 820, 150, 140], "look": "scrap"},
+		{"at": [400, 650, 150, 130], "look": "scrap"},
+		{"at": [750, 650, 150, 130], "look": "scrap"},
+		{"at": [150, 420, 160, 140], "look": "scrap"},
+		{"at": [990, 420, 160, 140], "look": "scrap"},
+		{"at": [440, 330, 130, 110], "look": "scrap"},
+		{"at": [730, 330, 130, 110], "look": "scrap"},
+		{"at": [580, 1240, 140, 90], "look": "scrap"},
+		{"at": [580, 820, 140, 120], "look": "scrap"},
+		{"at": [590, 150, 120, 90], "look": "scrap"},
+		{"at": [400, 900, 66, 34], "look": "car", "hp": 26},
+		{"at": [834, 900, 66, 34], "look": "car", "hp": 26},
+		{"at": [420, 560, 66, 34], "look": "car", "hp": 26},
+		{"at": [814, 560, 66, 34], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [330, 1090], "r": 66, "look": "steam"},
+		{"at": [970, 1090], "r": 66, "look": "steam"},
+		{"at": [650, 620], "r": 66, "look": "steam"}
+	],
+	"doors": [[480, 60], [820, 60], [60, 680], [1240, 680], [60, 1130], [1240, 1130]],
+	"robots": [],
+	"waves": [
+		{"tusk": 2, "midge": 2},
+		{"tusk": 3}
+	],
+	"boss": "dozer",
+	"calls": {"tusk": 2},
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.8
+}

@@ -209,16 +209,26 @@ func _step_level() -> void:
 func _level_hints() -> void:
 	if world.time > 0.4:
 		_tell("duel", "Arrow keys fly. Hold Space to aim at the nearest enemy." if not _touch() else "Left thumb flies. Right thumb aims.")
-	if world.foes_left() == 0 and world.robots_left() > 0 and world.wave == world.waves.size():
+	if world.foes_left() == 0 and world.hunters_left() == 0 and world.boss == null and world.robots_left() > 0 and world.wave == world.waves.size():
 		_tell("find", "Now the robots. Follow a yellow arrow, and shoot the vents at the back.")
 	if world.you.hp < 60 and not world.repairs.is_empty():
 		_tell("repair", "Green arrows point to repairs.")
 	if world.you.covered:
 		_tell("cover", "You're hidden here until you fire. Your guns wait for your right thumb.")
 	if not world.lobs.is_empty():
-		_tell("lob", "A Cobra's shot lands in the red circle. Get out of it.")
+		_tell("lob", "A shot lands in the red circle. Get out of it.")
 	if not world.mines.is_empty():
 		_tell("mine", "A blinking red light is a mine. Shoot it, or fly around.")
+	for r in world.robots:
+		if r is Machine and r.hp > 0 and r.pos.distance_to(world.you.pos) < 330.0:
+			if r.dazed > 0.0:
+				_tell("dazed", "It ran into a wall and it's dazed. Shoot it now.")
+			elif r.kind.has("plate"):
+				_tell("plate", "Its armor stops bullets from the front. Step aside when it charges, then hit its back.")
+			elif r.kind.has("arcs"):
+				_tell("arcs", "It only fires from its sides, where the ground is red. Stay in front of it or behind it.")
+			elif r.act == "build":
+				_tell("build", "It builds a new Mite every few seconds. Go for the builder.")
 
 
 # ---- Head-to-head
