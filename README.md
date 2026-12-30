@@ -2,11 +2,11 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-It has four ways to play so far: **head-to-head battles** against eleven computer opponents in ten arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 100 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has four ways to play so far: **head-to-head battles** against eleven computer opponents in ten arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 106 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
 
 ## Story
 
-Twenty areas with five levels each, from 1.1 to 20.5. Every fifth level ends with a boss. In areas 1 to 10 the bosses are the head-to-head opponents, and from area 6 on two of them share an area. From area 11 on every boss is a robot, and from area 16 on there are two again. All levels are open from the start, so you can jump to any of them.
+Twenty areas with five levels each, from 1.1 to 20.5, and a last area with six, 21.1 to 21.6. Every fifth level ends with a boss. In areas 1 to 10 the bosses are the head-to-head opponents, and from area 6 on two of them share an area. From area 11 on every boss is a robot, and from area 16 on there are two again. All levels are open from the start, so you can jump to any of them.
 
 | Area | Boss | Its army |
 | --- | --- | --- |
@@ -45,6 +45,18 @@ In areas 16 to 20 you go back to the robots' places, where two bosses wait in ea
 | 18 Scrapyard | Hailstorm, then Assembler |
 | 19 Frostline | Assembler, then Broadside |
 | 20 Citadel | Warlord, then Dozer |
+
+Area 21, The Last Stand, is levels 101 to 106. In the first five, the small enemies of two bosses come with two Overseers. Then a drone boss and a robot boss attack at the same moment, from opposite sides of the map.
+
+| Level | Bosses | Why these two |
+| --- | --- | --- |
+| 21.1 | Gnat and Broadside | Broadside can't fire forward, and Gnat drives you out of that safe place |
+| 21.2 | Bulwark and Hailstorm | Bulwark blocks the way to Hailstorm, which is helpless up close |
+| 21.3 | Longbow and Dozer | Dozer chases you out of cover, into Longbow's beam |
+| 21.4 | Viper and Assembler | The Assembler's Mites keep you busy while Viper lines up |
+| 21.5 | Mantis and Warlord | You have to watch the Warlord, so Mantis can ambush you |
+
+**21.6, The Base,** is the last level. Four gun posts shield the walls, and when one falls, a robot climbs out and takes its place. With all four down, the walls can be hurt: point at one and break it. Inside are five workers without guns. When they are gone, Warlord and Viper come out together. All that time the enemy sends small groups of earlier drones and robots. Each stage leaves a repair, and so does each robot that took a gun post's place.
 
 - You have 100 health, as in head-to-head, and cover and radar work the same way.
 - Enemies come in waves. A beaten wave or robot leaves a repair, worth 45 health.
@@ -165,7 +177,8 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | The bosses as they are in the story | `BOSSES` in `scripts/troops.gd` |
 | How the Overseer walks, turns and fires | `scripts/walker.gd`, and its numbers in `scripts/troops.gd` |
 | How the robots from area 11 on move and attack | `scripts/machine.gd`, and their numbers in `scripts/troops.gd` |
-| Which bosses a level has | `boss` and `boss2` in its file, and `AREAS` in `scripts/story.gd` |
+| Which bosses a level has | `boss` and `boss2` in its file, and `AREAS` in `scripts/story.gd`. With `together` both come at once |
+| The base in the last level | `scripts/siege.gd`, and `base` in `maps/levels/21-6.json` |
 | How much of its health a robot boss has when it shares a level | `boss_hp` in its file: 0.65 is 65 percent |
 | How many enemies attack at once in a level, and whether they work together | `attackers` and `roles` in its file |
 | How hard a level is | `pace` in its file: above 1, enemies attack more often, and below 1, less often |
@@ -211,7 +224,7 @@ godot --headless --path . --script res://tests/check_duel.gd
 
 Add `-- rules` to skip the battles, `-- gnat` for one opponent, and `newcomer` at the end for a slow, clumsy player.
 
-To check the 100 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `runs=40` plays more runs, and `pace=1.5` tries another pace:
+To check the 106 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `runs=40` plays more runs, and `pace=1.5` tries another pace:
 
 ```
 godot --headless --path . --script res://tests/check_story.gd

@@ -119,7 +119,7 @@ func _follow(_world: World, dt: float) -> float:
 ## Nothing that you can break stops it.
 func _trample(world: World) -> void:
 	for i in range(world.walls.size() - 1, -1, -1):
-		if world.blocks[i].hp > 0 and world.walls[i].grow(radius).has_point(pos):
+		if world.blocks[i].hp > 0 and not world.blocks[i].strong and world.walls[i].grow(radius).has_point(pos):
 			world._hurt_block(i, 9999)
 
 

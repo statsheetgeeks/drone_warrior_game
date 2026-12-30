@@ -1,6 +1,6 @@
 class_name Story extends RefCounted
-## The story: twenty areas with five levels each. The last level of an area ends with its boss, who is one of the
-## head-to-head opponents. In areas 6 to 10 two bosses share an area, and from area 11 on the bosses are robots, two in each area from 16 on. Every level is a file in maps/levels, named by its area and its number.
+## The story: twenty areas with five levels each, and a last one with six. The last level of an area ends with its boss, who is one of the
+## head-to-head opponents. In areas 6 to 10 two bosses share an area, and from area 11 on the bosses are robots, two in each area from 16 on. In area 21 every level has a drone boss and a robot boss at the same time. Every level is a file in maps/levels, named by its area and its number.
 
 const AREAS: Array[Dictionary] = [
 	{"name": "Maple Street", "kind": "Suburban", "boss": "gnat"},
@@ -23,8 +23,9 @@ const AREAS: Array[Dictionary] = [
 	{"name": "Scrapyard", "kind": "Wasteland", "boss": "hailstorm", "boss2": "assembler"},
 	{"name": "Frostline", "kind": "Snow", "boss": "assembler", "boss2": "broadside"},
 	{"name": "Citadel", "kind": "Fortress", "boss": "warlord", "boss2": "dozer"},
+	{"name": "The Last Stand", "kind": "Finale", "boss": "warlord", "boss2": "viper", "levels": 6, "note": "Every level: two bosses at once"},
 ]
-const LEVELS := 5              ## in each area
+const LEVELS := 5              ## in each area that doesn't say otherwise
 
 
 static func load_level(id: String) -> Dictionary:
@@ -34,9 +35,13 @@ static func load_level(id: String) -> Dictionary:
 static func ids() -> Array[String]:
 	var out: Array[String] = []
 	for a in AREAS.size():
-		for n in LEVELS:
+		for n in count(a):
 			out.append("%d-%d" % [a + 1, n + 1])
 	return out
+
+
+static func count(area: int) -> int:
+	return AREAS[area].get("levels", LEVELS)
 
 
 ## The level after this one, or "" after the last
@@ -82,6 +87,14 @@ static func enemies(level: Dictionary) -> Array[String]:
 			add.call(id)
 	for id: String in level.get("calls", {}):
 		add.call(id)
+	if level.has("base"):
+		add.call("gunpost")
+		add.call("worker")
+		for id: String in level.base.crew:
+			add.call(id)
+		for w: Dictionary in level.base.sends:
+			for id: String in w:
+				add.call(id)
 	for id in bosses(level):
 		out.erase(id)
 		out.append(id)

@@ -202,14 +202,14 @@ func _step_level() -> void:
 		screens.fill_cleared(level_id, level, world.time, times[level_id], world.downed)
 		_show(State.CLEARED)
 	else:
-		screens.fill_failed(level, world.wave, world.waves_in_all())
+		screens.fill_failed(level, world.wave, world.waves_in_all(), world.siege)
 		_show(State.FAILED)
 
 
 func _level_hints() -> void:
 	if world.time > 0.4:
 		_tell("duel", "Arrow keys fly. Hold Space to aim at the nearest enemy." if not _touch() else "Left thumb flies. Right thumb aims.")
-	if world.foes_left() == 0 and world.hunters_left() == 0 and world.boss == null and world.robots_left() > 0 and world.wave == world.waves.size():
+	if world.siege == null and world.foes_left() == 0 and world.hunters_left() == 0 and world.boss == null and world.robots_left() > 0 and world.wave == world.waves.size():
 		_tell("find", "Now the robots. Follow a yellow arrow, and shoot the vents at the back.")
 	if world.you.hp < 60 and not world.repairs.is_empty():
 		_tell("repair", "Green arrows point to repairs.")
@@ -385,11 +385,18 @@ func _on_event(kind: String, at: Vector2, size: float) -> void:
 		"boss":
 			sound.play("warn")
 			var who := Troops.about(Story.bosses(level)[world.bosses.size() - 1])
+			if world.siege or level.has("together"):
+				_announce(Story.boss_names(level), "Both at once")
+				_tell("both", "The first one you beat leaves a repair.")
+				return
 			_announce(who.name, who.title)
 			if world.bosses[-1] is Walker:
 				_tell("walker", "It only fires forward, and it turns slowly. Get behind it.")
 			elif world.bosses.size() == 2:
 				_tell("pair", "Now there are two. The first one you beat leaves a repair.")
+		"stage":
+			sound.play("warn")
+			_announce(world.siege.title(), world.siege.how_to())
 		"calls": _tell("calls", "%s called for help!" % world.boss.kind.name)
 		"aim": sound.play("warn", far)
 		"rush": sound.play("warn", far)
@@ -478,6 +485,8 @@ func _toward_nearest() -> Vector2:
 	for c in world.crafts:
 		if level and c != world.you and world.spots(world.you, c):
 			spots.append(c.pos)
+	if world.siege and spots.is_empty() or world.siege and world.siege.stage == Siege.Stage.WALLS:
+		spots.append(world.siege.wall_near(world, world.you.pos))
 	for at: Vector2 in spots:
 		var to := at - world.you.pos
 		if way == Vector2.ZERO or to.length() < way.length():

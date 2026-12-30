@@ -175,12 +175,12 @@ func _story() -> void:
 		head.add_child(words)
 		_line(words, "Area %d: %s" % [a + 1, area.kind.to_lower()], 14, ORANGE, BOLD)
 		_line(words, area.name, 20, Color.WHITE, BOLD)
-		_line(words, "Bosses: " + Story.boss_names(area) if area.has("boss2") else "Boss: %s, %s" % [Story.boss_names(area), Troops.about(area.boss).title.to_lower()], 14, Color(1, 1, 1, 0.8))
+		_line(words, area.note if area.has("note") else "Bosses: " + Story.boss_names(area) if area.has("boss2") else "Boss: %s, %s" % [Story.boss_names(area), Troops.about(area.boss).title.to_lower()], 14, Color(1, 1, 1, 0.8))
 		var row := HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_theme_constant_override("separation", 6)
 		all.add_child(row)
-		for n in Story.LEVELS:
+		for n in Story.count(a):
 			var id := "%d-%d" % [a + 1, n + 1]
 			var b := _button(Story.label(id), func() -> void: level_picked.emit(id), false)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -215,7 +215,7 @@ func show_story(times: Dictionary) -> void:
 	for id: String in _story_levels:
 		var b: Button = _story_levels[id]
 		b.add_theme_color_override("font_color", Color("6ff0a0") if times.has(id) else Color.WHITE)
-		b.add_theme_stylebox_override("normal", _face(Color("1f5a4a") if times.has(id) else Color("a5442c") if id.ends_with("5") else Color("3a4b58")))
+		b.add_theme_stylebox_override("normal", _face(Color("1f5a4a") if times.has(id) else Color("a5442c") if id.ends_with("5") or id.begins_with("21") else Color("3a4b58")))
 	_story_done.text = "%d of %d levels beaten. Every level is open, so start anywhere." % [times.size(), Story.ids().size()]
 
 
@@ -275,16 +275,16 @@ func fill_cleared(id: String, level: Dictionary, time: float, best: float, downe
 	_cleared_title.text = Story.boss_names(level) + (" are down!" if level.has("boss2") else " is down!") if level.has("boss") else "%s cleared" % level.name
 	_cleared_text.text = "Time %s%s\nEnemies beaten: %d" % [clock(time), "  (your best)" if time <= best else "\nYour best %s" % clock(best), downed]
 	if after == "":
-		_cleared_text.text += "\n\nThat was the last boss. The robots are beaten!"
-	elif level.has("boss"):
+		_cleared_text.text += "\n\nThe base has fallen, and the robots are beaten. You did it!"
+	elif level.has("boss") and Story.area_of(id) != Story.area_of(after):
 		_cleared_text.text += "\n\n%s is free. Next: %s." % [Story.area_of(id).name, Story.area_of(after).name]
 	_next.visible = after != ""
 	_next.text = "Next: " + Story.label(after)
 
 
-func fill_failed(level: Dictionary, wave: int, waves: int) -> void:
+func fill_failed(level: Dictionary, wave: int, waves: int, siege: Siege = null) -> void:
 	_failed_title.text = "Drone down"
-	_failed_text.text = "You reached the boss.\n" if level.has("boss") and wave == waves else "You reached wave %d of %d.\n" % [maxi(1, wave), waves]
+	_failed_text.text = siege.how_far() + "\n" if siege else "You reached the boss%s.\n" % ("es" if level.has("together") else "") if level.has("boss") and wave == waves else "You reached wave %d of %d.\n" % [maxi(1, wave), waves]
 	_failed_text.text += level.tip
 
 

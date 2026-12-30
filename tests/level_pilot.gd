@@ -30,12 +30,18 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 	for r in world.robots:
 		if r.hp > 0 and (goal == null or r.pos.distance_to(me.pos) < goal.pos.distance_to(me.pos)):
 			goal = r
+	if world.siege:
+		goal = _siege_goal(world, me)
 	var hurt := me.hp < me.full * 0.6
 	if hurt and not world.repairs.is_empty() and not foe_near:
 		_go(world, me, world.repairs[0])
 	elif goal and not foe_near and (foe == null or goal.pos.distance_to(me.pos) < 300.0):
 		var back := goal.pos - Vector2.UP.rotated(goal.heading) * 150.0
-		if (goal is Machine or (goal is Walker and not world.level)) and style == NEWCOMER:     # someone new knows it's best behind a robot, but isn't always there
+		if goal is Guard:                # there is a wall behind it
+			back = goal.pos + Vector2(170.0 * sin(_drift * 0.5), 175.0)
+		elif goal is Worker:
+			back = goal.pos
+		elif (goal is Machine or (goal is Walker and not world.level)) and style == NEWCOMER:     # someone new knows it's best behind a robot, but isn't always there
 			_astray_age += dt
 			if _astray_age > 2.5:
 				_astray_age = 0.0
@@ -46,6 +52,13 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 	if goal and not foe_near and world.spots_robot(me, goal) and goal.pos.distance_to(me.pos) < 420.0:
 		me.turn = (goal.pos - me.pos).normalized()
 		me.trigger = true
+	if world.siege and world.siege.stage == Siege.Stage.WALLS and goal == null and not foe_near:
+		var wall := world.siege.wall_near(world, me.pos)
+		if not (hurt and not world.repairs.is_empty()):
+			_go(world, me, nav.near(wall + Vector2(60.0 * sin(_drift * 0.7), 170.0)))
+		if wall.distance_to(me.pos) < 300.0:
+			me.turn = (wall - me.pos).normalized()
+			me.trigger = true
 	if foe == null or foe_near or goal:
 		me.move += _dodge(world, me)
 	for m in world.mines:
@@ -59,3 +72,26 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 	if style == NEWCOMER:
 		thumb = thumb.lerp(me.move, 1.0 - exp(-dt / 0.3))
 		me.move = thumb
+
+
+## What to go for in the base: whoever is close and in sight, or else what this stage asks for
+func _siege_goal(world: World, me: World.Craft) -> Robot:
+	var best: Robot = null
+	for r in world.robots:
+		if r.hp > 0 and r.pos.distance_to(me.pos) < 270.0 and world.open_line(me.pos, r.pos) and (best == null or r.pos.distance_to(me.pos) < best.pos.distance_to(me.pos)):
+			best = r
+	if best and not (best is Worker and world.siege.stage != Siege.Stage.WORKERS):
+		return best
+	match world.siege.stage:
+		Siege.Stage.WALLS: return null
+		Siege.Stage.BOSSES:
+			for b: Object in world.bosses:
+				if b is Robot and b.hp > 0:
+					return b
+			return null
+	var aims: Array = world.siege.turrets if world.siege.stage == Siege.Stage.TURRETS else world.siege.workers
+	best = null
+	for r: Robot in aims:
+		if r.hp > 0 and (best == null or r.pos.distance_to(me.pos) < best.pos.distance_to(me.pos)):
+			best = r
+	return best

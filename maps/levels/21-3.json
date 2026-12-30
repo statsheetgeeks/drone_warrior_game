@@ -1,0 +1,47 @@
+{
+	"id": "21-3",
+	"duel": true,
+	"area": "desert",
+	"name": "Nowhere to Hide",
+	"size": [1400, 1600],
+	"start": [700, 1510],
+	"about": "Longbow watches the open ground, and Dozer chases you out of every corner.",
+	"tip": "Keep a rock between you and Longbow, and let Dozer run into it.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [160, 1240, 180, 140], "look": "mesa"},
+		{"at": [1060, 1240, 180, 140], "look": "mesa"},
+		{"at": [450, 1130, 150, 120], "look": "mesa"},
+		{"at": [800, 1130, 150, 120], "look": "mesa"},
+		{"at": [140, 920, 160, 150], "look": "mesa"},
+		{"at": [1100, 920, 160, 150], "look": "mesa"},
+		{"at": [420, 790, 150, 130], "look": "mesa"},
+		{"at": [830, 790, 150, 130], "look": "mesa"},
+		{"at": [170, 560, 170, 140], "look": "mesa"},
+		{"at": [1060, 560, 170, 140], "look": "mesa"},
+		{"at": [450, 430, 150, 120], "look": "mesa"},
+		{"at": [800, 430, 150, 120], "look": "mesa"},
+		{"at": [170, 220, 170, 140], "look": "mesa"},
+		{"at": [1060, 220, 170, 140], "look": "mesa"},
+		{"at": [620, 920, 160, 120], "look": "mesa"},
+		{"at": [630, 240, 140, 110], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [400, 1050], "r": 110, "look": "dust", "path": [[700, 1090], [1000, 1050], [700, 700], [400, 1050]], "pace": 36},
+		{"at": [1000, 350], "r": 110, "look": "dust", "path": [[700, 560], [400, 350], [1000, 350]], "pace": 36}
+	],
+	"doors": [[700, 60], [60, 460], [1340, 460], [60, 830], [1340, 830]],
+	"robots": [],
+	"waves": [
+		{"dart": 2, "tusk": 2, "overseer": 2}
+	],
+	"boss": "longbow",
+	"boss2": "dozer",
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.75,
+	"boss_hp": 0.6,
+	"together": true,
+	"gap": 4.5
+}

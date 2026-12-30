@@ -23,7 +23,7 @@ func update(w: World) -> void:
 		grid.update()
 	grid.fill_solid_region(grid.region, false)
 	for i in w.walls.size():
-		if tramples and w.blocks[i].hp > 0:
+		if tramples and w.blocks[i].hp > 0 and not w.blocks[i].strong:
 			continue
 		var wide := w.walls[i].grow(room)
 		var a := Vector2i(((wide.position / CELL) - Vector2(0.5, 0.5)).ceil())

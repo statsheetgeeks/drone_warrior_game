@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the 100 levels of the story without drawing anything: every layout is sound, the rules hold, and a
+## Checks the 106 levels of the story without drawing anything: every layout is sound, the rules hold, and a
 ## stand-in player can win every level.
 ##   godot --headless --path . --script res://tests/check_story.gd
 ## Add  -- 2-3  to play only that level, or  -- rules  to skip the playing. Playing every level takes a few
@@ -26,7 +26,7 @@ func _init() -> void:
 		only.erase("newcomer")
 		how = LevelPilot.NEWCOMER
 	if only.is_empty() or only[0] == "rules":
-		ok(Story.ids().size() == 100, "There are 100 levels")
+		ok(Story.ids().size() == 106, "There are 106 levels")
 		for id in Story.ids():
 			_check_level(id)
 		_check_rules()
@@ -35,6 +35,8 @@ func _init() -> void:
 		_check_pairs()
 		_check_walker()
 		_check_machines()
+		_check_together()
+		_check_siege()
 	if only.is_empty() or only[0] != "rules":
 		var rates := {}
 		for id in Story.ids():
@@ -75,6 +77,11 @@ func _check_level(id: String) -> void:
 		var nav := Nav.new()
 		nav.update(w)
 		var been := _flood(nav, w.start)
+		if w.siege:                # the base is shut until a wall falls
+			need.call(not been.has(nav.cell(w.siege.workers[0].pos)), "the base is open")
+			_open_base(w)
+			nav.update(w)
+			been = _flood(nav, w.start)
 		for d in w.doors:
 			need.call(w.clear_of(d, 26.0) == d, "the door at %s is blocked" % d)
 			need.call(been.has(nav.cell(d)), "the door at %s can't be reached" % d)
@@ -102,9 +109,18 @@ func _check_level(id: String) -> void:
 	need.call(w._ways_in().size() >= 2, "enemies have fewer than two ways in at the start")
 	for e in Story.enemies(map):
 		need.call(Troops.ROBOTS.has(e) or Drones.KINDS.has(e), "there is no enemy called " + e)
-	need.call(map.has("boss") == id.ends_with("5"), "only the fifth level has a boss")
-	need.call(not map.has("boss") or Story.bosses(map) == Story.bosses(Story.area_of(id)), "it has the wrong boss")
+	need.call(map.has("boss") == (id.ends_with("5") or id.begins_with("21")), "only the fifth level has a boss")
+	need.call(not map.has("boss") or (id.begins_with("21") and id != "21-6") or Story.bosses(map) == Story.bosses(Story.area_of(id)), "it has the wrong boss")
 	ok(wrong.is_empty(), "%s %s: the layout is sound %s" % [Story.label(id), map.name, ", ".join(wrong)])
+
+
+## Breaks the first wall of the base
+func _open_base(w: World) -> void:
+	for i in w.blocks.size():
+		if w.blocks[i].strong:
+			w.blocks[i].locked = false
+			w._hurt_block(i, 9999)
+			return
 
 
 func _flood(nav: Nav, from: Vector2) -> Dictionary:
@@ -426,7 +442,7 @@ func _worst(type: String) -> Vector2:
 func _check_machines() -> void:
 	for type: String in Troops.ROBOTS:
 		var kind: Dictionary = Troops.ROBOTS[type]
-		if not kind.has("attacks"):
+		if kind.get("attacks", []).is_empty():
 			continue
 		ok(kind.pace < 130.0 and kind.get("run", 0.0) <= 212.0, "%s is slower than you" % type)
 		ok(kind.rest >= 1.0, "%s pauses %.1f s after an attack" % [type, kind.rest])
@@ -607,6 +623,82 @@ func _check_machines() -> void:
 	ok(w.won, "Then the level is won")
 
 
+## Both bosses at the same time, from opposite sides
+func _check_together() -> void:
+	for id in ["21-1", "21-2", "21-3", "21-4", "21-5"]:
+		var w := World.new(Story.load_level(id), [], 3)
+		w.you.safe = 9999.0
+		w.you.trigger = false
+		ok(w.waves.size() == 1 and w.waves[0].overseer == 2, "%s has one wave with two Overseers" % id)
+		_run(w, 40.0)
+		_beat(w)
+		for r in w.robots:
+			w._hurt_robot(r, 9999)
+		for i in 60 * 8:
+			if w.bosses.is_empty():
+				w.step(TICK)
+		var far: float = w.bosses[0].pos.distance_to(w.bosses[-1].pos)
+		ok(w.bosses.size() == 2 and w.bosses[0] is World.Craft and w.bosses[1] is Machine and far > w.size.x * 0.8, "%s: then a drone and a robot come at once, %d apart" % [id, far])
+		var gifts := w.repairs.size()
+		w._hurt(w.bosses[0], 9999, w.bosses[0].pos)
+		_run(w, 0.3)
+		ok(w.repairs.size() == gifts + 1 and not w.won and w.bosses.size() == 2, "%s: the first to fall leaves a repair" % id)
+		w._hurt_robot(w.bosses[1], 9999)
+		for r in w.robots:
+			w._hurt_robot(r, 9999)
+		_run(w, 0.3)
+		ok(w.won, "%s: it is won when both are down" % id)
+
+
+func _check_siege() -> void:
+	var w := World.new(Story.load_level("21-6"), [], 3)
+	w.you.safe = 9999.0
+	w.you.trigger = false
+	var s := w.siege
+	var walls := s._sections(w)
+	var count := walls.size()
+	w._hurt_block(w.blocks.find(walls[0]), 9999)
+	ok(s._sections(w).size() == count, "The turrets protect the walls")
+	w._hurt_robot(s.turrets[0], 9999)
+	_run(w, 4.0)
+	ok(s.guards.size() == 1 and s.guards[0].pos == s.turrets[0].post, "A robot from inside takes the place of a turret")
+	ok(s.stage == Siege.Stage.TURRETS, "Every turret has to fall")
+	for t in s.turrets:
+		if t.hp > 0:
+			w._hurt_robot(t, 9999)
+	_run(w, 3.0)
+	ok(s.stage == Siege.Stage.WALLS and s.guards.size() == 4 and w.repairs.size() == 2, "Then the walls can be hurt, and you have had two repairs")
+	_run(w, 30.0)
+	ok(s.helpers(w) >= 3 and s.helpers(w) <= w._info.base.most, "The enemy keeps sending help, %d at once" % s.helpers(w))
+	ok(s._sections(w).size() == count and walls.all(func(b: World.Block) -> bool: return b.hp == b.full), "The enemy can't hurt its own walls")
+	var b := walls[0]
+	w.you.pos = b.rect.get_center() + Vector2(0, 200)
+	for r in w.robots + []:
+		if not r is Guard and not r is Worker:
+			w._hurt_robot(r, 9999)
+	_beat(w)
+	w.you.aim = 0.0
+	w.you.turn = Vector2.UP
+	w.you.trigger = true
+	_run(w, 2.0)
+	ok(b.hp < b.full, "Your guns fire at a wall that you point at")
+	w._hurt_block(w.blocks.find(b), 9999)
+	_run(w, 0.2)
+	ok(s.stage == Siege.Stage.WORKERS and s._up(s.workers) == 5, "Behind the wall are the workers")
+	for r in s.workers:
+		w._hurt_robot(r, 9999)
+	_run(w, 1.0)
+	ok(w.bosses.is_empty(), "You get a moment before the bosses")
+	_run(w, 3.0)
+	ok(w.bosses.size() == 2 and w.bosses[0] is Machine and w.bosses[1] is World.Craft, "Then Warlord and Viper come out together")
+	w._hurt_robot(w.bosses[0], 9999)
+	_run(w, 1.0)
+	ok(not w.won, "One of them isn't enough")
+	w._hurt(w.bosses[1], 9999, w.bosses[1].pos)
+	_run(w, 0.2)
+	ok(w.won and w.robots_left() == 0 and w.enemy_drones() == 0, "The base falls with both of them")
+
+
 ## Returns how many of the runs the stand-in player won.
 func _play(id: String) -> float:
 	var map := Story.load_level(id)
@@ -648,8 +740,8 @@ func _check_climb(rates: Dictionary) -> void:
 	var by_area: Array[float] = []
 	for a in Story.AREAS.size():
 		var sum := 0.0
-		for n in Story.LEVELS:
+		for n in Story.count(a):
 			sum += rates["%d-%d" % [a + 1, n + 1]]
-		by_area.append(sum / Story.LEVELS)
+		by_area.append(sum / Story.count(a))
 	print("      won by area: ", by_area)
 	ok(by_area[0] > by_area[4] and by_area[5] > by_area[9] and by_area[10] > by_area[14] and by_area[15] > by_area[19], "In each set of five areas, the last is harder than the first")
