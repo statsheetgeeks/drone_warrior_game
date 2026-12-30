@@ -1,0 +1,52 @@
+{
+	"id": "17-2",
+	"duel": true,
+	"area": "foundry",
+	"name": "Slag Pits",
+	"size": [1200, 1600],
+	"start": [600, 1510],
+	"about": "Hot metal on the floor, and heavy steps behind the wall.",
+	"tip": "The Overseer turns slowly. The Mites don't, so take them first.",
+	"neon": "ff6a2e",
+	"roads": [[340, 0, 28, 1600], [832, 0, 28, 1600]],
+	"blocks": [
+		{"at": [140, 1270, 150, 130], "look": "tower"},
+		{"at": [910, 1270, 150, 130], "look": "tower"},
+		{"at": [400, 1200, 22, 200], "look": "neon"},
+		{"at": [778, 1200, 22, 200], "look": "neon"},
+		{"at": [160, 1060, 150, 54], "look": "container"},
+		{"at": [890, 1060, 150, 54], "look": "container"},
+		{"at": [300, 930, 220, 22], "look": "neon"},
+		{"at": [680, 930, 220, 22], "look": "neon"},
+		{"at": [140, 700, 140, 150], "look": "tower"},
+		{"at": [920, 700, 140, 150], "look": "tower"},
+		{"at": [400, 640, 22, 190], "look": "neon"},
+		{"at": [778, 640, 22, 190], "look": "neon"},
+		{"at": [140, 540, 190, 22], "look": "neon"},
+		{"at": [870, 540, 190, 22], "look": "neon"},
+		{"at": [400, 420, 150, 54], "look": "container"},
+		{"at": [650, 420, 150, 54], "look": "container"},
+		{"at": [140, 240, 160, 130], "look": "tower"},
+		{"at": [900, 240, 160, 130], "look": "tower"},
+		{"at": [589, 1060, 22, 180], "look": "neon"},
+		{"at": [589, 700, 22, 180], "look": "neon"},
+		{"at": [500, 250, 200, 22], "look": "neon"}
+	],
+	"covers": [
+		{"at": [480, 1070], "r": 62, "look": "steam"},
+		{"at": [720, 1070], "r": 62, "look": "steam"},
+		{"at": [490, 800], "r": 60, "look": "steam"},
+		{"at": [710, 800], "r": 60, "look": "steam"},
+		{"at": [600, 570], "r": 64, "look": "steam"}
+	],
+	"doors": [[420, 60], [780, 60], [60, 460], [1140, 460], [60, 980], [1140, 980]],
+	"robots": [],
+	"waves": [
+		{"mite": 4, "tusk": 2},
+		{"scuttler": 4, "mite": 4},
+		{"overseer": 1, "mite": 4, "scuttler": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.7
+}

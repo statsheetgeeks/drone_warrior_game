@@ -1,0 +1,47 @@
+{
+	"id": "20-1",
+	"duel": true,
+	"area": "citadel",
+	"name": "Second Gate",
+	"size": [1050, 1500],
+	"start": [525, 1425],
+	"about": "They have rebuilt the gate, and there are more of them behind it.",
+	"tip": "Lancers first. Their beams reach further than anything else here.",
+	"neon": "ff3b5c",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 589, 22, 172], "look": "neon"},
+		{"at": [289, 139, 22, 172], "look": "neon"},
+		{"at": [289, 1189, 22, 172], "look": "neon"},
+		{"at": [889, 1039, 22, 172], "look": "neon"},
+		{"at": [139, 139, 322, 22], "look": "neon"},
+		{"at": [739, 139, 172, 22], "look": "neon"},
+		{"at": [439, 289, 172, 22], "look": "neon"},
+		{"at": [739, 289, 172, 22], "look": "neon"},
+		{"at": [0, 439, 161, 22], "look": "neon"},
+		{"at": [889, 439, 161, 22], "look": "neon"},
+		{"at": [289, 589, 172, 22], "look": "neon"},
+		{"at": [439, 739, 172, 22], "look": "neon"},
+		{"at": [739, 739, 311, 22], "look": "neon"},
+		{"at": [739, 889, 172, 22], "look": "neon"},
+		{"at": [0, 1039, 161, 22], "look": "neon"},
+		{"at": [439, 1339, 322, 22], "look": "neon"},
+		{"at": [461, 139, 128, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [911, 1339, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [589, 761, 22, 128], "look": "gate", "gate": [5, 4, 2.25]}
+	],
+	"covers": [
+		{"at": [525, 525], "r": 64, "look": "steam"},
+		{"at": [525, 1050], "r": 64, "look": "steam"}
+	],
+	"doors": [[75, 75], [525, 75], [975, 75], [75, 825], [975, 825]],
+	"robots": [],
+	"waves": [
+		{"lancer": 2, "mite": 3},
+		{"scuttler": 3, "lancer": 2},
+		{"lancer": 3, "tusk": 2, "mite": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 2.3
+}

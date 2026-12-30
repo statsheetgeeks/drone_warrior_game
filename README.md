@@ -2,11 +2,11 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 75 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 100 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
 
 ## Story
 
-Fifteen areas with five levels each, from 1.1 to 15.5. Every fifth level ends with a boss. In areas 1 to 10 the bosses are the head-to-head opponents, and from area 6 on two of them share an area. In areas 11 to 15 every boss is a robot. All levels are open from the start, so you can jump to any of them.
+Twenty areas with five levels each, from 1.1 to 20.5. Every fifth level ends with a boss. In areas 1 to 10 the bosses are the head-to-head opponents, and from area 6 on two of them share an area. From area 11 on every boss is a robot, and from area 16 on there are two again. All levels are open from the start, so you can jump to any of them.
 
 | Area | Boss | Its army |
 | --- | --- | --- |
@@ -35,6 +35,16 @@ From area 11 on you are in the robots' own land. Robots no longer just patrol: t
 | 13 Frostline | **Hailstorm**: lobs three shells at a time over the walls, and is helpless up close | Thumper, which lobs one shell at a time |
 | 14 Foundry | **Assembler**: slow and heavy, and it keeps building Mites | Mite, a little spider that comes in numbers |
 | 15 Citadel | **Warlord**: guns, a sweeping red beam that walls stop, and shells. It gets faster at half its health | Lancer, with a thin red line first and then a beam that turns after you |
+
+In areas 16 to 20 you go back to the robots' places, where two bosses wait in each. The second one joins when the first is at half health, and they never start an attack at the same moment. The small robots fight side by side, and the Overseer walks in on some of the levels before the bosses.
+
+| Area | Bosses |
+| --- | --- |
+| 16 Harbor | Dozer, then Hailstorm |
+| 17 Foundry | Broadside, then Dozer |
+| 18 Scrapyard | Hailstorm, then Assembler |
+| 19 Frostline | Assembler, then Broadside |
+| 20 Citadel | Warlord, then Dozer |
 
 - You have 100 health, as in head-to-head, and cover and radar work the same way.
 - Enemies come in waves. A beaten wave or robot leaves a repair, worth 45 health.
@@ -138,6 +148,7 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | How the Overseer walks, turns and fires | `scripts/walker.gd`, and its numbers in `scripts/troops.gd` |
 | How the robots from area 11 on move and attack | `scripts/machine.gd`, and their numbers in `scripts/troops.gd` |
 | Which bosses a level has | `boss` and `boss2` in its file, and `AREAS` in `scripts/story.gd` |
+| How much of its health a robot boss has when it shares a level | `boss_hp` in its file: 0.65 is 65 percent |
 | How many enemies attack at once in a level, and whether they work together | `attackers` and `roles` in its file |
 | How hard a level is | `pace` in its file: above 1, enemies attack more often, and below 1, less often |
 | What Hives, Menders, Sowers and Hounds do | `scripts/crew.gd` |
@@ -180,7 +191,7 @@ To check the arenas and the duel rules, and that every opponent can be beaten:
 godot --headless --path . --script res://tests/check_duel.gd
 ```
 
-To check the 75 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `runs=40` plays more runs, and `pace=1.5` tries another pace:
+To check the 100 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `runs=40` plays more runs, and `pace=1.5` tries another pace:
 
 ```
 godot --headless --path . --script res://tests/check_story.gd

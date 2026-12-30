@@ -1,6 +1,6 @@
 class_name Story extends RefCounted
-## The story: fifteen areas with five levels each. The last level of an area ends with its boss, who is one of the
-## head-to-head opponents. In areas 6 to 10 two bosses share an area, and from area 11 on the boss is a robot. Every level is a file in maps/levels, named by its area and its number.
+## The story: twenty areas with five levels each. The last level of an area ends with its boss, who is one of the
+## head-to-head opponents. In areas 6 to 10 two bosses share an area, and from area 11 on the bosses are robots, two in each area from 16 on. Every level is a file in maps/levels, named by its area and its number.
 
 const AREAS: Array[Dictionary] = [
 	{"name": "Maple Street", "kind": "Suburban", "boss": "gnat"},
@@ -18,6 +18,11 @@ const AREAS: Array[Dictionary] = [
 	{"name": "Frostline", "kind": "Snow", "boss": "hailstorm"},
 	{"name": "Foundry", "kind": "Factory", "boss": "assembler"},
 	{"name": "Citadel", "kind": "Fortress", "boss": "warlord"},
+	{"name": "Harbor", "kind": "Docks", "boss": "dozer", "boss2": "hailstorm"},
+	{"name": "Foundry", "kind": "Factory", "boss": "broadside", "boss2": "dozer"},
+	{"name": "Scrapyard", "kind": "Wasteland", "boss": "hailstorm", "boss2": "assembler"},
+	{"name": "Frostline", "kind": "Snow", "boss": "assembler", "boss2": "broadside"},
+	{"name": "Citadel", "kind": "Fortress", "boss": "warlord", "boss2": "dozer"},
 ]
 const LEVELS := 5              ## in each area
 

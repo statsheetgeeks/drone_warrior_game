@@ -1,0 +1,51 @@
+{
+	"id": "18-2",
+	"duel": true,
+	"area": "scrap",
+	"name": "Magnet Crane",
+	"size": [1200, 1600],
+	"start": [600, 1510],
+	"about": "The crane is broken, but what it dropped still walks.",
+	"tip": "Shells fly over the piles. The piles won't save you, moving will.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [170, 1310, 170, 54], "look": "container"},
+		{"at": [860, 1310, 170, 54], "look": "container"},
+		{"at": [420, 1180, 130, 120], "look": "scrap"},
+		{"at": [650, 1180, 130, 120], "look": "scrap"},
+		{"at": [140, 1060, 150, 130], "look": "scrap"},
+		{"at": [910, 1060, 150, 130], "look": "scrap"},
+		{"at": [420, 940, 54, 150], "look": "container"},
+		{"at": [726, 940, 54, 150], "look": "container"},
+		{"at": [130, 770, 170, 150], "look": "scrap"},
+		{"at": [900, 770, 170, 150], "look": "scrap"},
+		{"at": [410, 660, 130, 120], "look": "scrap"},
+		{"at": [660, 660, 130, 120], "look": "scrap"},
+		{"at": [170, 560, 170, 54], "look": "container"},
+		{"at": [860, 560, 170, 54], "look": "container"},
+		{"at": [140, 290, 150, 130], "look": "scrap"},
+		{"at": [910, 290, 150, 130], "look": "scrap"},
+		{"at": [410, 360, 54, 150], "look": "container"},
+		{"at": [736, 360, 54, 150], "look": "container"},
+		{"at": [573, 960, 54, 150], "look": "container"},
+		{"at": [540, 480, 120, 100], "look": "scrap"}
+	],
+	"covers": [
+		{"at": [360, 1080], "r": 60, "look": "steam"},
+		{"at": [840, 1080], "r": 60, "look": "steam"},
+		{"at": [600, 830], "r": 64, "look": "steam"},
+		{"at": [350, 470], "r": 60, "look": "steam"},
+		{"at": [850, 470], "r": 60, "look": "steam"}
+	],
+	"doors": [[600, 60], [60, 480], [1140, 480], [60, 990], [1140, 990]],
+	"robots": [],
+	"waves": [
+		{"thumper": 3, "mite": 3},
+		{"tusk": 3, "mite": 4},
+		{"thumper": 3, "mite": 4}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.6
+}

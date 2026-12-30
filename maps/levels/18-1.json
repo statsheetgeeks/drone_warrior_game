@@ -1,0 +1,45 @@
+{
+	"id": "18-1",
+	"duel": true,
+	"area": "scrap",
+	"name": "Rust Belt",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "Somebody is turning the scrap back into robots.",
+	"tip": "Mites come close, Thumpers stay away. Deal with the Mites on your way to the Thumpers.",
+	"light": "dawn",
+	"roads": [],
+	"blocks": [
+		{"at": [140, 1130, 160, 140], "look": "scrap"},
+		{"at": [900, 230, 160, 140], "look": "scrap"},
+		{"at": [420, 1170, 130, 100], "look": "scrap"},
+		{"at": [650, 230, 130, 100], "look": "scrap"},
+		{"at": [690, 1110, 54, 170], "look": "container"},
+		{"at": [456, 220, 54, 170], "look": "container"},
+		{"at": [900, 1130, 150, 120], "look": "scrap"},
+		{"at": [150, 250, 150, 120], "look": "scrap"},
+		{"at": [250, 900, 140, 120], "look": "scrap"},
+		{"at": [810, 480, 140, 120], "look": "scrap"},
+		{"at": [520, 920, 150, 110], "look": "scrap"},
+		{"at": [530, 470, 150, 110], "look": "scrap"},
+		{"at": [820, 860, 160, 130], "look": "scrap"},
+		{"at": [220, 510, 160, 130], "look": "scrap"},
+		{"at": [515, 723, 170, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [610, 1090], "r": 62, "look": "steam"},
+		{"at": [440, 880], "r": 60, "look": "steam"},
+		{"at": [590, 410], "r": 62, "look": "steam"},
+		{"at": [760, 620], "r": 60, "look": "steam"}
+	],
+	"doors": [[600, 60], [60, 420], [1140, 360], [60, 1060], [1140, 1040]],
+	"robots": [],
+	"waves": [
+		{"mite": 4, "thumper": 2},
+		{"mite": 5, "tusk": 2},
+		{"mite": 5, "thumper": 3, "tusk": 1}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.9
+}

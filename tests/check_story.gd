@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the 75 levels of the story without drawing anything: every layout is sound, the rules hold, and a
+## Checks the 100 levels of the story without drawing anything: every layout is sound, the rules hold, and a
 ## stand-in player can win every level.
 ##   godot --headless --path . --script res://tests/check_story.gd
 ## Add  -- 2-3  to play only that level, or  -- rules  to skip the playing. Playing every level takes a few
@@ -26,7 +26,7 @@ func _init() -> void:
 		only.erase("newcomer")
 		how = LevelPilot.NEWCOMER
 	if only.is_empty() or only[0] == "rules":
-		ok(Story.ids().size() == 75, "There are 75 levels")
+		ok(Story.ids().size() == 100, "There are 100 levels")
 		for id in Story.ids():
 			_check_level(id)
 		_check_rules()
@@ -90,6 +90,8 @@ func _check_level(id: String) -> void:
 	for e in Story.enemies(map):
 		if Troops.ROBOTS.has(e) and Troops.ROBOTS[e].has("attacks"):
 			widest = maxf(widest, Troops.ROBOTS[e].body + 6.0)
+		elif e == "overseer":
+			widest = maxf(widest, Robot.RADIUS * Troops.ROBOTS[e].size + 6.0)
 	if widest > 0.0:
 		var nav := w.nav_for(widest, false)
 		var been := _flood(nav, w.start)
@@ -563,6 +565,31 @@ func _check_machines() -> void:
 		most = maxi(most, w.robots.size() - 1)
 	ok(most == Troops.ROBOTS.assembler.most, "An Assembler builds Mites, but no more than %d at once" % most)
 
+	w = _field([{"midge": 1}], {"boss": "hailstorm", "boss2": "dozer", "boss_hp": 0.5})
+	_run(w, 1.0)
+	_beat(w)
+	_run(w, 4.0)
+	ok(w.bosses.size() == 1 and w.boss.hp == Troops.ROBOTS.hailstorm.hp / 2, "Two robot bosses have less health each")
+	w._hurt_robot(w.boss, w.boss.full / 2 + 2)
+	_run(w, 0.5)
+	ok(w.bosses.size() == 2 and w.bosses[1].kind.art == "dozer" and w.hunters_left() == 0, "The second robot joins at half its health")
+	var both := 0
+	var each := [0, 0]
+	for i in 60 * 50:
+		w.you.pos = Vector2(500 + 300 * sin(i * TICK * 0.5), 800)
+		w.step(TICK)
+		both += int(w.bosses[0].act != "" and w.bosses[1].act != "")
+		for k in 2:
+			each[k] += int(w.bosses[k].act != "")
+	ok(both == 0 and each.min() > 60, "They never attack at the same moment, and both get their turn %s" % [each])
+	var gifts := w.repairs.size()
+	w._hurt_robot(w.bosses[1], 9999)
+	_run(w, 0.2)
+	ok(w.repairs.size() == gifts + 1 and not w.won, "The first robot to fall leaves a repair")
+	w._hurt_robot(w.bosses[0], 9999)
+	_run(w, 0.2)
+	ok(w.won, "The level is won when both robots are down")
+
 	w = _field([{"midge": 1}], {"boss": "warlord", "calls": {"mite": 2}})
 	_run(w, 1.0)
 	_beat(w)
@@ -625,4 +652,4 @@ func _check_climb(rates: Dictionary) -> void:
 			sum += rates["%d-%d" % [a + 1, n + 1]]
 		by_area.append(sum / Story.LEVELS)
 	print("      won by area: ", by_area)
-	ok(by_area[0] > by_area[4] and by_area[5] > by_area[9] and by_area[10] > by_area[14], "In each set of five areas, the last is harder than the first")
+	ok(by_area[0] > by_area[4] and by_area[5] > by_area[9] and by_area[10] > by_area[14] and by_area[15] > by_area[19], "In each set of five areas, the last is harder than the first")

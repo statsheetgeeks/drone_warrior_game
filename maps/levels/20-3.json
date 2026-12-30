@@ -1,0 +1,47 @@
+{
+	"id": "20-3",
+	"duel": true,
+	"area": "citadel",
+	"name": "Parade Ground",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "Every robot you have met stands in line here. Now they march.",
+	"tip": "Pick one kind at a time, and always leave yourself a way out.",
+	"neon": "ffb02e",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 739, 22, 322], "look": "neon"},
+		{"at": [439, 589, 22, 172], "look": "neon"},
+		{"at": [589, 0, 22, 161], "look": "neon"},
+		{"at": [889, 0, 22, 161], "look": "neon"},
+		{"at": [1039, 1189, 22, 172], "look": "neon"},
+		{"at": [0, 439, 161, 22], "look": "neon"},
+		{"at": [589, 739, 172, 22], "look": "neon"},
+		{"at": [1039, 739, 161, 22], "look": "neon"},
+		{"at": [139, 1189, 322, 22], "look": "neon"},
+		{"at": [889, 1189, 172, 22], "look": "neon"},
+		{"at": [289, 1339, 172, 22], "look": "neon"},
+		{"at": [739, 1339, 172, 22], "look": "neon"},
+		{"at": [1039, 611, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [739, 11, 22, 128], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [11, 139, 128, 22], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [520, 320, 160, 110], "look": "tower"},
+		{"at": [520, 920, 160, 110], "look": "tower"}
+	],
+	"covers": [
+		{"at": [330, 380], "r": 60, "look": "steam"},
+		{"at": [870, 380], "r": 60, "look": "steam"},
+		{"at": [330, 980], "r": 60, "look": "steam"},
+		{"at": [870, 980], "r": 60, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 75], [75, 825], [1125, 825]],
+	"robots": [],
+	"waves": [
+		{"tusk": 3, "scuttler": 2},
+		{"thumper": 2, "lancer": 2, "mite": 2},
+		{"overseer": 1, "tusk": 2, "mite": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.9
+}

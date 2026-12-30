@@ -1,0 +1,48 @@
+{
+	"id": "19-3",
+	"duel": true,
+	"area": "snow",
+	"name": "Broken Ice",
+	"size": [1400, 1500],
+	"start": [700, 1410],
+	"about": "The lake is open country. Nothing to hide behind, for you or for them.",
+	"tip": "Fly wide circles. Mites can't keep up with you for long.",
+	"pools": [[600, 680], [820, 790], [250, 730], [1160, 700]],
+	"roads": [],
+	"blocks": [
+		{"at": [180, 1120, 160, 130], "look": "ice"},
+		{"at": [1060, 250, 160, 130], "look": "ice"},
+		{"at": [500, 1080, 150, 110], "look": "ice"},
+		{"at": [750, 310, 150, 110], "look": "ice"},
+		{"at": [820, 1150, 180, 110], "look": "ice"},
+		{"at": [400, 240, 180, 110], "look": "ice"},
+		{"at": [1100, 1020, 150, 130], "look": "ice"},
+		{"at": [150, 350, 150, 130], "look": "ice"},
+		{"at": [330, 850, 140, 120], "look": "ice"},
+		{"at": [930, 530, 140, 120], "look": "ice"},
+		{"at": [700, 880, 130, 110], "look": "ice"},
+		{"at": [570, 510, 130, 110], "look": "ice"},
+		{"at": [1000, 780, 140, 120], "look": "ice"},
+		{"at": [260, 600, 140, 120], "look": "ice"}
+	],
+	"covers": [
+		{"at": [410, 1050], "r": 82, "look": "pine"},
+		{"at": [1010, 1010], "r": 82, "look": "pine"},
+		{"at": [560, 960], "r": 74, "look": "pine"},
+		{"at": [990, 450], "r": 82, "look": "pine"},
+		{"at": [390, 490], "r": 82, "look": "pine"},
+		{"at": [840, 540], "r": 74, "look": "pine"}
+	],
+	"doors": [[700, 60], [60, 360], [1340, 360], [60, 960], [1340, 900]],
+	"robots": [
+		{"kind": "stalker", "route": [[560, 960], [600, 760], [775, 710], [840, 540], [775, 710], [600, 760]]}
+	],
+	"waves": [
+		{"mite": 5, "scuttler": 2},
+		{"scuttler": 4, "thumper": 2},
+		{"scuttler": 5, "mite": 4}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.9
+}

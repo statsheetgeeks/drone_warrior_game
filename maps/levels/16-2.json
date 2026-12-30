@@ -1,0 +1,51 @@
+{
+	"id": "16-2",
+	"duel": true,
+	"area": "harbor",
+	"name": "Dry Dock",
+	"size": [1200, 1600],
+	"start": [600, 1510],
+	"about": "A ship used to lie here. Its ribs still stand in the middle.",
+	"tip": "Thumpers can't hit what hides close to them. Go up along one side.",
+	"roads": [],
+	"blocks": [
+		{"at": [130, 1280, 180, 150], "look": "tower"},
+		{"at": [890, 1280, 180, 150], "look": "tower"},
+		{"at": [420, 1250, 54, 160], "look": "container"},
+		{"at": [726, 1250, 54, 160], "look": "container"},
+		{"at": [170, 1050, 170, 54], "look": "container"},
+		{"at": [860, 1050, 170, 54], "look": "container"},
+		{"at": [130, 720, 180, 180], "look": "tower"},
+		{"at": [890, 720, 180, 180], "look": "tower"},
+		{"at": [420, 950, 54, 170], "look": "container"},
+		{"at": [726, 950, 54, 170], "look": "container"},
+		{"at": [420, 620, 54, 170], "look": "container"},
+		{"at": [726, 620, 54, 170], "look": "container"},
+		{"at": [170, 540, 170, 54], "look": "container"},
+		{"at": [860, 540, 170, 54], "look": "container"},
+		{"at": [130, 230, 180, 150], "look": "tower"},
+		{"at": [890, 230, 180, 150], "look": "tower"},
+		{"at": [420, 290, 54, 160], "look": "container"},
+		{"at": [726, 290, 54, 160], "look": "container"},
+		{"at": [573, 1080, 54, 170], "look": "container"},
+		{"at": [573, 760, 54, 170], "look": "container"},
+		{"at": [573, 440, 54, 170], "look": "container"}
+	],
+	"covers": [
+		{"at": [370, 1150], "r": 62, "look": "steam"},
+		{"at": [830, 1150], "r": 62, "look": "steam"},
+		{"at": [370, 860], "r": 62, "look": "steam"},
+		{"at": [830, 860], "r": 62, "look": "steam"},
+		{"at": [600, 330], "r": 64, "look": "steam"}
+	],
+	"doors": [[600, 60], [70, 470], [1130, 470], [70, 980], [1130, 980]],
+	"robots": [],
+	"waves": [
+		{"thumper": 2, "dart": 2},
+		{"tusk": 3, "scuttler": 1},
+		{"thumper": 3, "tusk": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.2
+}

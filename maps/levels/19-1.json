@@ -1,0 +1,48 @@
+{
+	"id": "19-1",
+	"duel": true,
+	"area": "snow",
+	"name": "White Out",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "Fresh snow, and hundreds of small round footprints in it.",
+	"tip": "The trees hide you. Scuttlers lose you there.",
+	"light": "dawn",
+	"pools": [[180, 760], [1020, 740]],
+	"roads": [],
+	"blocks": [
+		{"at": [150, 1120, 170, 140], "look": "ice"},
+		{"at": [880, 240, 170, 140], "look": "ice"},
+		{"at": [470, 1150, 140, 110], "look": "ice"},
+		{"at": [590, 240, 140, 110], "look": "ice"},
+		{"at": [760, 1080, 34, 170], "look": "log"},
+		{"at": [406, 250, 34, 170], "look": "log"},
+		{"at": [930, 1120, 150, 130], "look": "ice"},
+		{"at": [120, 250, 150, 130], "look": "ice"},
+		{"at": [280, 880, 150, 120], "look": "ice"},
+		{"at": [770, 500, 150, 120], "look": "ice"},
+		{"at": [580, 900, 140, 120], "look": "ice"},
+		{"at": [480, 480, 140, 120], "look": "ice"},
+		{"at": [860, 900, 200, 34], "look": "log"},
+		{"at": [140, 566, 200, 34], "look": "log"},
+		{"at": [530, 700, 140, 100], "look": "ice"}
+	],
+	"covers": [
+		{"at": [390, 1070], "r": 82, "look": "pine"},
+		{"at": [860, 1040], "r": 80, "look": "pine"},
+		{"at": [500, 840], "r": 74, "look": "pine"},
+		{"at": [810, 430], "r": 82, "look": "pine"},
+		{"at": [340, 460], "r": 80, "look": "pine"},
+		{"at": [700, 660], "r": 74, "look": "pine"}
+	],
+	"doors": [[600, 60], [60, 420], [1140, 360], [60, 1040], [1140, 1040]],
+	"robots": [],
+	"waves": [
+		{"mite": 3, "scuttler": 2},
+		{"scuttler": 3, "nymph": 2},
+		{"scuttler": 4, "mite": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.5
+}

@@ -1,0 +1,47 @@
+{
+	"id": "16-1",
+	"duel": true,
+	"area": "harbor",
+	"name": "Low Tide",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "The robots took the quay back, and they brought Tusks from the yard.",
+	"tip": "A Tusk in front, a shell from behind. Step aside, then keep going.",
+	"light": "dawn",
+	"roads": [[0, 790, 1200, 50]],
+	"blocks": [
+		{"at": [150, 1150, 54, 170], "look": "container"},
+		{"at": [996, 180, 54, 170], "look": "container"},
+		{"at": [204, 1150, 54, 170], "look": "container"},
+		{"at": [942, 180, 54, 170], "look": "container"},
+		{"at": [400, 1090, 200, 140], "look": "tower"},
+		{"at": [600, 270, 200, 140], "look": "tower"},
+		{"at": [760, 1170, 170, 54], "look": "container"},
+		{"at": [270, 276, 170, 54], "look": "container"},
+		{"at": [1000, 1040, 54, 160], "look": "container"},
+		{"at": [146, 300, 54, 160], "look": "container"},
+		{"at": [160, 880, 170, 54], "look": "container"},
+		{"at": [870, 566, 170, 54], "look": "container"},
+		{"at": [480, 850, 54, 150], "look": "container"},
+		{"at": [666, 500, 54, 150], "look": "container"},
+		{"at": [700, 860, 190, 140], "look": "tower"},
+		{"at": [310, 500, 190, 140], "look": "tower"},
+		{"at": [515, 723, 170, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [690, 1090], "r": 60, "look": "steam"},
+		{"at": [360, 1010], "r": 58, "look": "steam"},
+		{"at": [510, 410], "r": 60, "look": "steam"},
+		{"at": [840, 490], "r": 58, "look": "steam"}
+	],
+	"doors": [[600, 60], [70, 330], [1130, 300], [70, 1000], [1130, 960]],
+	"robots": [],
+	"waves": [
+		{"tusk": 2, "thumper": 2},
+		{"tusk": 3, "thumper": 2},
+		{"tusk": 3, "thumper": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.2
+}

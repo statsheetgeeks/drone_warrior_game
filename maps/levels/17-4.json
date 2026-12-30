@@ -1,0 +1,53 @@
+{
+	"id": "17-4",
+	"duel": true,
+	"area": "foundry",
+	"name": "Night Cast",
+	"size": [1300, 1600],
+	"start": [650, 1510],
+	"about": "The last shift before the big one. The Overseer checks every gate itself.",
+	"tip": "Three kinds of robots, three speeds. Keep moving around the middle.",
+	"light": "night",
+	"neon": "ff7a1a",
+	"roads": [[0, 930, 1300, 28], [0, 550, 1300, 28]],
+	"blocks": [
+		{"at": [180, 1260, 300, 22], "look": "neon"},
+		{"at": [820, 1260, 300, 22], "look": "neon"},
+		{"at": [150, 1010, 160, 140], "look": "tower"},
+		{"at": [990, 1010, 160, 140], "look": "tower"},
+		{"at": [430, 980, 22, 200], "look": "neon"},
+		{"at": [848, 980, 22, 200], "look": "neon"},
+		{"at": [180, 880, 200, 22], "look": "neon"},
+		{"at": [920, 880, 200, 22], "look": "neon"},
+		{"at": [420, 760, 150, 54], "look": "container"},
+		{"at": [730, 760, 150, 54], "look": "container"},
+		{"at": [150, 620, 150, 140], "look": "tower"},
+		{"at": [1000, 620, 150, 140], "look": "tower"},
+		{"at": [430, 440, 22, 200], "look": "neon"},
+		{"at": [848, 440, 22, 200], "look": "neon"},
+		{"at": [180, 480, 180, 22], "look": "neon"},
+		{"at": [940, 480, 180, 22], "look": "neon"},
+		{"at": [240, 280, 260, 22], "look": "neon"},
+		{"at": [800, 280, 260, 22], "look": "neon"},
+		{"at": [575, 1130, 150, 54], "look": "container"},
+		{"at": [623, 560, 54, 150], "look": "container"},
+		{"at": [575, 380, 150, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [540, 1030], "r": 66, "look": "steam"},
+		{"at": [760, 1030], "r": 66, "look": "steam"},
+		{"at": [370, 700], "r": 62, "look": "steam"},
+		{"at": [930, 700], "r": 62, "look": "steam"},
+		{"at": [650, 850], "r": 66, "look": "steam"}
+	],
+	"doors": [[480, 60], [820, 60], [60, 560], [1240, 560], [60, 1180], [1240, 1180]],
+	"robots": [],
+	"waves": [
+		{"tusk": 3, "scuttler": 3},
+		{"mite": 5, "scuttler": 3},
+		{"overseer": 1, "scuttler": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.6
+}

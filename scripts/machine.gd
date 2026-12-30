@@ -249,6 +249,8 @@ func _choose(world: World) -> void:
 		"build": ready = _brood(world) < kind.most
 	if what == "build" and not ready:
 		_next += 1
+	if not hunts and what != "build" and not world.boss_may_attack(self):
+		return
 	if ready:
 		act = what
 		time = 0.0
@@ -268,6 +270,8 @@ func _finish(world: World) -> void:
 	_side = -_side
 	cool = kind.rest / world.pace / (kind.rage if _angry else 1.0)
 	world.end_robot_turn(self)
+	if not hunts:
+		last_turn = world.time
 
 
 ## The direction of fire that has this place in reach, from its face, or INF

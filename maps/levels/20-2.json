@@ -1,0 +1,53 @@
+{
+	"id": "20-2",
+	"duel": true,
+	"area": "citadel",
+	"name": "The Long Watch",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "The Overseer has a new post, right between you and the throne.",
+	"tip": "Leave its quarter circle, and the rest of the hall is yours.",
+	"neon": "c05cff",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 1039, 22, 172], "look": "neon"},
+		{"at": [289, 1189, 22, 172], "look": "neon"},
+		{"at": [439, 589, 22, 172], "look": "neon"},
+		{"at": [439, 1189, 22, 311], "look": "neon"},
+		{"at": [589, 139, 22, 172], "look": "neon"},
+		{"at": [589, 589, 22, 172], "look": "neon"},
+		{"at": [739, 739, 22, 172], "look": "neon"},
+		{"at": [889, 1189, 22, 172], "look": "neon"},
+		{"at": [1039, 1189, 22, 172], "look": "neon"},
+		{"at": [289, 139, 172, 22], "look": "neon"},
+		{"at": [589, 139, 172, 22], "look": "neon"},
+		{"at": [0, 289, 161, 22], "look": "neon"},
+		{"at": [889, 289, 311, 22], "look": "neon"},
+		{"at": [139, 589, 322, 22], "look": "neon"},
+		{"at": [589, 589, 172, 22], "look": "neon"},
+		{"at": [139, 739, 172, 22], "look": "neon"},
+		{"at": [739, 889, 322, 22], "look": "neon"},
+		{"at": [589, 1189, 172, 22], "look": "neon"},
+		{"at": [139, 1339, 172, 22], "look": "neon"},
+		{"at": [739, 11, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [1061, 1339, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [761, 1189, 128, 22], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [525, 425, 150, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [300, 450], "r": 62, "look": "steam"},
+		{"at": [900, 450], "r": 62, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 75], [75, 975], [1125, 975]],
+	"robots": [
+		{"kind": "warden", "route": [[75, 525], [1125, 525]]}
+	],
+	"waves": [
+		{"thumper": 2, "lancer": 2},
+		{"scuttler": 4, "mite": 4},
+		{"overseer": 1, "lancer": 2, "scuttler": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.9
+}

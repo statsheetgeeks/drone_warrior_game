@@ -32,6 +32,8 @@ Version 1.0 adds levels 51 to 75: areas 11 to 15, in five new places that belong
 
 Version 1.1 fixes how the new robots move after the first playtest: legs no longer stretch, Scuttlers and Mites walk in any direction and look where they are going, a Scuttler's gun swivels, and Mites get attack turns of their own.
 
+Version 1.3 adds levels 76 to 100: areas 16 to 20, which return to the robots' places with two robot bosses each. The Overseer is a guest in ten of the levels before the bosses. The clumsy stand-in player should win about 6 of 10 tries in area 16, and 4 to 6 in area 20.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided
