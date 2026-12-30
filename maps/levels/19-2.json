@@ -1,0 +1,51 @@
+{
+	"id": "19-2",
+	"duel": true,
+	"area": "snow",
+	"name": "Stranded",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "The village is empty. The Overseer looks through every window.",
+	"tip": "Put a house between you and the Overseer, and fight the small ones there.",
+	"roads": [[600, 0, 100, 1500]],
+	"blocks": [
+		{"at": [150, 1130, 190, 140], "look": "house"},
+		{"at": [960, 1130, 190, 140], "look": "house"},
+		{"at": [440, 1180, 130, 110], "look": "ice"},
+		{"at": [730, 1180, 130, 110], "look": "ice"},
+		{"at": [420, 920, 180, 130], "look": "house"},
+		{"at": [700, 920, 180, 130], "look": "house"},
+		{"at": [150, 860, 140, 130], "look": "ice"},
+		{"at": [1010, 860, 140, 130], "look": "ice"},
+		{"at": [150, 560, 190, 140], "look": "house"},
+		{"at": [960, 560, 190, 140], "look": "house"},
+		{"at": [440, 640, 130, 120], "look": "ice"},
+		{"at": [730, 640, 130, 120], "look": "ice"},
+		{"at": [400, 480, 180, 34], "look": "log"},
+		{"at": [720, 480, 180, 34], "look": "log"},
+		{"at": [170, 250, 190, 130], "look": "house"},
+		{"at": [940, 250, 190, 130], "look": "house"},
+		{"at": [450, 250, 130, 110], "look": "ice"},
+		{"at": [720, 250, 130, 110], "look": "ice"}
+	],
+	"covers": [
+		{"at": [380, 1090], "r": 76, "look": "pine"},
+		{"at": [920, 1090], "r": 76, "look": "pine"},
+		{"at": [360, 800], "r": 78, "look": "pine"},
+		{"at": [940, 800], "r": 78, "look": "pine"},
+		{"at": [650, 840], "r": 76, "look": "pine"},
+		{"at": [650, 560], "r": 74, "look": "pine"},
+		{"at": [400, 410], "r": 70, "look": "pine"},
+		{"at": [900, 410], "r": 70, "look": "pine"}
+	],
+	"doors": [[650, 60], [60, 460], [1240, 460], [60, 780], [1240, 780]],
+	"robots": [],
+	"waves": [
+		{"scuttler": 3, "mite": 3},
+		{"mite": 5, "thumper": 2},
+		{"overseer": 1, "scuttler": 2, "mite": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.9
+}

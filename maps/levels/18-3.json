@@ -1,0 +1,48 @@
+{
+	"id": "18-3",
+	"duel": true,
+	"area": "scrap",
+	"name": "Heap Nine",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "The highest heap in the yard has a guard with two legs.",
+	"tip": "Let the Overseer walk around the heap. Go the other way and meet its back.",
+	"roads": [],
+	"blocks": [
+		{"at": [160, 1100, 180, 150], "look": "scrap"},
+		{"at": [960, 250, 180, 150], "look": "scrap"},
+		{"at": [460, 1060, 140, 130], "look": "scrap"},
+		{"at": [700, 310, 140, 130], "look": "scrap"},
+		{"at": [720, 1160, 170, 54], "look": "container"},
+		{"at": [410, 286, 170, 54], "look": "container"},
+		{"at": [1000, 1080, 150, 140], "look": "scrap"},
+		{"at": [150, 280, 150, 140], "look": "scrap"},
+		{"at": [190, 900, 54, 130], "look": "container"},
+		{"at": [1056, 470, 54, 130], "look": "container"},
+		{"at": [370, 830, 150, 120], "look": "scrap"},
+		{"at": [780, 550, 150, 120], "look": "scrap"},
+		{"at": [640, 980, 66, 34], "look": "car", "hp": 26},
+		{"at": [594, 486, 66, 34], "look": "car", "hp": 26},
+		{"at": [800, 870, 150, 130], "look": "scrap"},
+		{"at": [350, 500, 150, 130], "look": "scrap"},
+		{"at": [1000, 920, 66, 34], "look": "car", "hp": 26},
+		{"at": [234, 546, 66, 34], "look": "car", "hp": 26},
+		{"at": [580, 690, 140, 120], "look": "scrap"}
+	],
+	"covers": [
+		{"at": [700, 1040], "r": 66, "look": "steam"},
+		{"at": [270, 780], "r": 62, "look": "steam"},
+		{"at": [600, 460], "r": 66, "look": "steam"},
+		{"at": [1030, 720], "r": 62, "look": "steam"}
+	],
+	"doors": [[650, 60], [60, 330], [1240, 330], [60, 780], [1240, 700]],
+	"robots": [],
+	"waves": [
+		{"mite": 5, "tusk": 2},
+		{"thumper": 3, "mite": 4},
+		{"overseer": 1, "thumper": 2, "mite": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.7
+}

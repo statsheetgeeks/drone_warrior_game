@@ -1,0 +1,51 @@
+{
+	"id": "20-5",
+	"duel": true,
+	"area": "citadel",
+	"name": "The King's Last Stand",
+	"size": [1200, 1650],
+	"start": [675, 1575],
+	"about": "The Warlord is back on its throne, and it doesn't trust anyone but Dozer.",
+	"tip": "Dozer can't stop in time. Let it clear your way to the Warlord's back.",
+	"neon": "ff2a3a",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 439, 22, 322], "look": "neon"},
+		{"at": [139, 1339, 22, 172], "look": "neon"},
+		{"at": [439, 1339, 22, 311], "look": "neon"},
+		{"at": [889, 1339, 22, 172], "look": "neon"},
+		{"at": [1039, 439, 22, 472], "look": "neon"},
+		{"at": [1039, 1339, 22, 172], "look": "neon"},
+		{"at": [439, 139, 172, 22], "look": "neon"},
+		{"at": [739, 139, 322, 22], "look": "neon"},
+		{"at": [0, 289, 161, 22], "look": "neon"},
+		{"at": [1039, 289, 161, 22], "look": "neon"},
+		{"at": [589, 889, 172, 22], "look": "neon"},
+		{"at": [1039, 1039, 161, 22], "look": "neon"},
+		{"at": [1039, 1061, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [139, 1211, 22, 128], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [340, 390, 120, 110], "look": "tower"},
+		{"at": [740, 390, 120, 110], "look": "tower"},
+		{"at": [525, 250, 150, 54], "look": "container"},
+		{"at": [330, 1070, 54, 150], "look": "container"},
+		{"at": [816, 1070, 54, 150], "look": "container"},
+		{"at": [525, 1000, 150, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [600, 560], "r": 66, "look": "steam"},
+		{"at": [270, 1230], "r": 60, "look": "steam"},
+		{"at": [930, 1230], "r": 60, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 75], [75, 825], [1125, 825]],
+	"robots": [],
+	"waves": [
+		{"lancer": 2, "mite": 2},
+		{"scuttler": 3, "tusk": 2}
+	],
+	"boss": "warlord",
+	"boss2": "dozer",
+	"attackers": 2,
+	"roles": true,
+	"pace": 2.7,
+	"boss_hp": 0.95
+}

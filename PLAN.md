@@ -34,6 +34,8 @@ Version 1.1 fixes how the new robots move after the first playtest: legs no long
 
 Version 1.2 adds the six robot bosses and five new arenas (Scrapyard, Harbor, Frostline, Foundry and Citadel) to head-to-head. The clumsy stand-in player should win about 8 of 10 rounds against Overseer and Dozer, 5 to 7 against Hailstorm, Assembler and Broadside, and 3 against Warlord. The five drones are unchanged, and their difficulty is still to be discussed.
 
+Version 1.3 adds levels 76 to 100: areas 16 to 20, which return to the robots' places with two robot bosses each. The Overseer is a guest in eleven of the levels before the bosses. The clumsy stand-in player should win about 6 of 10 tries in area 16, and 4 to 6 in area 20.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

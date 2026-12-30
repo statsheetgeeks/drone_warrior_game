@@ -1,0 +1,53 @@
+{
+	"id": "17-3",
+	"duel": true,
+	"area": "foundry",
+	"name": "Cooling Hall",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "Steam everywhere. It hides you, and it hides the Runner too.",
+	"tip": "Use the steam to get out of sight, then come back from another side.",
+	"neon": "ffd23a",
+	"roads": [[0, 690, 1300, 26], [0, 784, 1300, 26]],
+	"blocks": [
+		{"at": [160, 1110, 160, 140], "look": "tower"},
+		{"at": [980, 250, 160, 140], "look": "tower"},
+		{"at": [430, 1080, 22, 200], "look": "neon"},
+		{"at": [848, 220, 22, 200], "look": "neon"},
+		{"at": [452, 1258, 200, 22], "look": "neon"},
+		{"at": [648, 220, 200, 22], "look": "neon"},
+		{"at": [780, 1140, 54, 150], "look": "container"},
+		{"at": [466, 210, 54, 150], "look": "container"},
+		{"at": [940, 1080, 220, 22], "look": "neon"},
+		{"at": [140, 398, 220, 22], "look": "neon"},
+		{"at": [170, 880, 150, 54], "look": "container"},
+		{"at": [980, 566, 150, 54], "look": "container"},
+		{"at": [430, 880, 230, 22], "look": "neon"},
+		{"at": [640, 598, 230, 22], "look": "neon"},
+		{"at": [880, 830, 54, 150], "look": "container"},
+		{"at": [366, 520, 54, 150], "look": "container"},
+		{"at": [575, 723, 150, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [560, 1130], "r": 70, "look": "steam"},
+		{"at": [330, 960], "r": 66, "look": "steam"},
+		{"at": [780, 950], "r": 66, "look": "steam"},
+		{"at": [480, 750], "r": 64, "look": "steam"},
+		{"at": [820, 750], "r": 64, "look": "steam"},
+		{"at": [520, 540], "r": 66, "look": "steam"},
+		{"at": [970, 540], "r": 66, "look": "steam"},
+		{"at": [740, 370], "r": 70, "look": "steam"}
+	],
+	"doors": [[650, 60], [60, 330], [1240, 330], [60, 1010], [1240, 980]],
+	"robots": [
+		{"kind": "runner", "route": [[470, 1000], [800, 1000]]}
+	],
+	"waves": [
+		{"scuttler": 3, "mite": 3},
+		{"tusk": 4, "mite": 3},
+		{"scuttler": 4, "tusk": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.8
+}

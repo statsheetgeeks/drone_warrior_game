@@ -1,0 +1,53 @@
+{
+	"id": "18-4",
+	"duel": true,
+	"area": "scrap",
+	"name": "Crusher Row",
+	"size": [1200, 1700],
+	"start": [600, 1610],
+	"about": "Two Crushers share the middle lane. The side lanes aren't empty either.",
+	"tip": "Clear one side lane first. It's your way back.",
+	"light": "night",
+	"roads": [],
+	"blocks": [
+		{"at": [140, 1350, 160, 140], "look": "scrap"},
+		{"at": [900, 1350, 160, 140], "look": "scrap"},
+		{"at": [420, 1260, 54, 170], "look": "container"},
+		{"at": [726, 1260, 54, 170], "look": "container"},
+		{"at": [140, 1060, 150, 140], "look": "scrap"},
+		{"at": [910, 1060, 150, 140], "look": "scrap"},
+		{"at": [420, 960, 54, 170], "look": "container"},
+		{"at": [726, 960, 54, 170], "look": "container"},
+		{"at": [140, 740, 160, 150], "look": "scrap"},
+		{"at": [900, 740, 160, 150], "look": "scrap"},
+		{"at": [420, 650, 54, 170], "look": "container"},
+		{"at": [726, 650, 54, 170], "look": "container"},
+		{"at": [140, 440, 150, 140], "look": "scrap"},
+		{"at": [910, 440, 150, 140], "look": "scrap"},
+		{"at": [420, 330, 54, 170], "look": "container"},
+		{"at": [726, 330, 54, 170], "look": "container"},
+		{"at": [150, 160, 150, 120], "look": "scrap"},
+		{"at": [900, 160, 150, 120], "look": "scrap"}
+	],
+	"covers": [
+		{"at": [360, 1200], "r": 62, "look": "steam"},
+		{"at": [840, 1200], "r": 62, "look": "steam"},
+		{"at": [360, 890], "r": 62, "look": "steam"},
+		{"at": [840, 890], "r": 62, "look": "steam"},
+		{"at": [360, 580], "r": 62, "look": "steam"},
+		{"at": [840, 580], "r": 62, "look": "steam"}
+	],
+	"doors": [[600, 60], [60, 370], [1140, 370], [60, 980], [1140, 980]],
+	"robots": [
+		{"kind": "crusher", "route": [[550, 1230], [550, 860]]},
+		{"kind": "crusher", "route": [[650, 380], [650, 750]]}
+	],
+	"waves": [
+		{"mite": 5, "tusk": 2},
+		{"thumper": 3, "mite": 4},
+		{"overseer": 1, "mite": 4, "tusk": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.7
+}

@@ -1,0 +1,53 @@
+{
+	"id": "18-5",
+	"duel": true,
+	"area": "scrap",
+	"name": "Supply and Demand",
+	"size": [1400, 1700],
+	"start": [700, 1610],
+	"about": "Hailstorm keeps you busy from far away while the Assembler builds the rest.",
+	"tip": "Hailstorm is helpless up close. Finish it before the Mites pile up.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [170, 1320, 180, 150], "look": "scrap"},
+		{"at": [1050, 1320, 180, 150], "look": "scrap"},
+		{"at": [480, 1230, 140, 120], "look": "scrap"},
+		{"at": [780, 1230, 140, 120], "look": "scrap"},
+		{"at": [150, 1000, 160, 150], "look": "scrap"},
+		{"at": [1090, 1000, 160, 150], "look": "scrap"},
+		{"at": [440, 960, 54, 170], "look": "container"},
+		{"at": [906, 960, 54, 170], "look": "container"},
+		{"at": [180, 690, 170, 150], "look": "scrap"},
+		{"at": [1050, 690, 170, 150], "look": "scrap"},
+		{"at": [480, 650, 140, 130], "look": "scrap"},
+		{"at": [780, 650, 140, 130], "look": "scrap"},
+		{"at": [150, 390, 160, 140], "look": "scrap"},
+		{"at": [1090, 390, 160, 140], "look": "scrap"},
+		{"at": [430, 360, 150, 120], "look": "scrap"},
+		{"at": [820, 360, 150, 120], "look": "scrap"},
+		{"at": [200, 180, 170, 54], "look": "container"},
+		{"at": [1030, 180, 170, 54], "look": "container"},
+		{"at": [620, 1010, 160, 120], "look": "scrap"},
+		{"at": [615, 200, 170, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [390, 1160], "r": 70, "look": "steam"},
+		{"at": [1010, 1160], "r": 70, "look": "steam"},
+		{"at": [700, 860], "r": 70, "look": "steam"},
+		{"at": [390, 590], "r": 68, "look": "steam"},
+		{"at": [1010, 590], "r": 68, "look": "steam"}
+	],
+	"doors": [[560, 60], [840, 60], [60, 320], [1340, 320], [60, 910], [1340, 910]],
+	"robots": [],
+	"waves": [
+		{"mite": 4, "thumper": 1},
+		{"tusk": 2, "mite": 3}
+	],
+	"boss": "hailstorm",
+	"boss2": "assembler",
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.7,
+	"boss_hp": 0.65
+}

@@ -12,7 +12,7 @@ func _run() -> void:
 	await wait(20)
 	var levels := OS.get_cmdline_user_args().slice(1)
 	if levels.is_empty():
-		levels = PackedStringArray(["1-5", "5-5", "10-5", "11-5", "12-5", "13-5", "14-5", "15-5"])
+		levels = PackedStringArray(["1-5", "5-5", "10-5", "11-5", "12-5", "13-5", "14-5", "15-5", "16-5", "17-5", "18-5", "19-5", "20-5"])
 		await _menus()
 		await _last_brief()
 	for id in levels:

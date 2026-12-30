@@ -1,0 +1,47 @@
+{
+	"id": "20-4",
+	"duel": true,
+	"area": "citadel",
+	"name": "Two of Them",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "One Overseer was bad enough.",
+	"tip": "They can't both look the same way. Stay behind one, and keep it between you and the other.",
+	"neon": "5a7dff",
+	"roads": [],
+	"blocks": [
+		{"at": [439, 1339, 22, 161], "look": "neon"},
+		{"at": [589, 0, 22, 161], "look": "neon"},
+		{"at": [739, 739, 22, 172], "look": "neon"},
+		{"at": [889, 1189, 22, 172], "look": "neon"},
+		{"at": [1039, 889, 22, 172], "look": "neon"},
+		{"at": [1039, 1189, 22, 172], "look": "neon"},
+		{"at": [739, 139, 172, 22], "look": "neon"},
+		{"at": [0, 289, 161, 22], "look": "neon"},
+		{"at": [289, 889, 322, 22], "look": "neon"},
+		{"at": [739, 889, 172, 22], "look": "neon"},
+		{"at": [139, 1189, 172, 22], "look": "neon"},
+		{"at": [439, 1189, 172, 22], "look": "neon"},
+		{"at": [739, 1189, 172, 22], "look": "neon"},
+		{"at": [1061, 739, 128, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [11, 589, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [330, 370, 120, 110], "look": "tower"},
+		{"at": [750, 370, 120, 110], "look": "tower"},
+		{"at": [525, 570, 150, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [600, 380], "r": 64, "look": "steam"},
+		{"at": [300, 1050], "r": 60, "look": "steam"},
+		{"at": [900, 1050], "r": 60, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 75], [75, 975], [1125, 975]],
+	"robots": [],
+	"waves": [
+		{"lancer": 2, "mite": 3},
+		{"scuttler": 4, "thumper": 2},
+		{"overseer": 2, "scuttler": 1, "mite": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 2.1
+}

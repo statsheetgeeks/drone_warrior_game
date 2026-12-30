@@ -1,0 +1,47 @@
+{
+	"id": "17-1",
+	"duel": true,
+	"area": "foundry",
+	"name": "Cold Start",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "The Foundry runs again. This time it builds Scuttlers.",
+	"tip": "Scuttlers circle you, Tusks run straight. Watch the straight ones.",
+	"neon": "ff9a3a",
+	"roads": [[0, 640, 1200, 28], [0, 832, 1200, 28]],
+	"blocks": [
+		{"at": [160, 1180, 260, 22], "look": "neon"},
+		{"at": [780, 298, 260, 22], "look": "neon"},
+		{"at": [398, 1010, 22, 170], "look": "neon"},
+		{"at": [780, 320, 22, 170], "look": "neon"},
+		{"at": [560, 1120, 54, 150], "look": "container"},
+		{"at": [586, 230, 54, 150], "look": "container"},
+		{"at": [760, 1200, 280, 22], "look": "neon"},
+		{"at": [160, 278, 280, 22], "look": "neon"},
+		{"at": [880, 1000, 150, 54], "look": "container"},
+		{"at": [170, 446, 150, 54], "look": "container"},
+		{"at": [160, 840, 22, 200], "look": "neon"},
+		{"at": [1018, 460, 22, 200], "look": "neon"},
+		{"at": [300, 880, 150, 54], "look": "container"},
+		{"at": [750, 566, 150, 54], "look": "container"},
+		{"at": [620, 900, 22, 150], "look": "neon"},
+		{"at": [558, 450, 22, 150], "look": "neon"},
+		{"at": [530, 700, 140, 100], "look": "tower"}
+	],
+	"covers": [
+		{"at": [500, 980], "r": 60, "look": "steam"},
+		{"at": [780, 1090], "r": 60, "look": "steam"},
+		{"at": [700, 520], "r": 60, "look": "steam"},
+		{"at": [420, 410], "r": 60, "look": "steam"}
+	],
+	"doors": [[600, 60], [60, 420], [1140, 420], [60, 1090], [1140, 1080]],
+	"robots": [],
+	"waves": [
+		{"scuttler": 3, "mite": 2},
+		{"tusk": 3, "scuttler": 2},
+		{"scuttler": 4, "tusk": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 2.0
+}

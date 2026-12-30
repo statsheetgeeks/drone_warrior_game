@@ -1,0 +1,47 @@
+{
+	"id": "16-3",
+	"duel": true,
+	"area": "harbor",
+	"name": "Signal Tower",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "Something tall walks around the old signal tower. You know that step.",
+	"tip": "It's the Overseer. It only fires forward, so get behind it.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [150, 1120, 180, 150], "look": "tower"},
+		{"at": [970, 230, 180, 150], "look": "tower"},
+		{"at": [450, 1190, 170, 54], "look": "container"},
+		{"at": [680, 256, 170, 54], "look": "container"},
+		{"at": [760, 1100, 54, 170], "look": "container"},
+		{"at": [486, 230, 54, 170], "look": "container"},
+		{"at": [980, 1180, 170, 54], "look": "container"},
+		{"at": [150, 266, 170, 54], "look": "container"},
+		{"at": [180, 900, 54, 160], "look": "container"},
+		{"at": [1066, 440, 54, 160], "look": "container"},
+		{"at": [370, 960, 170, 54], "look": "container"},
+		{"at": [760, 486, 170, 54], "look": "container"},
+		{"at": [880, 900, 170, 54], "look": "container"},
+		{"at": [250, 546, 170, 54], "look": "container"},
+		{"at": [390, 690, 54, 170], "look": "container"},
+		{"at": [856, 640, 54, 170], "look": "container"},
+		{"at": [560, 660, 180, 180], "look": "tower"}
+	],
+	"covers": [
+		{"at": [650, 1070], "r": 64, "look": "steam"},
+		{"at": [650, 430], "r": 64, "look": "steam"},
+		{"at": [320, 870], "r": 60, "look": "steam"},
+		{"at": [980, 630], "r": 60, "look": "steam"}
+	],
+	"doors": [[650, 60], [70, 740], [1230, 740], [70, 1060], [1230, 440]],
+	"robots": [],
+	"waves": [
+		{"tusk": 3, "thumper": 2},
+		{"thumper": 3, "tusk": 2},
+		{"overseer": 1, "tusk": 2, "thumper": 1}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.5
+}

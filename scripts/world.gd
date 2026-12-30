@@ -839,6 +839,14 @@ func may_attack(r: Machine) -> bool:
 	return true
 
 
+## Two robot bosses never start to attack while the other one is at it. Building doesn't count.
+func boss_may_attack(r: Machine) -> bool:
+	for o: Object in bosses:
+		if o != r and o.hp > 0 and (o is Machine and o.act not in ["", "build"] or o is Machine and time - o.last_turn < 0.5):
+			return false
+	return true
+
+
 func end_robot_turn(r: Robot) -> void:
 	if r is Machine and r.attacking:
 		r.attacking = false
@@ -974,6 +982,8 @@ func _arrive(type: String, at: Vector2) -> void:
 			if bosses.is_empty():
 				boss = r
 			bosses.append(r)
+			r.full = roundi(r.full * _info.get("boss_hp", 1.0))   # two robots in one fight have less each
+			r.hp = r.full
 			event.emit("boss", at, 1.0)
 		return
 	var c := add_craft(type, 2, clear_of(at + Vector2.from_angle(rng.randf() * TAU) * 14.0, 24.0), Troops.pilot(type, rng))

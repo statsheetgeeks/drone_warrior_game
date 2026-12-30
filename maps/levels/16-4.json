@@ -1,0 +1,51 @@
+{
+	"id": "16-4",
+	"duel": true,
+	"area": "harbor",
+	"name": "Blackout",
+	"size": [1300, 1600],
+	"start": [650, 1510],
+	"about": "No lamps, no moon. The shells light up the harbor for a second at a time.",
+	"tip": "Beat the Thumpers first. Then only the Overseer is left to watch.",
+	"light": "night",
+	"roads": [],
+	"blocks": [
+		{"at": [150, 1240, 170, 54], "look": "container"},
+		{"at": [980, 1240, 170, 54], "look": "container"},
+		{"at": [150, 1294, 170, 54], "look": "container"},
+		{"at": [980, 1294, 170, 54], "look": "container"},
+		{"at": [430, 1130, 140, 140], "look": "tower"},
+		{"at": [730, 1130, 140, 140], "look": "tower"},
+		{"at": [170, 960, 54, 170], "look": "container"},
+		{"at": [1076, 960, 54, 170], "look": "container"},
+		{"at": [360, 860, 170, 54], "look": "container"},
+		{"at": [770, 860, 170, 54], "look": "container"},
+		{"at": [130, 620, 190, 150], "look": "tower"},
+		{"at": [980, 620, 190, 150], "look": "tower"},
+		{"at": [440, 560, 54, 170], "look": "container"},
+		{"at": [806, 560, 54, 170], "look": "container"},
+		{"at": [170, 380, 170, 54], "look": "container"},
+		{"at": [960, 380, 170, 54], "look": "container"},
+		{"at": [420, 240, 170, 54], "look": "container"},
+		{"at": [710, 240, 170, 54], "look": "container"},
+		{"at": [623, 920, 54, 150], "look": "container"},
+		{"at": [565, 400, 170, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [340, 1050], "r": 66, "look": "steam"},
+		{"at": [960, 1050], "r": 66, "look": "steam"},
+		{"at": [650, 730], "r": 66, "look": "steam"},
+		{"at": [330, 480], "r": 64, "look": "steam"},
+		{"at": [970, 480], "r": 64, "look": "steam"}
+	],
+	"doors": [[480, 60], [820, 60], [70, 500], [1230, 500], [70, 870], [1230, 870]],
+	"robots": [],
+	"waves": [
+		{"tusk": 3, "thumper": 2},
+		{"scuttler": 3, "thumper": 2},
+		{"overseer": 1, "thumper": 2, "tusk": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.6
+}
