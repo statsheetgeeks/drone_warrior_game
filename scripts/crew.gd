@@ -1,37 +1,51 @@
 class_name Crew extends RefCounted
-## Pilots for the drones in the story that do more than shoot. Each one fights like a Duelist and adds its trick.
+## Pilots for the drones in the story that do more than shoot. Each one is a Raider and adds its trick.
 
-## Chases you, and flies into you when it has a clear line. It turns slowly, so stepping aside works.
-class Rammer extends Duelist:
-	const FROM := 270.0            ## how far away it starts its run
+## Has no gun. In its turn it lines up, glows, and flies straight at where you are. Step aside and it misses.
+class Rammer extends Raider:
+	const WARN := 0.6              ## seconds it glows before it goes
+	const RUN := 1.5
 	var _run := 0.0                ## seconds left of this run
 
 	func think(world: World, me: World.Craft, dt: float) -> void:
-		super(world, me, dt)
-		me.trigger = false
 		var prey := world.nearest_enemy(me.pos, me.team)
-		if prey == null or world.won or world.lost:
-			return
-		var to := prey.pos - me.pos
-		if to.length() < me.kind.r + 15.0:
+		if prey and not world.won and not world.lost and me.pos.distance_to(prey.pos) < me.kind.r + 14.0:
 			world.ram(me)
 			return
-		var sees := world.spots(me, prey) and world.open_line(me.pos, prey.pos, true)
-		_run -= dt
-		if _run <= 0.0 and sees and to.length() < FROM and absf(angle_difference(me.aim, to.angle() + PI / 2.0)) < 0.35:
-			_run = 1.5
-			world.event.emit("aim", me.pos, 1.0)
 		if _run > 0.0:                 # all it can do now is lean a little toward you
-			me.turn = to.normalized() if to.length() > 70.0 else Vector2.UP.rotated(me.aim)
-			me.move = Vector2.UP.rotated(me.aim)
-		elif sees:
-			me.turn = to.normalized()
-			me.move = to.normalized() * 0.55
-		me.charge = maxf(0.0, _run) * 0.001   # view.gd shows that it is on a run
+			_run -= dt
+			var to := prey.pos - me.pos if prey else Vector2.ZERO
+			var face := Vector2.UP.rotated(me.aim)
+			me.move = face
+			me.turn = face.slerp(to.normalized(), 0.25).normalized() if to.normalized().dot(face) > 0.5 else face
+			me.rush = true
+			if _run <= 0.0:
+				me.rush = false
+				_rest = style.rest
+				_leave(world, me)
+			return
+		super(world, me, dt)
+
+	func _close_in(world: World, me: World.Craft, prey: World.Craft, at: Vector2, sees: bool, dt: float) -> void:
+		super(world, me, prey, at, sees, dt)
+		me.trigger = false
+		if mode != Mode.CLOSE_IN:
+			return
+		var to := prey.pos - me.pos
+		var ready: bool = sees and to.length() < style.range * 1.3 and world.open_line(me.pos, prey.pos, true) \
+			and absf(angle_difference(me.aim, to.angle() + PI / 2.0)) < 0.3
+		if me.warn > 0.0 or ready:
+			if me.warn == 0.0:
+				world.event.emit("warn", me.pos, 1.0)
+			me.warn += dt
+			me.move = Vector2.ZERO
+			if me.warn >= WARN:
+				me.warn = 0.0
+				_run = RUN
 
 
-## Stays with the ally that is hurt the most. Alone, it has only a weak gun.
-class Mender extends Duelist:
+## Stays behind the ally that is hurt the most. It only fights when nobody else is left.
+class Mender extends Raider:
 	const REACH := 150.0
 	var _give := 0.0
 
@@ -43,12 +57,12 @@ class Mender extends Duelist:
 					and (worst == null or float(c.hp) / c.full < float(worst.hp) / worst.full):
 				worst = c
 		me.mending = null
-		if worst == null:
+		if worst == null or _hiding > 0.0:
 			return
 		var prey := world.nearest_enemy(me.pos, me.team)
-		var behind := worst.pos + (worst.pos - prey.pos).normalized() * 70.0 if prey else worst.pos
+		var behind := worst.pos + (worst.pos - prey.pos).normalized() * 80.0 if prey else worst.pos
 		if me.pos.distance_to(behind) > 30.0:
-			_go(world, me, behind)
+			_go(world, me, nav.near(behind))
 			me.move = (me.move + _dodge(world, me)).limit_length(1.0)
 		if me.pos.distance_to(worst.pos) < REACH and world.open_line(me.pos, worst.pos):
 			me.mending = worst
@@ -58,8 +72,8 @@ class Mender extends Duelist:
 			_give -= int(_give)
 
 
-## Launches small drones, a few at a time.
-class Carrier extends Duelist:
+## Launches small drones, a few at a time, from as far away as it can.
+class Carrier extends Raider:
 	var _next := 3.0
 
 	func think(world: World, me: World.Craft, dt: float) -> void:
@@ -74,7 +88,7 @@ class Carrier extends Duelist:
 
 
 ## Leaves a mine behind it every few seconds while it is anywhere near you.
-class Sower extends Duelist:
+class Sower extends Raider:
 	var _next := 1.5
 
 	func think(world: World, me: World.Craft, dt: float) -> void:

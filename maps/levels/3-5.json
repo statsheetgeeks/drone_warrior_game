@@ -55,6 +55,7 @@
 		{"nymph": 2, "sower": 1}
 	],
 	"boss": "mantis",
-	"boss_armor": 90,
-	"calls": {"nymph": 1}
+	"calls": {"nymph": 1},
+	"attackers": 2,
+	"roles": true
 }

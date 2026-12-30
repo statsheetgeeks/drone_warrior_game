@@ -48,5 +48,7 @@
 		{"dart": 2},
 		{"hound": 3, "adder": 1},
 		{"dart": 2, "adder": 2}
-	]
+	],
+	"attackers": 3,
+	"roles": true
 }

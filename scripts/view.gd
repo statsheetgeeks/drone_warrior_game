@@ -220,7 +220,9 @@ func _draw() -> void:
 		for c in world.crafts:
 			if c.hp > 0 and _shown(c):
 				if c.charge > 0.0:
-					_draw_rush(c) if c.kind.has("ram") else _draw_beam(c)
+					_draw_beam(c)
+				if c.rush:
+					_draw_rush(c)
 				if c.mending:
 					_draw_mending(c)
 				_draw_craft(c)
@@ -235,6 +237,9 @@ func _draw() -> void:
 		if m.age > World.MINE_ARM and fmod(m.age, 0.7) < 0.35:
 			draw_circle(m.pos, 9.0, Color(RED, 0.35), true, -1, true)
 			draw_circle(m.pos, 3.5, Color("ffb09a"), true, -1, true)
+	for c in world.crafts:   # and so does the glow of an enemy that is about to fire
+		if c.warn > 0.0 and c.hp > 0:
+			_draw_warning(c)
 	if _map.has("light"):
 		draw_rect(Rect2(look, size / zoom), LIGHT[_map.light])
 	for e in fx:
@@ -351,6 +356,15 @@ func _clear_run(from: Vector2, on: Vector2, most: float) -> float:
 	while long < most and not world.walls.any(func(w: Rect2) -> bool: return w.has_point(from + on * long)):
 		long += 14.0
 	return long
+
+
+## An enemy that is about to fire glows, more and more.
+func _draw_warning(c: World.Craft) -> void:
+	_plain()
+	var k := clampf(c.warn / c.kind.get("warn", 0.6), 0.0, 1.0)
+	draw_circle(c.pos, c.kind.r + 14.0, Color(1.0, 0.75, 0.2, 0.18 + 0.3 * k), true, -1, true)
+	draw_arc(c.pos, c.kind.r + 30.0 - 18.0 * k, 0, TAU, 36, Color(1.0, 0.85, 0.35, 0.5 + 0.5 * k), 3.0, true)
+	draw_circle(c.pos + Vector2.UP.rotated(c.aim) * c.kind.nose, 3.0 + 5.0 * k, Color("ffe08a"), true, -1, true)
 
 
 ## A Hound on its run leaves fire behind it.

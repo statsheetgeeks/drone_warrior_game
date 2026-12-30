@@ -38,6 +38,7 @@ var next := 1
 var aiming := 0.0              ## seconds of taking aim left
 var volleys := 0               ## volleys left in this burst
 var cool := 1.0
+var busy := false              ## it has an enemy in its sights
 var awake := false             ## it has been attacked, or has seen you
 var legs: Array[Leg] = []
 
@@ -66,6 +67,7 @@ func step(world: World, dt: float) -> void:
 	var prey := world.nearest_enemy(pos, team)
 	if prey and (prey.pos.distance_to(pos) > kind.get("range", RANGE) or not _sees(world, prey)):
 		prey = null
+	busy = prey != null
 	var walk := true
 	if aiming > 0.0:
 		walk = false

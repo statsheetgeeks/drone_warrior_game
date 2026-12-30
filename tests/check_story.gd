@@ -9,15 +9,21 @@ const TICK := 1.0 / 60.0
 const RUNS := 10
 const LONGEST := 420.0
 var bad := 0
+var how := LevelPilot.PLAYER
 
 
 func _init() -> void:
-	var only := OS.get_cmdline_user_args()
+	var only := Array(OS.get_cmdline_user_args())
+	if "newcomer" in only:
+		only.erase("newcomer")
+		how = LevelPilot.NEWCOMER
 	if only.is_empty() or only[0] == "rules":
 		ok(Story.ids().size() == 25, "There are 25 levels")
 		for id in Story.ids():
 			_check_level(id)
 		_check_rules()
+		_check_fair()
+		_check_turns()
 	if only.is_empty() or only[0] != "rules":
 		var rates := {}
 		for id in Story.ids():
@@ -109,7 +115,7 @@ func _beat(w: World) -> void:
 
 
 func _check_rules() -> void:
-	var w := _field([{"midge": 2}, {"midge": 3}], {"boss": "gnat", "boss_armor": 90, "calls": {"midge": 2}})
+	var w := _field([{"midge": 2}, {"midge": 3}], {"boss": "gnat", "calls": {"midge": 2}})
 	_run(w, 1.0)
 	ok(w.wave == 1 and w.enemy_drones() == 2, "The first wave comes at once")
 	_run(w, 5.0)
@@ -121,7 +127,7 @@ func _check_rules() -> void:
 	ok(w.wave == 2 and w.enemy_drones() == 3, "Then the second wave comes")
 	_beat(w)
 	_run(w, 2.0)
-	ok(w.boss != null and w.boss.hp == 90 and w.enemy_drones() == 1, "The boss comes last, with its own armor")
+	ok(w.boss != null and w.boss.hp == 85 and w.enemy_drones() == 1, "The boss comes last, with its own armor")
 	w._hurt(w.boss, 50, w.boss.pos)
 	_run(w, 1.0)
 	ok(w.enemy_drones() == 3, "At half its health, the boss calls for help")
@@ -137,7 +143,7 @@ func _check_rules() -> void:
 	_beat(w)
 	_run(w, 4.0)
 	ok(w.boss == null and not w.won, "The boss waits until the robots are beaten")
-	ok(w.robots[0].hp == 55 and w.robots[0].radius < 22.0, "A Runner is a small robot")
+	ok(w.robots[0].hp == 45 and w.robots[0].radius < 22.0, "A Runner is a small robot")
 	w.you.hp = 50
 	w._hurt_robot(w.robots[0], 999)
 	w.you.pos = w.repairs[-1]
@@ -152,7 +158,7 @@ func _check_rules() -> void:
 
 	w = _field([{"hive": 1}])
 	_run(w, 24.0)
-	ok(w.enemy_drones() == 4, "A Hive launches Midges, three at once at most (%d)" % w.enemy_drones())
+	ok(w.enemy_drones() == 3, "A Hive launches Midges, two at once at most (%d)" % w.enemy_drones())
 
 	w = _field([{"buckler": 1, "mender": 1}])
 	_run(w, 2.0)
@@ -190,14 +196,71 @@ func _check_rules() -> void:
 	w = _field([{"hound": 1}])
 	w.you.safe = 0.0
 	w.you.pos = Vector2(500, 700)
-	_run(w, 9.0)
-	ok(w.you.hp == 80 and w.downed == 1, "A Hound flies into you (health %d)" % w.you.hp)
+	_run(w, 16.0)
+	ok(w.you.hp == 84 and w.downed == 1, "A Hound flies into you (health %d)" % w.you.hp)
 
 	w = _field([{"midge": 1}], {"robots": [{"kind": "stalker", "route": [[500, 500], [520, 500]]}], "covers": [{"at": [500, 500], "r": 90, "look": "tree"}]})
 	w.you.pos = Vector2(500, 900)
 	ok(w.robot_hidden(w.robots[0]) and not w.spots_robot(w.you, w.robots[0]), "A Stalker under a tree can't be seen")
 	w.robots[0].loud = 1.0
 	ok(w.spots_robot(w.you, w.robots[0]), "It can when it takes aim")
+
+
+## What makes the fights fair: time to see a burst coming, a pause after it, and no enemy you can't outrun
+func _check_fair() -> void:
+	for type: String in Troops.DRONES.keys() + Troops.BOSSES.keys():
+		var kind := Troops.kind(type)
+		var style := Troops.style(type)
+		var top := 206.0 if Troops.BOSSES.has(type) else 201.0
+		ok(kind.ahead < top and kind.ahead < Drones.KINDS.kestrel.ahead, "%s is slower than you (%d)" % [type, kind.ahead])
+		ok(style.rest >= 1.6, "%s pauses %.1f s after an attack" % [type, style.rest])
+		if kind.has("ram"):
+			continue
+		var notice: float = kind.get("warn", kind.get("charge", 0.0)) + style.range / kind.bullet
+		ok(notice >= 1.2, "%s gives you %.1f s before its first bullet arrives" % [type, notice])
+		var burst: int = kind.get("burst", 1) * kind.power * kind.guns.size()
+		ok(burst <= 34, "%s takes at most %d health with one burst" % [type, burst])
+
+
+func _check_turns() -> void:
+	var w := _field([{"midge": 6}])
+	w.you.pos = Vector2(500, 700)
+	var most := 0
+	var near := 0.0
+	var ticks := 0
+	var fired := {}
+	for i in 60 * 40:
+		w.step(TICK)
+		most = maxi(most, w.crafts.filter(func(c: World.Craft) -> bool: return c != w.you and (c.warn > 0.0 or c.burst > 0)).size())
+		for c in w.crafts:
+			if c.burst > 0:
+				fired[c] = true
+		if w.time > 6.0:
+			ticks += 1
+			near += w.crafts.filter(func(c: World.Craft) -> bool: return c != w.you and c.pos.distance_to(w.you.pos) < 150.0).size()
+	ok(most <= 2, "Out of six Midges, at most two attack at the same time (%d)" % most)
+	ok(near / ticks < 0.6, "They don't crowd you (%.1f within 150)" % (near / ticks))
+	ok(fired.size() >= 5, "They all get their turn (%d)" % fired.size())
+
+	w = _field([{"buckler": 2, "mender": 1}])
+	_run(w, 3.0)
+	var hurt: World.Craft = w.crafts.filter(func(c: World.Craft) -> bool: return c.type == "buckler")[0]
+	var medic: World.Craft = w.crafts.filter(func(c: World.Craft) -> bool: return c.type == "mender")[0]
+	hurt.hp = 8
+	w.step(TICK)
+	ok(not hurt.attacking and hurt.brain._hiding > 0.0, "A badly hurt enemy breaks off")
+	_run(w, 3.0)
+	ok(hurt.pos.distance_to(medic.pos) < 200.0 and hurt.hp > 8, "It goes to a Mender for repairs (health %d)" % hurt.hp)
+
+	w = _field([{"adder": 3}], {"roles": true})
+	w.you.pos = Vector2(500, 700)
+	var widest := 0.0
+	for i in 60 * 25:
+		w.step(TICK)
+		var on := w.crafts.filter(func(c: World.Craft) -> bool: return c.attacking and c.pos.distance_to(w.you.pos) < 280.0)
+		if on.size() == 2:
+			widest = maxf(widest, absf(angle_difference((on[0].pos - w.you.pos).angle(), (on[1].pos - w.you.pos).angle())))
+	ok(widest > 1.2, "With roles, two attackers come from different sides (%d degrees)" % rad_to_deg(widest))
 
 
 ## Returns how many of the runs the stand-in player won.
@@ -211,7 +274,7 @@ func _play(id: String) -> float:
 	var reached := {}
 	for n in RUNS:
 		var w := World.new(map, [], n * 31 + 7)
-		w.you.brain = LevelPilot.new(w.rng)
+		w.you.brain = LevelPilot.new(w.rng, how)
 		while not w.won and not w.lost and w.time < LONGEST:
 			w.step(TICK)
 			if roundi(w.time * 60.0) % 15 == 0:

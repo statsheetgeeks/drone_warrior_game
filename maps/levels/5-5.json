@@ -50,6 +50,7 @@
 		{"adder": 2, "hound": 2}
 	],
 	"boss": "viper",
-	"boss_armor": 145,
-	"calls": {"adder": 1}
+	"calls": {"adder": 1},
+	"attackers": 3,
+	"roles": true
 }

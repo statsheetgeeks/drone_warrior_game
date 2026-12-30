@@ -365,12 +365,14 @@ func _on_event(kind: String, at: Vector2, size: float) -> void:
 			_announce(world.boss.kind.name, Rivals.find(level.boss).title)
 		"calls": _tell("calls", "%s called for help!" % world.boss.kind.name)
 		"aim": sound.play("warn", far)
+		"warn": sound.play("warn", maxf(far, 0.35))
 	match kind:
 		"hurt":
 			Input.vibrate_handheld(40)
 			if not calm and not world.duel:
 				_freeze = 0.06
 		"aim": _tell("beam", "Red beams mean it's about to fire. Slide sideways, or get behind something.")
+		"warn": _tell("glow", "An enemy that glows is about to fire. Slide sideways, then hit it while it reloads.")
 		"lock": _tell("lock", "The radar is locked on. Nobody can hide now.")
 		"hit":
 			if not level and world.robots.any(func(r: Robot) -> bool: return r.hp > 0 and r.hp < Robot.HP - 25):

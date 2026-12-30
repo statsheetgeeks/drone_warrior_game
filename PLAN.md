@@ -20,6 +20,8 @@ Version 0.5 added Face-off, the first version of Arena mode: seven small one-scr
 
 Version 0.6 added the story's first 25 levels: five areas of five, each ending with a head-to-head opponent as its boss. They are all fighting levels, made to find out how the story feels.
 
+Version 0.7 made the story's enemies smarter and fairer after the first playtest: they take turns, keep their distance, warn before they fire and pause after it, and break off when they are hurt. Head-to-head is unchanged, and its difficulty is still to be discussed. A quick dash for the player was considered and left out for now.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

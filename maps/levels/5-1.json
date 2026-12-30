@@ -37,5 +37,7 @@
 		{"adder": 1, "midge": 2},
 		{"adder": 2, "midge": 2},
 		{"adder": 3, "midge": 1}
-	]
+	],
+	"attackers": 2,
+	"roles": true
 }

@@ -36,6 +36,7 @@
 		{"hound": 3, "dart": 1}
 	],
 	"boss": "longbow",
-	"boss_armor": 115,
-	"calls": {"hound": 2}
+	"calls": {"hound": 2},
+	"attackers": 2,
+	"roles": true
 }

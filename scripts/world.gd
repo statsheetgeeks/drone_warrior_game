@@ -57,6 +57,11 @@ class Craft:
 	var seen_age := 99.0
 	var plate := false              ## its front plate stopped the last bullet, so the next one gets through
 	var mending: Craft = null       ## the drone it is repairing
+	var warn := 0.0                 ## how long it has been glowing before a burst
+	var rush := false               ## it is flying into you on purpose
+	var wants := false              ## it would like a turn to attack
+	var attacking := false          ## it has one
+	var last_turn := -99.0          ## when its last turn ended
 
 class Mine:
 	var pos := Vector2.ZERO
@@ -122,6 +127,9 @@ var doors: Array[Vector2] = []     ## where enemies come in
 var mines: Array[Mine] = []
 var boss: Craft
 var nav: Nav                       ## one map of the ways around the walls, shared by every pilot in a level
+var attackers := 2                 ## how many enemies may attack at the same time
+var roles := false                 ## attackers work together: one in front, the next from the side
+var _turn_wait := 0.0              ## seconds until the next turn can start
 var _info: Dictionary
 var _coming: Array = []            ## enemies on their way in: [type, where, seconds left]
 var _lull := 0.0
@@ -173,6 +181,8 @@ func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 		for d: Array in map.doors:
 			doors.append(Vector2(d[0], d[1]))
 		waves = map.waves
+		attackers = map.get("attackers", 2)
+		roles = map.get("roles", false)
 
 
 func _add_block(rect: Rect2, info := {}) -> void:
@@ -208,7 +218,7 @@ static func load_map(file: String) -> Dictionary:
 func add_craft(type: String, team: int, at: Vector2, brain: Brain = null) -> Craft:
 	var c := Craft.new()
 	c.type = type
-	c.kind = Drones.KINDS[type]
+	c.kind = Troops.kind(type) if level and team != 1 else Drones.KINDS[type]
 	c.team = team
 	c.brain = brain
 	c.pos = at
@@ -226,6 +236,8 @@ func step(dt: float) -> void:
 		_step_gates(dt)
 		_step_covers(dt)
 		_step_radar(dt)
+	if level:
+		_step_turns(dt)
 	for c in crafts:
 		if c.brain:
 			c.brain.think(self, c, dt)
@@ -527,6 +539,16 @@ func _guns(c: Craft, dt: float) -> void:
 			_fire(c)
 			c.cool = kind.reload
 		return
+	if kind.has("warn") and c.burst == 0:
+		if c.warn > 0.0 or ready:
+			if c.warn == 0.0:
+				event.emit("warn", c.pos, 1.0)
+			c.warn += dt
+			c.loud = LOUD   # the glow shows through the leaves
+			if c.warn < kind.warn:
+				return
+			c.warn = 0.0
+			ready = true
 	if c.burst > 0:
 		if c.cool <= 0.0:
 			c.burst -= 1
@@ -673,6 +695,47 @@ func _plated(c: Craft, s: Shot) -> bool:
 	return c.plate
 
 
+## Who attacks next: the one that has waited longest. A robot that has you in its sights counts as an attacker too.
+func _step_turns(dt: float) -> void:
+	_turn_wait -= dt
+	if _turn_wait > 0.0:
+		return
+	var busy := robots.filter(func(r: Robot) -> bool: return r.hp > 0 and r.busy).size()
+	if attackers_now() >= maxi(1, attackers - busy):
+		return
+	var next: Craft = null
+	for c in crafts:
+		if c.wants and not c.attacking and c.hp > 0 and (next == null or c.last_turn < next.last_turn):
+			next = c
+	if next:
+		next.attacking = true
+		_turn_wait = 0.6
+
+
+func attackers_now() -> int:
+	return crafts.filter(func(c: Craft) -> bool: return c.attacking and c.hp > 0).size()
+
+
+func end_turn(c: Craft) -> void:
+	if c.attacking:
+		c.attacking = false
+		c.last_turn = time
+		_turn_wait = 0.5
+
+
+## Enemy drones that attack, unlike the ones that only support
+func fighters_left() -> int:
+	return crafts.filter(func(c: Craft) -> bool: return c.team != you.team and c.hp > 0 and not Troops.supports(c.type)).size()
+
+
+## A Mender that a hurt drone can run to
+func medic_for(c: Craft) -> Craft:
+	for o in crafts:
+		if o != c and o.team == c.team and o.hp > 0 and o.kind.has("mend"):
+			return o
+	return null
+
+
 ## The next wave comes when nobody is left of the one before. The boss also waits until the robots are beaten.
 func _step_waves(dt: float) -> void:
 	for a: Array in _coming.duplicate():
@@ -704,8 +767,6 @@ func _step_waves(dt: float) -> void:
 	else:
 		_bring(_info.get("boss_with", {}))
 		boss = _arrive(_info.boss, _ways_in()[0])
-		boss.hp = _info.get("boss_armor", boss.hp)
-		boss.full = boss.hp
 		event.emit("boss", boss.pos, 1.0)
 
 

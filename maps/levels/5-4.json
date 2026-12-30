@@ -49,5 +49,7 @@
 		{"nymph": 2, "adder": 1},
 		{"hive": 1, "buckler": 1},
 		{"adder": 2, "sower": 1, "dart": 1}
-	]
+	],
+	"attackers": 3,
+	"roles": true
 }

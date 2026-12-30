@@ -2,11 +2,16 @@ class_name LevelPilot extends Duelist
 ## A stand-in player for the levels of the story: a bit slow to react, and its aim wanders. It fights drones like
 ## a duelist, goes around behind robots, picks up repairs when it needs them, and steers clear of mines.
 
+## Someone new to the game on a phone: slow to see things, a wandering aim, no dodging, and a habit of backing up
+const NEWCOMER := {"range": 230.0, "weave": 0.35, "wits": 0.55, "miss": 0.3, "lead": 0.2, "dodge": 0.0, "flinch": 0}
 const PLAYER := {"range": 200.0, "weave": 0.8, "wits": 0.3, "miss": 0.16, "lead": 0.6, "dodge": 0.35, "flinch": 45}
 
 
-func _init(rng: RandomNumberGenerator) -> void:
-	super(rng, PLAYER)
+var thumb := Vector2.ZERO      ## a newcomer's left thumb takes a moment to follow
+
+
+func _init(rng: RandomNumberGenerator, how := PLAYER) -> void:
+	super(rng, how)
 
 
 func think(world: World, me: World.Craft, dt: float) -> void:
@@ -42,3 +47,6 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 			me.turn = -off.normalized()
 			me.trigger = true
 	me.move = me.move.limit_length(1.0)
+	if style == NEWCOMER:
+		thumb = thumb.lerp(me.move, 1.0 - exp(-dt / 0.3))
+		me.move = thumb

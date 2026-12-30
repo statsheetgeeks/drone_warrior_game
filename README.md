@@ -18,6 +18,10 @@ Five areas with five levels each, from 1.1 to 5.5. Every fifth level ends with a
 
 - You have 100 health, as in head-to-head, and cover and radar work the same way.
 - Enemies come in waves. A beaten wave or robot leaves a repair, worth 45 health.
+- Enemies fight in turns. Two or three attack at a time, or only one in the first levels, while the rest keep their distance or wait out of sight. A robot that has you in its sights uses up one of the turns.
+- An enemy glows before it fires a burst, then pulls back to reload. Slide sideways when it glows, and hit it during the pause.
+- Badly hurt enemies break off to hide, or go to a Mender for repairs. From area 3 on, one attacker keeps you busy while the next comes in from the side.
+- Every enemy drone is slower than you when you fly nose first. The bosses are gentler here than in head-to-head.
 - The boss comes when the waves and the robots are beaten. At half its health it calls for help.
 - **Proving Ground**, the first level that was made, is at the bottom of the story list as training.
 
@@ -108,6 +112,9 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | A drone's speed, hits, guns and rate of fire, or add a new drone | `scripts/drones.gd` |
 | Who is in a story level, its waves, layout and boss | its file in `maps/levels`, such as `2-3.json` |
 | The enemies of the story: what the briefing says, how they think, and the robots' numbers | `scripts/troops.gd` |
+| How story enemies take turns, keep their distance and break off | `scripts/raider.gd` |
+| The bosses as they are in the story | `BOSSES` in `scripts/troops.gd` |
+| How many enemies attack at once in a level, and whether they work together | `attackers` and `roles` in its file |
 | What Hives, Menders, Sowers and Hounds do | `scripts/crew.gd` |
 | How the red drones of Proving Ground think | `scripts/brain.gd` |
 | The head-to-head opponents: their words on the list, and how they fight | `scripts/rivals.gd` |
@@ -148,7 +155,7 @@ To check the arenas and the duel rules, and that every opponent can be beaten:
 godot --headless --path . --script res://tests/check_duel.gd
 ```
 
-To check the 25 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level):
+To check the 25 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone:
 
 ```
 godot --headless --path . --script res://tests/check_story.gd

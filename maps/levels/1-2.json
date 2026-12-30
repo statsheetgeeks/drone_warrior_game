@@ -38,5 +38,6 @@
 		{"midge": 4},
 		{"hive": 1, "midge": 1},
 		{"midge": 5}
-	]
+	],
+	"attackers": 1
 }

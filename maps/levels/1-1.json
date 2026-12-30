@@ -28,5 +28,6 @@
 	"waves": [
 		{"midge": 2},
 		{"midge": 4}
-	]
+	],
+	"attackers": 1
 }

@@ -38,6 +38,6 @@
 		{"buckler": 2, "mender": 1}
 	],
 	"boss": "bulwark",
-	"boss_armor": 185,
-	"calls": {"mender": 1}
+	"calls": {"mender": 1},
+	"attackers": 2
 }

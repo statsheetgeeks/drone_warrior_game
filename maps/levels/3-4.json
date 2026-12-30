@@ -51,5 +51,7 @@
 		{"nymph": 3},
 		{"nymph": 3, "sower": 1},
 		{"nymph": 3, "sower": 2}
-	]
+	],
+	"attackers": 2,
+	"roles": true
 }

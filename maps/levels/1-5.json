@@ -36,10 +36,10 @@
 	"doors": [[600, 70], [60, 220], [1140, 220], [60, 1030], [1140, 1030]],
 	"robots": [],
 	"waves": [
-		{"midge": 5},
-		{"hive": 1, "midge": 3}
+		{"midge": 4},
+		{"hive": 1, "midge": 2}
 	],
 	"boss": "gnat",
-	"boss_armor": 110,
-	"calls": {"midge": 3}
+	"calls": {"midge": 2},
+	"attackers": 2
 }

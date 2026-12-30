@@ -38,8 +38,9 @@
 		{"kind": "runner", "route": [[250, 690], [950, 690]]}
 	],
 	"waves": [
-		{"midge": 4},
-		{"midge": 3, "hive": 1},
-		{"midge": 5}
-	]
+		{"midge": 3},
+		{"midge": 2, "hive": 1},
+		{"midge": 4}
+	],
+	"attackers": 2
 }
