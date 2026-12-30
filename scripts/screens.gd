@@ -19,6 +19,8 @@ signal story                   ## show the areas and their levels
 signal level_picked(id: String)
 signal fight                   ## start the level in the briefing
 signal next_level
+signal comic_done               ## leave the comic page for the level behind it
+signal comic_again             ## read the page of the level in the briefing again
 
 const INK := Color("151d24")
 const ORANGE := Color("ff8a1f")
@@ -48,6 +50,9 @@ var _cleared_title: Label
 var _cleared_text: Label
 var _next: Button
 var _failed_title: Label
+var comic := ComicPage.new()
+var _comic_room: MarginContainer
+var _comic_on: Button
 var _failed_text: Label
 
 
@@ -91,6 +96,7 @@ func build(sound_on: bool) -> void:
 	box.add_child(_button("Change opponent", func() -> void: pick_rival.emit(), false))
 	box.add_child(_button("Quit to title", func() -> void: home.emit(), false))
 	_story()
+	_comic()
 	_rivals()
 	_arenas()
 	show_sound(sound_on)
@@ -210,6 +216,43 @@ func _story() -> void:
 	box.add_child(_button("All levels", func() -> void: story.emit(), false))
 
 
+func _comic() -> void:
+	var page := ColorRect.new()
+	page.color = INK
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(page)
+	_pages.comic = page
+	_comic_room = MarginContainer.new()
+	_comic_room.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_comic_room.add_theme_constant_override("margin_bottom", 14)
+	page.add_child(_comic_room)
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override("separation", 8)
+	_comic_room.add_child(all)
+	comic.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	comic.clip_contents = true
+	all.add_child(comic)
+	_comic_on = _button("", func() -> void: comic_done.emit(), true)
+	_comic_on.custom_minimum_size.y = 48
+	all.add_child(_comic_on)
+	comic.read.connect(func() -> void: _light_comic(true))
+
+
+## The button says Skip until every panel is out.
+func _light_comic(lit: bool) -> void:
+	_comic_on.text = "Continue" if lit else "Skip"
+	_comic_on.add_theme_stylebox_override("normal", _face(ORANGE if lit else Color("2b3842")))
+	_comic_on.add_theme_stylebox_override("hover", _face(ORANGE if lit else Color("2b3842")))
+	_comic_on.add_theme_stylebox_override("pressed", _face((ORANGE if lit else Color("2b3842")).darkened(0.2)))
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+		_comic_on.add_theme_color_override(state, INK if lit else Color.WHITE)
+
+
+func fill_comic(page: Dictionary) -> void:
+	_light_comic(false)
+	comic.open(page)
+
+
 ## times: your best time for each level that you have beaten
 func show_story(times: Dictionary) -> void:
 	for id: String in _story_levels:
@@ -247,6 +290,8 @@ func fill_brief(id: String, level: Dictionary, best: float) -> void:
 	if best > 0.0:
 		_line(words, "Your best: " + clock(best), 14, Color("6ff0a0"))
 	_brief.add_child(_button("Fight", func() -> void: fight.emit()))
+	if Comics.before(id) >= 0:
+		_brief.add_child(_button("Read the story page", func() -> void: comic_again.emit(), false))
 	_line(_brief, "You'll meet", 18, Color.WHITE, BOLD)
 	for enemy in Story.enemies(level):
 		var is_boss: bool = enemy in Story.bosses(level)
@@ -489,10 +534,18 @@ func _button(text: String, pressed: Callable, main := true) -> Button:
 func open(key: String) -> void:
 	for k: String in _pages:
 		_pages[k].visible = k == key
+	if key != "comic":
+		comic.close()
 	_pause.visible = key == "play"
 
 
 func fit(top: float) -> void:
+	# On a screen wider than a phone's, the comic stays as narrow as a page.
+	var whole := get_viewport().get_visible_rect().size
+	var side := int(maxf(8.0, (whole.x - whole.y * 0.62) / 2.0))
+	_comic_room.add_theme_constant_override("margin_left", side)
+	_comic_room.add_theme_constant_override("margin_right", side)
+	_comic_room.add_theme_constant_override("margin_top", int(top) + 8)
 	_pause.offset_left = -60
 	_pause.offset_right = -12
 	_pause.offset_top = top + 12

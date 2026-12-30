@@ -66,6 +66,7 @@ Area 21, The Last Stand, is levels 101 to 106. In the first five, the small enem
 - Every enemy drone is slower than you when you fly nose first. The bosses have their own numbers here, apart from head-to-head.
 - The levels get harder from area to area. The first level after each boss eases off a little, and so does area 6 after area 5.
 - The boss comes when the waves and the robots are beaten. At half its health it calls for help. Where there are two bosses, that is when the second one joins, and the first of them to fall leaves a repair.
+- Six **comic pages** tell the story, before levels 1.1, 6.1, 11.1, 16.1, 21.1 and 21.6. Each opens by itself the first time, and you can read it again from the level's briefing.
 - **Proving Ground**, the first level that was made, is at the bottom of the story list as training.
 
 ## Head-to-head
@@ -177,6 +178,8 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | The bosses as they are in the story | `BOSSES` in `scripts/troops.gd` |
 | How the Overseer walks, turns and fires | `scripts/walker.gd`, and its numbers in `scripts/troops.gd` |
 | How the robots from area 11 on move and attack | `scripts/machine.gd`, and their numbers in `scripts/troops.gd` |
+| The words on a comic page, its panels, or the level it comes before | `scripts/comics.gd` |
+| The pictures on a comic page | `tools/art-source/comics.js`, then `node render.mjs comics` |
 | Which bosses a level has | `boss` and `boss2` in its file, and `AREAS` in `scripts/story.gd`. With `together` both come at once |
 | The base in the last level | `scripts/siege.gd`, and `base` in `maps/levels/21-6.json` |
 | How much of its health a robot boss has when it shares a level | `boss_hp` in its file: 0.65 is 65 percent |
@@ -202,6 +205,7 @@ If you move a building or a block in an arena or a level, repaint the ground too
 - Every drone, yours or not, is a `Craft` with a team. Thumbs, a `Brain`, or later another player over the internet can work its controls. Bullets hurt anyone on another team.
 - A map with `duel` set is an arena, where drones have health and can hide. `scripts/duel.gd` keeps the score, and each round is a new `World`.
 - A map with `waves` as well is a story level. `world.gd` brings in the waves and the boss, and `scripts/story.gd` lists the areas.
+- `scripts/comic_page.gd` shows a comic page. The pictures in `art/comics` have no words in them; the game writes those on top.
 - `scripts/view.gd` draws the map, `scripts/screens.gd` the menus, and `scripts/sound.gd` plays the sounds.
 - `scripts/main.gd` connects them and handles touch, pausing and saving.
 - `scripts/lockdown` is a game of its own, with its own rules, drawing and touches. It only borrows the menus, sounds and pictures.
@@ -248,6 +252,7 @@ To play the real game with simulated thumbs and save pictures of it:
 godot --path . --resolution 720x1560 --script res://tests/check_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_duel_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_story_screens.gd -- /folder/for/pictures
+godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_comic_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_lockdown_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_faceoff_screens.gd -- /folder/for/pictures
 ```
@@ -258,4 +263,4 @@ godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_f
 - To build the app without opening Godot, you need Godot's export templates, a Java kit and Android build-tools 36.1.0, with their folders and the key below set in Godot's editor settings. Then run `godot --headless --path . --export-debug Android build/drone-warrior.apk`.
 - `debug.keystore` signs test copies (user `androiddebugkey`, password `android`). Phones only update an app signed with the same key, so keep using this one or uninstall the old copy first. It is not in git, because `.gitignore` skips key files, so keep a copy. **Never use it for a store release**, which needs a new private key.
 
-Font: Chakra Petch, under the SIL Open Font License (in `fonts`).
+Fonts: Chakra Petch, and Bangers and Comic Neue on the comic pages, all under the SIL Open Font License (in `fonts`).

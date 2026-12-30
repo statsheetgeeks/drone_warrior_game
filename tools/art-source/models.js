@@ -367,4 +367,5 @@ window.hero = () => {   // the title picture, see-through
   r.render(s, cam); return shrink(r, w, h);
 };
 window.icon = () => { const n = 432, { r, s } = stage(n * 2, n * 2), cam = new THREE.PerspectiveCamera(30, 1, 1, 1000); cam.position.set(-34, 92, -88); cam.lookAt(0, 0, 0); const k = kestrel(true); k.scale.setScalar(.6); s.add(k); r.render(s, cam); return shrink(r, n, n); };
+window.kit = { THREE, M, glow, mats, add, box, cyl, ring, slab, mirror, MODELS, walker, thigh, shin, foot, claw };   // for comics.js
 window.names = Object.keys(MODELS); window.ready = true;
