@@ -218,6 +218,14 @@ func _draw() -> void:
 				_draw_machine(r)
 			else:
 				_draw_robot(r)
+	if world.siege and world.siege.builder and not world.siege.builder.going and world.siege.builder.done > 0.0:
+		var b := world.siege.builder
+		var at := world.siege.turrets[b.which].post
+		_put("gunpost", at, PI, Color(1, 1, 1, 0.25 + 0.6 * b.done))
+		if b.done > 0.5:
+			_put("gunpost_gun", at, PI, Color(1, 1, 1, b.done * 1.4 - 0.7))
+		if playing and randf() < 0.2:
+			_puff("spark", at.lerp(b.pos, 0.4) + Vector2(randf() - 0.5, randf() - 0.5) * 16.0, Vector2(randf() - 0.5, randf() - 0.5) * 140.0, 6.0, 0.2)
 	if not title:
 		for c in world.crafts:
 			if c.hp > 0 and _shown(c):
@@ -258,6 +266,10 @@ func _draw() -> void:
 		for c in world.crafts:
 			if c != world.you and c not in world.bosses and c.hp > 0 and c.hp < c.full and _shown(c):
 				_bar(c.pos + Vector2(-20, -c.kind.r - 24.0), 40.0, float(c.hp) / c.full)
+	if world.siege and world.siege.builder and not world.siege.builder.going and world.siege.builder.done > 0.0:
+		var at := world.siege.turrets[world.siege.builder.which].post
+		draw_rect(Rect2(at + Vector2(-34, 36), Vector2(68, 9)), Color(INK, 0.85))
+		draw_rect(Rect2(at + Vector2(-32, 38), Vector2(64.0 * world.siege.builder.done, 5)), YELLOW)
 	if title:
 		return
 	# From here on, places are measured on the screen
@@ -950,7 +962,7 @@ func _draw_level_score() -> void:
 	for i: int in up.size():
 		bar.call(up[i], String(up[i].kind.name).to_upper(), at + Vector2(0, 34 * i), Color("ff6a4d"))
 	if up.is_empty() and world.siege:
-		_text(world.siege.title().to_upper(), at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
+		_text(world.siege.short(), at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
 		_text(world.siege.left(world), at + Vector2(0, 32), 14, 0.9, HORIZONTAL_ALIGNMENT_LEFT)
 	elif up.is_empty():
 		_text("WAVE %d OF %d" % [maxi(1, world.wave), world.waves_in_all()], at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
