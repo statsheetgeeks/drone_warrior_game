@@ -6,6 +6,8 @@ const ROOM := 23.0             ## how far from a wall a pilot stays
 
 var grid := AStarGrid2D.new()
 var _layout := -1
+var room := ROOM
+var tramples := false        ## it walks right through anything that breaks
 
 
 ## Look at the walls again if one has broken or a gate has moved.
@@ -20,8 +22,10 @@ func update(w: World) -> void:
 		grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 		grid.update()
 	grid.fill_solid_region(grid.region, false)
-	for wall in w.walls:
-		var wide := wall.grow(ROOM)
+	for i in w.walls.size():
+		if tramples and w.blocks[i].hp > 0:
+			continue
+		var wide := w.walls[i].grow(room)
 		var a := Vector2i(((wide.position / CELL) - Vector2(0.5, 0.5)).ceil())
 		var b := Vector2i(((wide.end / CELL) - Vector2(0.5, 0.5)).floor())
 		grid.fill_solid_region(Rect2i(a, b - a + Vector2i.ONE).intersection(grid.region))

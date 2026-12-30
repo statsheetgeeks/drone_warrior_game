@@ -1,0 +1,54 @@
+{
+	"id": "8-2",
+	"duel": true,
+	"area": "urban",
+	"name": "Market Square",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "Rows of stalls, and nobody buying. Hounds run between them.",
+	"tip": "Hounds crash into the stalls. You can fly around.",
+	"roads": [[320, 340, 560, 800]],
+	"blocks": [
+		{"at": [90, 1150, 190, 200], "look": "tower"},
+		{"at": [920, 1150, 190, 200], "look": "tower"},
+		{"at": [90, 150, 190, 200], "look": "tower"},
+		{"at": [920, 150, 190, 200], "look": "tower"},
+		{"at": [90, 660, 130, 190], "look": "tower"},
+		{"at": [980, 660, 130, 190], "look": "tower"},
+		{"at": [380, 1080, 140, 44], "look": "container"},
+		{"at": [680, 1080, 140, 44], "look": "container"},
+		{"at": [380, 900, 140, 44], "look": "container"},
+		{"at": [680, 900, 140, 44], "look": "container"},
+		{"at": [380, 560, 140, 44], "look": "container"},
+		{"at": [680, 560, 140, 44], "look": "container"},
+		{"at": [380, 380, 140, 44], "look": "container"},
+		{"at": [680, 380, 140, 44], "look": "container"},
+		{"at": [300, 720, 12, 120], "look": "fence", "hp": 20},
+		{"at": [888, 720, 12, 120], "look": "fence", "hp": 20},
+		{"at": [450, 190, 44, 120], "look": "container"},
+		{"at": [706, 190, 44, 120], "look": "container"},
+		{"at": [545, 690, 110, 110], "look": "tower"},
+		{"at": [566, 1010, 34, 62], "look": "car", "hp": 26},
+		{"at": [566, 460, 34, 62], "look": "car", "hp": 26},
+		{"at": [567, 240, 66, 34], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [330, 990], "r": 64, "look": "steam"},
+		{"at": [870, 990], "r": 64, "look": "steam"},
+		{"at": [600, 600], "r": 64, "look": "steam"},
+		{"at": [330, 470], "r": 64, "look": "steam"},
+		{"at": [870, 470], "r": 64, "look": "steam"}
+	],
+	"doors": [[600, 60], [60, 500], [1140, 500], [60, 980], [1140, 980]],
+	"robots": [
+		{"kind": "ranger", "route": [[330, 1200], [870, 1200]]}
+	],
+	"waves": [
+		{"hound": 3, "nymph": 2},
+		{"dart": 3, "hound": 3, "nymph": 1},
+		{"nymph": 2, "hound": 4, "dart": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.0
+}

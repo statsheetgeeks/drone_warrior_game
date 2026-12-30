@@ -10,11 +10,11 @@ const INK := Color("151d24")
 const SHADE := Color(0.13, 0.08, 0.05, 0.32)
 const WALLS: Array[Color] = [Color("8d9aa0"), Color("a56a45"), Color("76878a"), Color("9a8f7c")]
 const NAMES := ["kestrel", "stinger", "hull", "turret", "thigh", "shin", "foot", "wreck", "repair", "gnat", "bulwark", "mantis", "longbow", "viper", "tree",
-	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "cobra", "boa", "mine"]
+	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "cobra", "boa", "mine", "overseer", "hips", "claw"]
 const TOWERS: Array[Color] = [Color("7f93a6"), Color("a4785c"), Color("66808a"), Color("8f8896")]
 const ROOFS: Array[Color] = [Color("a8503c"), Color("55708a"), Color("7a5a48"), Color("5f7d5a")]
 ## The time of day in a level is a color laid over the whole map.
-const LIGHT := {"dusk": Color(0.85, 0.3, 0.12, 0.17), "night": Color(0.03, 0.05, 0.2, 0.42)}
+const LIGHT := {"dusk": Color(0.85, 0.3, 0.12, 0.17), "dawn": Color(1.0, 0.62, 0.7, 0.14), "storm": Color(0.12, 0.2, 0.24, 0.3), "night": Color(0.03, 0.05, 0.2, 0.42)}
 const CARS: Array[Color] = [Color("d8443a"), Color("3d7fc4"), Color("e9e4d8"), Color("e0a52c")]
 
 class Fx:
@@ -211,7 +211,10 @@ func _draw() -> void:
 		_put("repair", at, 0.0, Color.WHITE, Vector2(bob, bob))
 	for r in world.robots:
 		if r.hp > 0 and sight.has_point(r.pos) and _robot_shown(r):
-			_draw_robot(r)
+			if r is Walker:
+				_draw_walker(r)
+			else:
+				_draw_robot(r)
 	if not title:
 		for c in world.crafts:
 			if c.hp > 0 and _shown(c):
@@ -246,11 +249,11 @@ func _draw() -> void:
 	for e in fx:
 		_draw_fx(e)
 	for r in world.robots:
-		if r.hp > 0 and r.hp < r.full and _robot_shown(r):
+		if r.hp > 0 and r.hp < r.full and r not in world.bosses and _robot_shown(r):
 			_bar(r.pos + Vector2(-32, -64 * r.size), 64.0, float(r.hp) / r.full)
 	if world.level and not title:
 		for c in world.crafts:
-			if c != world.you and c != world.boss and c.hp > 0 and c.hp < c.full and _shown(c):
+			if c != world.you and c not in world.bosses and c.hp > 0 and c.hp < c.full and _shown(c):
 				_bar(c.pos + Vector2(-20, -c.kind.r - 24.0), 40.0, float(c.hp) / c.full)
 	if title:
 		return
@@ -334,6 +337,38 @@ func _draw_robot(r: Robot) -> void:
 			draw_line(from, from + Vector2.UP.rotated(r.guns) * long, Color(RED, 0.25 + 0.6 * k), 1.5 + 3.0 * k, true)
 	_put("turret", r.pos + Vector2(4, 7), r.guns, SHADE, big)
 	_put("turret", r.pos, r.guns, tint, big)
+
+
+## The last boss. The red light on the ground is where it can fire.
+func _draw_walker(r: Walker) -> void:
+	_plain()
+	var fan := PackedVector2Array([r.pos])
+	var paint := PackedColorArray([Color(RED, 0.34 if r.busy else 0.2)])
+	for k in 13:
+		fan.append(r.pos + Vector2.UP.rotated(r.heading + lerpf(-Walker.FACE, Walker.FACE, k / 12.0)) * 270.0)
+		paint.append(Color(RED, 0.0))
+	draw_polygon(fan, paint)
+	var big := Vector2.ONE * r.size
+	var body := big * 0.78         # seen from above, the legs reach out from under it
+	_put("hips", r.pos + Vector2(24, 38) * r.size, r.heading, SHADE, body)
+	_put("overseer", r.pos + Vector2(24, 38) * r.size, r.guns, SHADE, body)
+	for l in r.legs:
+		var up := sin(l.swing * PI) if l.swing < 1.0 else 0.0
+		_put("claw", l.foot + Vector2(3, 5) * (1.0 + up * 2.5), r.heading, SHADE, big)
+		_put("claw", l.foot, r.heading, Color.WHITE, big * (1.0 + up * 0.15))
+	for i in 2:   # the knees point backward, like a bird's
+		var foot := r.legs[i].foot
+		var hip := r.pos + Vector2(-Walker.HIP if i == 0 else Walker.HIP, 4).rotated(r.heading) * r.size
+		var knee := hip.lerp(foot, 0.5) + Vector2(-9 if i == 0 else 9, 17).rotated(r.heading) * r.size
+		_limb("shin", foot, knee, 36.0, r.size * 0.8)
+		_limb("thigh", hip, knee, 34.0, r.size * 0.8)
+	var tint := Color(1.7, 1.7, 1.7) if r.flash > 0.0 else Color.WHITE
+	_put("hips", r.pos, r.heading, tint, body)
+	var heat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 130.0)
+	draw_set_transform((_origin + r.pos) * zoom, r.heading, body * zoom)
+	draw_circle(Vector2(0, 30), 12.0 + 3.0 * heat, Color(1.0, 0.62, 0.15, 0.2 + 0.12 * heat))
+	_put("overseer", r.pos + Vector2(4, 7), r.guns, SHADE, body)
+	_put("overseer", r.pos, r.guns, tint, body)
 
 
 ## You can't see an opponent that is hiding.
@@ -716,7 +751,7 @@ func _draw_arrows(look: Vector2) -> void:
 	if world.level:   # where the radar last found each of them
 		for c in world.crafts:
 			if c != world.you and c.hp > 0 and c.seen_age < 3.0:
-				point.call(c.seen, 19.0 if c == world.boss else 12.0, Color(RED, clampf(3.0 - c.seen_age, 0.0, 1.0)))
+				point.call(c.seen, 19.0 if c in world.bosses else 12.0, Color(RED, clampf(3.0 - c.seen_age, 0.0, 1.0)))
 		return
 	if world.duel:   # where the radar last found your opponent
 		if world.you.known_age < 3.0:
@@ -776,7 +811,7 @@ func _draw_duel_score() -> void:
 ## Your health, and either the boss's or what is left of this wave
 func _draw_level_score() -> void:
 	var wide := (size.x - 92.0) / 2.0
-	var bar := func(c: World.Craft, name_: String, at: Vector2, paint: Color) -> void:
+	var bar := func(c: Object, name_: String, at: Vector2, paint: Color) -> void:
 		_text(name_, at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
 		draw_rect(Rect2(at + Vector2(0, 20), Vector2(wide, 13)), Color(INK, 0.85))
 		var k := clampf(float(c.hp) / c.full, 0.0, 1.0)
@@ -784,9 +819,10 @@ func _draw_level_score() -> void:
 			draw_rect(Rect2(at + Vector2(2, 22), Vector2(maxf(3.0, (wide - 4.0) * k), 9)), RED if k <= 0.25 else paint)
 	bar.call(world.you, "YOU", Vector2(14, top + 14), CYAN)
 	var at := Vector2(24.0 + wide, top + 14.0)
-	if world.boss and world.boss.hp > 0:
-		bar.call(world.boss, String(world.boss.kind.name).to_upper(), at, Color("ff6a4d"))
-	else:
+	var up := world.bosses.filter(func(b: Object) -> bool: return b.hp > 0)
+	for i: int in up.size():
+		bar.call(up[i], String(up[i].kind.name).to_upper(), at + Vector2(0, 34 * i), Color("ff6a4d"))
+	if up.is_empty():
 		_text("WAVE %d OF %d" % [maxi(1, world.wave), world.waves_in_all()], at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
 		var left: Array[String] = []
 		if world.foes_left() > 0:
@@ -813,7 +849,8 @@ func _draw_hint() -> void:
 		var alpha := clampf(minf(_hint_age * 5.0, (4.5 - _hint_age) * 2.0), 0.0, 1.0)
 		var wide := minf(size.x - 40.0, 330.0)
 		var tall := _font.get_multiline_string_size(_hint, HORIZONTAL_ALIGNMENT_CENTER, wide - 20.0, 16).y
-		var box := Rect2((size.x - wide) / 2.0, top + 74.0, wide, tall + 16.0)
+		var down := 92.0 if world.bosses.size() > 1 else 74.0   # below the health of two bosses
+		var box := Rect2((size.x - wide) / 2.0, top + down, wide, tall + 16.0)
 		draw_rect(box, Color(INK, 0.8 * alpha))
 		draw_multiline_string(_font, box.position + Vector2(10, 8.0 + _font.get_ascent(16)), _hint, HORIZONTAL_ALIGNMENT_CENTER, wide - 20.0, 16, -1, Color(1, 1, 1, alpha))
 

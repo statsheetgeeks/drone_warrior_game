@@ -1,0 +1,50 @@
+{
+	"id": "7-1",
+	"duel": true,
+	"area": "maze",
+	"name": "Greenhouse",
+	"size": [1050, 1350],
+	"start": [525, 1275],
+	"about": "The robots grow something down here. Nymphs sit between the leaves, and Midges swarm above them.",
+	"tip": "The leaves hide you too. Let the Midges come to you.",
+	"neon": "7dff6a",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 889, 22, 322], "look": "neon"},
+		{"at": [289, 1189, 22, 161], "look": "neon"},
+		{"at": [439, 739, 22, 172], "look": "neon"},
+		{"at": [589, 589, 22, 322], "look": "neon"},
+		{"at": [589, 1039, 22, 172], "look": "neon"},
+		{"at": [289, 139, 172, 22], "look": "neon"},
+		{"at": [739, 139, 172, 22], "look": "neon"},
+		{"at": [589, 289, 322, 22], "look": "neon"},
+		{"at": [889, 439, 161, 22], "look": "neon"},
+		{"at": [439, 589, 172, 22], "look": "neon"},
+		{"at": [739, 589, 172, 22], "look": "neon"},
+		{"at": [739, 739, 172, 22], "look": "neon"},
+		{"at": [289, 889, 172, 22], "look": "neon"},
+		{"at": [889, 889, 161, 22], "look": "neon"},
+		{"at": [139, 1039, 172, 22], "look": "neon"},
+		{"at": [589, 1189, 322, 22], "look": "neon"},
+		{"at": [911, 1039, 128, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [139, 461, 22, 128], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [461, 739, 128, 22], "look": "gate", "gate": [5, 4, 2.25]}
+	],
+	"covers": [
+		{"at": [525, 450], "r": 84, "look": "tree"},
+		{"at": [300, 975], "r": 70, "look": "tree"},
+		{"at": [750, 975], "r": 70, "look": "tree"},
+		{"at": [75, 375], "r": 60, "look": "tree"},
+		{"at": [975, 375], "r": 60, "look": "tree"}
+	],
+	"doors": [[75, 75], [975, 75], [525, 75], [75, 675], [975, 675]],
+	"robots": [],
+	"waves": [
+		{"midge": 3, "nymph": 1},
+		{"nymph": 3},
+		{"nymph": 2, "midge": 4}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.1
+}

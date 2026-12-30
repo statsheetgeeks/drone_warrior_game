@@ -1,0 +1,53 @@
+{
+	"id": "8-5",
+	"duel": true,
+	"area": "urban",
+	"name": "Skyline",
+	"size": [1300, 1600],
+	"start": [650, 1510],
+	"about": "Night over the city. Longbow has the avenue, and Mantis has the side streets.",
+	"tip": "Get close to Longbow, but look into the steam before you do.",
+	"light": "night",
+	"roads": [[380, 0, 540, 1600], [0, 1090, 1300, 110], [0, 730, 1300, 120], [0, 370, 1300, 110]],
+	"blocks": [
+		{"at": [130, 1210, 220, 200], "look": "tower"},
+		{"at": [950, 1210, 220, 200], "look": "tower"},
+		{"at": [130, 860, 170, 220], "look": "tower"},
+		{"at": [1000, 860, 170, 220], "look": "tower"},
+		{"at": [130, 490, 220, 230], "look": "tower"},
+		{"at": [950, 490, 220, 230], "look": "tower"},
+		{"at": [130, 150, 190, 210], "look": "tower"},
+		{"at": [980, 150, 190, 210], "look": "tower"},
+		{"at": [590, 1000, 120, 130], "look": "tower"},
+		{"at": [590, 560, 120, 130], "look": "tower"},
+		{"at": [440, 1230, 44, 130], "look": "container"},
+		{"at": [816, 1230, 44, 130], "look": "container"},
+		{"at": [430, 850, 120, 44], "look": "container"},
+		{"at": [750, 850, 120, 44], "look": "container"},
+		{"at": [440, 400, 44, 130], "look": "container"},
+		{"at": [816, 400, 44, 130], "look": "container"},
+		{"at": [580, 300, 66, 34], "look": "car", "hp": 26},
+		{"at": [660, 1290, 34, 62], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [400, 1120], "r": 70, "look": "steam"},
+		{"at": [900, 1120], "r": 70, "look": "steam"},
+		{"at": [650, 800], "r": 80, "look": "steam"},
+		{"at": [460, 680], "r": 60, "look": "steam"},
+		{"at": [840, 680], "r": 60, "look": "steam"},
+		{"at": [650, 430], "r": 66, "look": "steam"}
+	],
+	"doors": [[480, 60], [820, 60], [60, 430], [1240, 430], [60, 1140], [1240, 1140]],
+	"robots": [
+		{"kind": "ranger", "route": [[500, 200], [800, 200]]}
+	],
+	"waves": [
+		{"dart": 2, "nymph": 1, "hound": 1},
+		{"nymph": 2, "sower": 1, "dart": 1}
+	],
+	"boss": "longbow",
+	"boss2": "mantis",
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.65
+}

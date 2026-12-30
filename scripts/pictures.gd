@@ -55,7 +55,8 @@ class Portrait extends Control:
 
 	func _draw() -> void:
 		var robot := Troops.ROBOTS.has(id)
-		for part: String in (["hull", "turret"] if robot else [id]):
+		var walker := id == "overseer"
+		for part: String in (["overseer"] if walker else ["hull", "turret"] if robot else [id]):
 			var pic: Texture2D = load("res://art/sprites/%s.png" % part)
-			var n := pic.get_size() * size.x / (330.0 if robot else maxf(pic.get_width(), pic.get_height()))
+			var n := pic.get_size() * size.x / (330.0 if robot and not walker else maxf(pic.get_width(), pic.get_height()))
 			draw_texture_rect(pic, Rect2((size - n) / 2.0, n), false, Troops.ROBOTS[id].tint if robot else Color.WHITE)

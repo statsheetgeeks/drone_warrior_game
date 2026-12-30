@@ -1,0 +1,60 @@
+{
+	"id": "7-2",
+	"duel": true,
+	"area": "maze",
+	"name": "Vents",
+	"size": [1050, 1500],
+	"start": [525, 1425],
+	"about": "Steam fills the halls where the machines cool down. A Sower has been here before you.",
+	"tip": "A Sower's mines blink, even in the steam. Look before you turn a corner.",
+	"neon": "8fd8ff",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 1189, 22, 172], "look": "neon"},
+		{"at": [289, 289, 22, 172], "look": "neon"},
+		{"at": [289, 589, 22, 172], "look": "neon"},
+		{"at": [289, 889, 22, 322], "look": "neon"},
+		{"at": [439, 139, 22, 172], "look": "neon"},
+		{"at": [439, 739, 22, 172], "look": "neon"},
+		{"at": [439, 1189, 22, 172], "look": "neon"},
+		{"at": [589, 139, 22, 172], "look": "neon"},
+		{"at": [739, 889, 22, 172], "look": "neon"},
+		{"at": [889, 739, 22, 172], "look": "neon"},
+		{"at": [139, 139, 172, 22], "look": "neon"},
+		{"at": [589, 139, 172, 22], "look": "neon"},
+		{"at": [0, 289, 161, 22], "look": "neon"},
+		{"at": [289, 289, 172, 22], "look": "neon"},
+		{"at": [589, 439, 172, 22], "look": "neon"},
+		{"at": [439, 589, 472, 22], "look": "neon"},
+		{"at": [289, 739, 172, 22], "look": "neon"},
+		{"at": [0, 1039, 161, 22], "look": "neon"},
+		{"at": [889, 1039, 161, 22], "look": "neon"},
+		{"at": [589, 1189, 322, 22], "look": "neon"},
+		{"at": [289, 1339, 322, 22], "look": "neon"},
+		{"at": [739, 1339, 172, 22], "look": "neon"},
+		{"at": [611, 1339, 128, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [739, 611, 22, 128], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [739, 11, 22, 128], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [11, 439, 128, 22], "look": "gate", "gate": [5, 4, 6.75]}
+	],
+	"covers": [
+		{"at": [225, 525], "r": 66, "look": "steam"},
+		{"at": [825, 525], "r": 66, "look": "steam"},
+		{"at": [525, 1125], "r": 76, "look": "steam"},
+		{"at": [75, 1275], "r": 56, "look": "steam"},
+		{"at": [975, 1275], "r": 56, "look": "steam"},
+		{"at": [525, 225], "r": 56, "look": "steam"}
+	],
+	"doors": [[75, 75], [975, 75], [525, 75], [75, 1125], [975, 1125]],
+	"robots": [
+		{"kind": "runner", "route": [[75, 525], [975, 525]]}
+	],
+	"waves": [
+		{"nymph": 2, "midge": 2},
+		{"sower": 2, "midge": 3},
+		{"sower": 1, "nymph": 3, "midge": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.4
+}

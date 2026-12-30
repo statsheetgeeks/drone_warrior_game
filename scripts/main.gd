@@ -190,7 +190,7 @@ func _step_level() -> void:
 		return
 	if _ending == 0.0:
 		_say = 0.0
-		view.banner = "Drone down" if world.lost else "%s is down!" % Drones.KINDS[level.boss].name if level.has("boss") else "Level clear!"
+		view.banner = "Drone down" if world.lost else Story.boss_names(level) + (" are down!" if level.has("boss2") else " is down!") if level.has("boss") else "Level clear!"
 		view.banner_small = ""
 	_ending += TICK
 	if _ending < AFTER:
@@ -209,7 +209,7 @@ func _step_level() -> void:
 func _level_hints() -> void:
 	if world.time > 0.4:
 		_tell("duel", "Arrow keys fly. Hold Space to aim at the nearest enemy." if not _touch() else "Left thumb flies. Right thumb aims.")
-	if world.foes_left() == 0 and world.robots_left() > 0 and world.wave >= world.waves.size():
+	if world.foes_left() == 0 and world.robots_left() > 0 and world.wave == world.waves.size():
 		_tell("find", "Now the robots. Follow a yellow arrow, and shoot the vents at the back.")
 	if world.you.hp < 60 and not world.repairs.is_empty():
 		_tell("repair", "Green arrows point to repairs.")
@@ -364,7 +364,12 @@ func _on_event(kind: String, at: Vector2, size: float) -> void:
 				_announce("Wave %d" % world.wave)
 		"boss":
 			sound.play("warn")
-			_announce(world.boss.kind.name, Rivals.find(level.boss).title)
+			var who := Troops.about(Story.bosses(level)[world.bosses.size() - 1])
+			_announce(who.name, who.title)
+			if world.bosses[-1] is Walker:
+				_tell("walker", "It only fires forward, and it turns slowly. Get behind it.")
+			elif world.bosses.size() == 2:
+				_tell("pair", "Now there are two. The first one you beat leaves a repair.")
 		"calls": _tell("calls", "%s called for help!" % world.boss.kind.name)
 		"aim": sound.play("warn", far)
 		"rush": sound.play("warn", far)

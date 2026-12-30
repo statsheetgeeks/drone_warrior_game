@@ -1,0 +1,53 @@
+{
+	"id": "10-2",
+	"duel": true,
+	"area": "suburb",
+	"name": "School Yard",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "Summer break. A Warden walks the halls, and a Cobra has the sports field.",
+	"tip": "The school stops bullets, but not the Cobra's.",
+	"pools": [[600, 290]],
+	"roads": [[0, 1250, 1200, 110]],
+	"blocks": [
+		{"at": [300, 560, 170, 190], "look": "house"},
+		{"at": [730, 560, 170, 190], "look": "house"},
+		{"at": [300, 760, 600, 120], "look": "house"},
+		{"at": [140, 1160, 220, 30], "look": "hedge"},
+		{"at": [840, 1160, 220, 30], "look": "hedge"},
+		{"at": [140, 960, 30, 200], "look": "hedge"},
+		{"at": [1030, 960, 30, 200], "look": "hedge"},
+		{"at": [250, 1040, 220, 12], "look": "fence", "hp": 20},
+		{"at": [730, 1040, 220, 12], "look": "fence", "hp": 20},
+		{"at": [560, 1090, 80, 54], "look": "container"},
+		{"at": [260, 380, 680, 12], "look": "fence", "hp": 20},
+		{"at": [260, 180, 12, 200], "look": "fence", "hp": 20},
+		{"at": [928, 180, 12, 200], "look": "fence", "hp": 20},
+		{"at": [480, 240, 54, 80], "look": "container"},
+		{"at": [666, 240, 54, 80], "look": "container"},
+		{"at": [110, 480, 30, 240], "look": "hedge"},
+		{"at": [1060, 480, 30, 240], "look": "hedge"},
+		{"at": [180, 800, 34, 62], "look": "car", "hp": 26},
+		{"at": [980, 800, 34, 62], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [600, 960], "r": 72, "look": "tree"},
+		{"at": [200, 1280], "r": 70, "look": "tree"},
+		{"at": [1000, 1280], "r": 70, "look": "tree"},
+		{"at": [600, 520], "r": 70, "look": "tree"},
+		{"at": [190, 300], "r": 64, "look": "tree"},
+		{"at": [1010, 300], "r": 64, "look": "tree"}
+	],
+	"doors": [[600, 60], [60, 400], [1140, 400], [60, 900], [1140, 900]],
+	"robots": [
+		{"kind": "warden", "route": [[540, 680], [660, 680], [660, 600], [540, 600]]}
+	],
+	"waves": [
+		{"adder": 2},
+		{"cobra": 1, "adder": 1},
+		{"cobra": 1, "boa": 1, "adder": 1}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.68
+}

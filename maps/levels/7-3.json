@@ -1,0 +1,60 @@
+{
+	"id": "7-3",
+	"duel": true,
+	"area": "maze",
+	"name": "Sorting Hall",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "Crates come in at one end and drones go out at the other. A Hive has made its home between them.",
+	"tip": "Go for the Hive, or the Midges never stop.",
+	"neon": "ffb02e",
+	"roads": [],
+	"blocks": [
+		{"at": [289, 739, 22, 322], "look": "neon"},
+		{"at": [589, 0, 22, 311], "look": "neon"},
+		{"at": [589, 889, 22, 172], "look": "neon"},
+		{"at": [589, 1189, 22, 172], "look": "neon"},
+		{"at": [739, 139, 22, 172], "look": "neon"},
+		{"at": [739, 739, 22, 172], "look": "neon"},
+		{"at": [1039, 139, 22, 322], "look": "neon"},
+		{"at": [139, 139, 172, 22], "look": "neon"},
+		{"at": [739, 139, 172, 22], "look": "neon"},
+		{"at": [139, 289, 172, 22], "look": "neon"},
+		{"at": [889, 289, 172, 22], "look": "neon"},
+		{"at": [0, 739, 161, 22], "look": "neon"},
+		{"at": [439, 739, 472, 22], "look": "neon"},
+		{"at": [1039, 739, 161, 22], "look": "neon"},
+		{"at": [439, 889, 172, 22], "look": "neon"},
+		{"at": [0, 1039, 161, 22], "look": "neon"},
+		{"at": [289, 1039, 172, 22], "look": "neon"},
+		{"at": [739, 1039, 172, 22], "look": "neon"},
+		{"at": [139, 1189, 172, 22], "look": "neon"},
+		{"at": [889, 1189, 172, 22], "look": "neon"},
+		{"at": [439, 1339, 472, 22], "look": "neon"},
+		{"at": [11, 289, 128, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [1061, 1189, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [911, 889, 128, 22], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [739, 1211, 22, 128], "look": "gate", "gate": [5, 4, 6.75]},
+		{"at": [300, 390, 120, 44], "look": "container"},
+		{"at": [780, 390, 120, 44], "look": "container"},
+		{"at": [480, 660, 120, 44], "look": "container"},
+		{"at": [690, 660, 120, 44], "look": "container"}
+	],
+	"covers": [
+		{"at": [600, 525], "r": 70, "look": "steam"},
+		{"at": [300, 600], "r": 60, "look": "steam"},
+		{"at": [900, 600], "r": 60, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 75], [75, 975], [1125, 975]],
+	"robots": [
+		{"kind": "stalker", "route": [[225, 525], [975, 525]]}
+	],
+	"waves": [
+		{"midge": 4},
+		{"hive": 1, "nymph": 2},
+		{"hive": 1, "sower": 1, "nymph": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.65
+}

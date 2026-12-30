@@ -1,0 +1,56 @@
+{
+	"id": "7-5",
+	"duel": true,
+	"area": "maze",
+	"name": "The Web",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "Mantis waits in the middle of the Grid. Gnat drives you toward it.",
+	"tip": "Mantis needs a moment after each burst. When Gnat comes, turn on Gnat.",
+	"neon": "b6ff3a",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 1039, 22, 172], "look": "neon"},
+		{"at": [289, 0, 22, 161], "look": "neon"},
+		{"at": [589, 0, 22, 161], "look": "neon"},
+		{"at": [589, 589, 22, 172], "look": "neon"},
+		{"at": [739, 589, 22, 172], "look": "neon"},
+		{"at": [889, 1189, 22, 172], "look": "neon"},
+		{"at": [1039, 739, 22, 172], "look": "neon"},
+		{"at": [1039, 1039, 22, 322], "look": "neon"},
+		{"at": [739, 139, 322, 22], "look": "neon"},
+		{"at": [1039, 439, 161, 22], "look": "neon"},
+		{"at": [289, 589, 172, 22], "look": "neon"},
+		{"at": [139, 739, 172, 22], "look": "neon"},
+		{"at": [439, 739, 172, 22], "look": "neon"},
+		{"at": [739, 739, 172, 22], "look": "neon"},
+		{"at": [289, 889, 322, 22], "look": "neon"},
+		{"at": [889, 889, 172, 22], "look": "neon"},
+		{"at": [589, 1189, 322, 22], "look": "neon"},
+		{"at": [739, 1361, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [439, 761, 22, 128], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [461, 139, 128, 22], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [1039, 461, 22, 128], "look": "gate", "gate": [5, 4, 6.75]},
+		{"at": [540, 310, 120, 120], "look": "tower"},
+		{"at": [300, 1020, 120, 44], "look": "container"},
+		{"at": [780, 1020, 120, 44], "look": "container"}
+	],
+	"covers": [
+		{"at": [300, 300], "r": 70, "look": "steam"},
+		{"at": [900, 300], "r": 70, "look": "steam"},
+		{"at": [600, 1125], "r": 76, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 75], [75, 825], [1125, 825]],
+	"robots": [
+		{"kind": "stalker", "route": [[225, 975], [975, 975]]}
+	],
+	"waves": [
+		{"nymph": 2, "midge": 2},
+		{"sower": 1, "nymph": 2, "midge": 1}
+	],
+	"boss": "mantis",
+	"boss2": "gnat",
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.7
+}

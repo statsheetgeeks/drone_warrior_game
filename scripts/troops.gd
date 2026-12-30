@@ -109,6 +109,13 @@ const ROBOTS := {
 		"size": 0.7, "hp": 95, "pace": 46.0, "range": 330.0, "aim": 0.95, "volleys": 4, "rest": 2.5,
 		"bullet": 215.0, "power": 3, "reach": 390.0, "tint": Color(1.35, 0.75, 0.75),
 	},
+	# The last boss walks on two legs, and walker.gd moves it.
+	"overseer": {
+		"name": "Overseer", "title": "The last walker",
+		"about": "Runs on two legs and tramples fences. It turns slowly and only fires forward. Get behind it.",
+		"size": 1.15, "hp": 150, "pace": 128.0, "turn": 0.8, "range": 400.0, "near": 185.0, "wits": 0.5,
+		"volleys": 4, "gap": 0.17, "rest": 2.0, "bullet": 235.0, "power": 3, "reach": 420.0, "tint": Color.WHITE,
+	},
 }
 
 
@@ -117,7 +124,7 @@ static func about(id: String) -> Dictionary:
 		return ROBOTS[id]
 	if DRONES.has(id):
 		return {"name": Drones.KINDS[id].name, "about": DRONES[id].about}
-	return {"name": Drones.KINDS[id].name, "about": Rivals.find(id).about}
+	return {"name": Drones.KINDS[id].name, "about": Rivals.find(id).about, "title": Rivals.find(id).title}
 
 
 ## The numbers of a drone in the story

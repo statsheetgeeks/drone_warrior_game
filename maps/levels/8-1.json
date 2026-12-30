@@ -1,0 +1,46 @@
+{
+	"id": "8-1",
+	"duel": true,
+	"area": "urban",
+	"name": "Long Shadows",
+	"size": [1100, 1440],
+	"start": [550, 1350],
+	"about": "Early light between the towers. Darts watch the avenues, and Nymphs the corners.",
+	"tip": "Cross an avenue only when no red beam points down it.",
+	"light": "dawn",
+	"roads": [[300, 0, 130, 1440], [0, 1000, 1100, 120], [0, 660, 1100, 110], [0, 330, 1100, 110]],
+	"blocks": [
+		{"at": [110, 1080, 190, 200], "look": "tower"},
+		{"at": [430, 1120, 220, 130], "look": "tower"},
+		{"at": [800, 1080, 190, 200], "look": "tower"},
+		{"at": [110, 770, 190, 190], "look": "tower"},
+		{"at": [430, 800, 100, 200], "look": "tower"},
+		{"at": [640, 760, 110, 170], "look": "tower"},
+		{"at": [860, 760, 140, 200], "look": "tower"},
+		{"at": [110, 440, 140, 210], "look": "tower"},
+		{"at": [370, 460, 220, 200], "look": "tower"},
+		{"at": [720, 440, 120, 190], "look": "tower"},
+		{"at": [110, 140, 220, 180], "look": "tower"},
+		{"at": [460, 140, 120, 200], "look": "tower"},
+		{"at": [720, 130, 260, 190], "look": "tower"},
+		{"at": [340, 1050, 34, 62], "look": "car", "hp": 26},
+		{"at": [690, 1010, 66, 34], "look": "car", "hp": 26},
+		{"at": [610, 380, 66, 34], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [355, 700], "r": 68, "look": "steam"},
+		{"at": [690, 1040], "r": 62, "look": "steam"},
+		{"at": [660, 400], "r": 62, "look": "steam"},
+		{"at": [930, 690], "r": 56, "look": "steam"}
+	],
+	"doors": [[395, 60], [650, 60], [60, 370], [1040, 370], [60, 1020], [1040, 1020]],
+	"robots": [],
+	"waves": [
+		{"dart": 2, "nymph": 2},
+		{"nymph": 3, "dart": 2},
+		{"dart": 3, "nymph": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.4
+}

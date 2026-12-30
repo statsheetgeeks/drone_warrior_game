@@ -1,0 +1,61 @@
+{
+	"id": "9-4",
+	"duel": true,
+	"area": "forest",
+	"name": "The Palisade",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "A fort of logs in the middle of the wood, with a robot on every side.",
+	"tip": "Break a fence to make your own door.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [370, 460, 220, 34], "look": "log"},
+		{"at": [710, 460, 220, 34], "look": "log"},
+		{"at": [370, 1010, 220, 34], "look": "log"},
+		{"at": [710, 1010, 220, 34], "look": "log"},
+		{"at": [370, 494, 34, 170], "look": "log"},
+		{"at": [370, 840, 34, 170], "look": "log"},
+		{"at": [896, 494, 34, 170], "look": "log"},
+		{"at": [896, 840, 34, 170], "look": "log"},
+		{"at": [380, 664, 12, 176], "look": "fence", "hp": 20},
+		{"at": [908, 664, 12, 176], "look": "fence", "hp": 20},
+		{"at": [590, 700, 120, 110], "look": "boulder"},
+		{"at": [480, 600, 44, 110], "look": "container"},
+		{"at": [776, 790, 44, 110], "look": "container"},
+		{"at": [150, 1130, 120, 100], "look": "boulder"},
+		{"at": [1030, 1130, 120, 100], "look": "boulder"},
+		{"at": [140, 700, 100, 100], "look": "boulder"},
+		{"at": [1060, 700, 100, 100], "look": "boulder"},
+		{"at": [150, 260, 120, 100], "look": "boulder"},
+		{"at": [1030, 260, 120, 100], "look": "boulder"},
+		{"at": [540, 1190, 220, 34], "look": "log"},
+		{"at": [540, 250, 220, 34], "look": "log"}
+	],
+	"covers": [
+		{"at": [300, 1200], "r": 84, "look": "tree"},
+		{"at": [1000, 1200], "r": 84, "look": "tree"},
+		{"at": [270, 900], "r": 80, "look": "tree"},
+		{"at": [1030, 900], "r": 80, "look": "tree"},
+		{"at": [270, 560], "r": 80, "look": "tree"},
+		{"at": [1030, 560], "r": 80, "look": "tree"},
+		{"at": [380, 300], "r": 84, "look": "tree"},
+		{"at": [920, 300], "r": 84, "look": "tree"},
+		{"at": [650, 900], "r": 64, "look": "tree"},
+		{"at": [650, 590], "r": 60, "look": "tree"},
+		{"at": [650, 360], "r": 60, "look": "tree"}
+	],
+	"doors": [[650, 60], [60, 440], [1240, 440], [60, 1020], [1240, 1020]],
+	"robots": [
+		{"kind": "crusher", "route": [[470, 1110], [830, 1110]]},
+		{"kind": "ranger", "route": [[830, 370], [470, 370]]}
+	],
+	"waves": [
+		{"buckler": 3},
+		{"dart": 2, "hound": 2, "mender": 1},
+		{"buckler": 2, "dart": 2, "mender": 1}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.0
+}

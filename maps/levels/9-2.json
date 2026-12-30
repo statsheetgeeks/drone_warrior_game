@@ -1,0 +1,58 @@
+{
+	"id": "9-2",
+	"duel": true,
+	"area": "forest",
+	"name": "Logging Camp",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "They are cutting the wood down. The Crusher drags the logs to the road.",
+	"tip": "The log piles are good walls, and the Hounds can't get through them.",
+	"roads": [],
+	"blocks": [
+		{"at": [160, 1180, 230, 34], "look": "log"},
+		{"at": [160, 1250, 230, 34], "look": "log"},
+		{"at": [800, 1150, 230, 34], "look": "log"},
+		{"at": [800, 1220, 230, 34], "look": "log"},
+		{"at": [640, 1290, 150, 54], "look": "container"},
+		{"at": [150, 900, 34, 190], "look": "log"},
+		{"at": [230, 900, 34, 190], "look": "log"},
+		{"at": [430, 930, 54, 150], "look": "container"},
+		{"at": [700, 860, 230, 34], "look": "log"},
+		{"at": [700, 930, 230, 34], "look": "log"},
+		{"at": [1000, 800, 100, 90], "look": "boulder"},
+		{"at": [420, 700, 120, 100], "look": "boulder"},
+		{"at": [150, 640, 200, 34], "look": "log"},
+		{"at": [680, 600, 54, 150], "look": "container"},
+		{"at": [860, 560, 34, 190], "look": "log"},
+		{"at": [940, 560, 34, 190], "look": "log"},
+		{"at": [300, 430, 230, 34], "look": "log"},
+		{"at": [300, 500, 230, 34], "look": "log"},
+		{"at": [640, 360, 110, 100], "look": "boulder"},
+		{"at": [130, 300, 54, 140], "look": "container"},
+		{"at": [840, 330, 230, 34], "look": "log"},
+		{"at": [480, 200, 150, 54], "look": "container"},
+		{"at": [820, 150, 100, 90], "look": "boulder"}
+	],
+	"covers": [
+		{"at": [600, 1010], "r": 74, "look": "tree"},
+		{"at": [330, 820], "r": 78, "look": "tree"},
+		{"at": [1020, 1020], "r": 74, "look": "tree"},
+		{"at": [560, 560], "r": 70, "look": "tree"},
+		{"at": [760, 470], "r": 72, "look": "tree"},
+		{"at": [230, 220], "r": 76, "look": "tree"},
+		{"at": [1040, 440], "r": 64, "look": "tree"},
+		{"at": [700, 180], "r": 60, "look": "tree"}
+	],
+	"doors": [[380, 60], [700, 60], [60, 560], [1140, 480], [60, 1130], [1140, 1100]],
+	"robots": [
+		{"kind": "crusher", "route": [[590, 1240], [590, 820], [590, 1240], [440, 1240]]}
+	],
+	"waves": [
+		{"hound": 3, "buckler": 1},
+		{"buckler": 2, "mender": 1, "hound": 1},
+		{"dart": 2, "buckler": 2, "hound": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.85
+}

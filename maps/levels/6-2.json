@@ -1,0 +1,47 @@
+{
+	"id": "6-2",
+	"duel": true,
+	"area": "desert",
+	"name": "Supply Road",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "A convoy stopped between the rocks. A Crusher guards the cargo.",
+	"tip": "The containers stop bullets. Keep one between you and the Crusher.",
+	"roads": [],
+	"blocks": [
+		{"at": [420, 1200, 54, 130], "look": "container"},
+		{"at": [420, 960, 54, 150], "look": "container"},
+		{"at": [730, 1090, 54, 150], "look": "container"},
+		{"at": [730, 820, 54, 150], "look": "container"},
+		{"at": [420, 660, 54, 150], "look": "container"},
+		{"at": [730, 560, 54, 130], "look": "container"},
+		{"at": [420, 380, 54, 150], "look": "container"},
+		{"at": [730, 280, 54, 150], "look": "container"},
+		{"at": [490, 1115, 34, 62], "look": "car", "hp": 26},
+		{"at": [684, 730, 34, 62], "look": "car", "hp": 26},
+		{"at": [490, 560, 34, 62], "look": "car", "hp": 26},
+		{"at": [120, 1120, 150, 130], "look": "mesa"},
+		{"at": [940, 1150, 150, 130], "look": "mesa"},
+		{"at": [110, 760, 140, 150], "look": "mesa"},
+		{"at": [950, 720, 140, 150], "look": "mesa"},
+		{"at": [130, 380, 150, 130], "look": "mesa"},
+		{"at": [930, 400, 150, 130], "look": "mesa"},
+		{"at": [180, 150, 150, 90], "look": "mesa"},
+		{"at": [870, 150, 150, 90], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [300, 1000], "r": 110, "look": "dust", "path": [[300, 250], [600, 150], [880, 250], [880, 1000], [600, 1250], [300, 1000]], "pace": 40}
+	],
+	"doors": [[600, 60], [60, 620], [1140, 620], [60, 1040], [1140, 1040]],
+	"robots": [
+		{"kind": "crusher", "route": [[600, 1150], [600, 300]]}
+	],
+	"waves": [
+		{"midge": 3, "mender": 1},
+		{"buckler": 2, "midge": 3},
+		{"hive": 1, "buckler": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.0
+}

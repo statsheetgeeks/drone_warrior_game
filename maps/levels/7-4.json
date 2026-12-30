@@ -1,0 +1,61 @@
+{
+	"id": "7-4",
+	"duel": true,
+	"area": "maze",
+	"name": "Lights Out",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "Somebody cut the power. Only the walls and the mines still glow.",
+	"tip": "Their shots light them up. Shoot back at the light.",
+	"light": "night",
+	"neon": "5a7dff",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 589, 22, 172], "look": "neon"},
+		{"at": [289, 139, 22, 172], "look": "neon"},
+		{"at": [289, 889, 22, 322], "look": "neon"},
+		{"at": [439, 589, 22, 172], "look": "neon"},
+		{"at": [589, 0, 22, 161], "look": "neon"},
+		{"at": [589, 439, 22, 172], "look": "neon"},
+		{"at": [589, 1039, 22, 172], "look": "neon"},
+		{"at": [739, 439, 22, 172], "look": "neon"},
+		{"at": [889, 0, 22, 311], "look": "neon"},
+		{"at": [889, 589, 22, 172], "look": "neon"},
+		{"at": [139, 289, 472, 22], "look": "neon"},
+		{"at": [739, 289, 322, 22], "look": "neon"},
+		{"at": [0, 439, 311, 22], "look": "neon"},
+		{"at": [739, 439, 172, 22], "look": "neon"},
+		{"at": [589, 739, 172, 22], "look": "neon"},
+		{"at": [1039, 739, 161, 22], "look": "neon"},
+		{"at": [139, 1039, 172, 22], "look": "neon"},
+		{"at": [439, 1039, 172, 22], "look": "neon"},
+		{"at": [889, 1039, 311, 22], "look": "neon"},
+		{"at": [0, 1189, 161, 22], "look": "neon"},
+		{"at": [889, 1189, 172, 22], "look": "neon"},
+		{"at": [289, 1339, 622, 22], "look": "neon"},
+		{"at": [1061, 889, 128, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [161, 589, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [139, 11, 22, 128], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [439, 161, 22, 128], "look": "gate", "gate": [5, 4, 6.75]},
+		{"at": [1039, 1061, 22, 128], "look": "gate", "gate": [5, 4, 0]}
+	],
+	"covers": [
+		{"at": [600, 900], "r": 80, "look": "steam"},
+		{"at": [375, 1275], "r": 64, "look": "steam"},
+		{"at": [825, 1275], "r": 64, "look": "steam"},
+		{"at": [225, 375], "r": 56, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [75, 825], [1125, 825], [525, 75]],
+	"robots": [
+		{"kind": "runner", "route": [[75, 375], [1125, 375]]},
+		{"kind": "stalker", "route": [[225, 1275], [975, 1275]]}
+	],
+	"waves": [
+		{"nymph": 3},
+		{"sower": 1, "midge": 3, "nymph": 1},
+		{"hive": 1, "nymph": 2, "sower": 1}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.95
+}

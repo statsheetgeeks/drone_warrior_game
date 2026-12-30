@@ -1,0 +1,49 @@
+{
+	"id": "8-4",
+	"duel": true,
+	"area": "urban",
+	"name": "The Interchange",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "Every road in the city meets here, and a Ranger looks down two of them.",
+	"tip": "Watch where the Rangers walk. There is always one corner they can't see.",
+	"roads": [[0, 440, 1300, 190], [0, 870, 1300, 190], [380, 0, 110, 1500], [810, 0, 110, 1500]],
+	"blocks": [
+		{"at": [130, 1100, 230, 230], "look": "tower"},
+		{"at": [940, 1100, 230, 230], "look": "tower"},
+		{"at": [130, 190, 230, 230], "look": "tower"},
+		{"at": [940, 190, 230, 230], "look": "tower"},
+		{"at": [130, 650, 170, 200], "look": "tower"},
+		{"at": [1000, 650, 170, 200], "look": "tower"},
+		{"at": [590, 690, 120, 120], "look": "tower"},
+		{"at": [500, 1140, 44, 130], "look": "container"},
+		{"at": [756, 1140, 44, 130], "look": "container"},
+		{"at": [500, 230, 44, 130], "look": "container"},
+		{"at": [756, 230, 44, 130], "look": "container"},
+		{"at": [500, 560, 130, 44], "look": "container"},
+		{"at": [670, 896, 130, 44], "look": "container"},
+		{"at": [480, 960, 66, 34], "look": "car", "hp": 26},
+		{"at": [760, 520, 66, 34], "look": "car", "hp": 26},
+		{"at": [870, 1030, 34, 62], "look": "car", "hp": 26},
+		{"at": [560, 480, 66, 34], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [650, 930], "r": 72, "look": "steam"},
+		{"at": [650, 560], "r": 72, "look": "steam"},
+		{"at": [400, 750], "r": 66, "look": "steam"},
+		{"at": [900, 750], "r": 66, "look": "steam"}
+	],
+	"doors": [[650, 60], [60, 535], [1240, 535], [60, 970], [1240, 970]],
+	"robots": [
+		{"kind": "ranger", "route": [[440, 1040], [440, 480]]},
+		{"kind": "ranger", "route": [[860, 480], [860, 870]]}
+	],
+	"waves": [
+		{"dart": 3, "nymph": 2},
+		{"hound": 4, "sower": 1, "nymph": 2},
+		{"dart": 4, "nymph": 3, "hound": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 2.2
+}
