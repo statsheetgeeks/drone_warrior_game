@@ -15,6 +15,10 @@ signal rematch
 signal pick_arena
 signal lockdown
 signal faceoff
+signal story                   ## show the areas and their levels
+signal level_picked(id: String)
+signal fight                   ## start the level in the briefing
+signal next_level
 
 const INK := Color("151d24")
 const ORANGE := Color("ff8a1f")
@@ -35,6 +39,16 @@ var _records := {}
 var _result_title: Label
 var _result_score: Label
 var _result: Label
+var _story_levels := {}        ## the button of each level
+var _story_done: Label
+var _brief: VBoxContainer
+var _brief_title: Label
+var _cleared: VBoxContainer
+var _cleared_title: Label
+var _cleared_text: Label
+var _next: Button
+var _failed_title: Label
+var _failed_text: Label
 
 
 func build(sound_on: bool) -> void:
@@ -76,6 +90,7 @@ func build(sound_on: bool) -> void:
 	box.add_child(_button("Change arena", func() -> void: pick_arena.emit(), false))
 	box.add_child(_button("Change opponent", func() -> void: pick_rival.emit(), false))
 	box.add_child(_button("Quit to title", func() -> void: home.emit(), false))
+	_story()
 	_rivals()
 	_arenas()
 	show_sound(sound_on)
@@ -121,11 +136,155 @@ func _title() -> void:
 	low.offset_left = 40
 	low.offset_right = -40
 	low.add_theme_constant_override("separation", 10)
-	low.add_child(_button("Head-to-head", func() -> void: pick_rival.emit()))
+	low.add_child(_button("Story", func() -> void: story.emit()))
+	low.add_child(_button("Head-to-head", func() -> void: pick_rival.emit(), false))
 	low.add_child(_button("Arena: Face-off", func() -> void: faceoff.emit(), false))
 	low.add_child(_button("Lockdown", func() -> void: lockdown.emit(), false))
-	low.add_child(_button("Story: Proving Ground", func() -> void: play.emit(), false))
 	page.add_child(low)
+
+
+# ---- The story
+
+func _story() -> void:
+	var cards := _list("story", "Story", func() -> void: home.emit())
+	_story_done = _line(cards, "", 14, Color(1, 1, 1, 0.8))
+	for a in Story.AREAS.size():
+		var area := Story.AREAS[a]
+		var panel := PanelContainer.new()
+		panel.mouse_filter = Control.MOUSE_FILTER_PASS
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color("22303a")
+		back.set_corner_radius_all(6)
+		back.set_content_margin_all(10)
+		panel.add_theme_stylebox_override("panel", back)
+		cards.add_child(panel)
+		var all := VBoxContainer.new()
+		all.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		all.add_theme_constant_override("separation", 8)
+		panel.add_child(all)
+		var head := HBoxContainer.new()
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		head.add_theme_constant_override("separation", 10)
+		all.add_child(head)
+		head.add_child(Pictures.Portrait.new(area.boss, 58.0))
+		var words := VBoxContainer.new()
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.add_theme_constant_override("separation", 0)
+		head.add_child(words)
+		_line(words, "Area %d: %s" % [a + 1, area.kind.to_lower()], 14, ORANGE, BOLD)
+		_line(words, area.name, 20, Color.WHITE, BOLD)
+		_line(words, "Boss: %s, %s" % [Drones.KINDS[area.boss].name, Rivals.find(area.boss).title.to_lower()], 14, Color(1, 1, 1, 0.8))
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", 6)
+		all.add_child(row)
+		for n in Story.LEVELS:
+			var id := "%d-%d" % [a + 1, n + 1]
+			var b := _button(Story.label(id), func() -> void: level_picked.emit(id), false)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.mouse_filter = Control.MOUSE_FILTER_PASS   # so that a finger can scroll the list from here
+			row.add_child(b)
+			_story_levels[id] = b
+	cards.add_child(_button("Training: Proving Ground", func() -> void: play.emit(), false))
+
+	_brief = _list("brief", "", func() -> void: story.emit())
+	_brief_title = _heads[-1].find_children("*", "Label", true, false)[0]
+
+	var box := _page("cleared")
+	_cleared_title = _label("", 32)
+	box.add_child(_cleared_title)
+	_cleared_text = _label("", 17, PLAIN)
+	box.add_child(_cleared_text)
+	_next = _button("", func() -> void: next_level.emit())
+	box.add_child(_next)
+	box.add_child(_button("Play again", func() -> void: fight.emit(), false))
+	box.add_child(_button("All levels", func() -> void: story.emit(), false))
+	box = _page("failed")
+	_failed_title = _label("Drone down", 34)
+	box.add_child(_failed_title)
+	_failed_text = _label("", 17, PLAIN)
+	box.add_child(_failed_text)
+	box.add_child(_button("Try again", func() -> void: fight.emit()))
+	box.add_child(_button("All levels", func() -> void: story.emit(), false))
+
+
+## times: your best time for each level that you have beaten
+func show_story(times: Dictionary) -> void:
+	for id: String in _story_levels:
+		var b: Button = _story_levels[id]
+		b.add_theme_color_override("font_color", Color("6ff0a0") if times.has(id) else Color.WHITE)
+		b.add_theme_stylebox_override("normal", _face(Color("1f5a4a") if times.has(id) else Color("a5442c") if id.ends_with("5") else Color("3a4b58")))
+	_story_done.text = "%d of %d levels beaten. Every level is open, so start anywhere." % [times.size(), Story.ids().size()]
+
+
+func _face(col: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = col
+	s.set_corner_radius_all(6)
+	return s
+
+
+## What waits in this level, and what to do about it
+func fill_brief(id: String, level: Dictionary, best: float) -> void:
+	_brief_title.text = "%s  %s" % [Story.label(id), level.name]
+	for old in _brief.get_children():
+		_brief.remove_child(old)
+		old.queue_free()
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override("separation", 14)
+	_brief.add_child(top)
+	top.add_child(Pictures.ArenaMap.new(level, 118.0))
+	var words := VBoxContainer.new()
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(words)
+	_line(words, Story.area_of(id).name, 14, ORANGE, BOLD)
+	_line(words, level.about, 15, Color(1, 1, 1, 0.9))
+	_line(words, level.tip, 14, Color("ffd257"))
+	if best > 0.0:
+		_line(words, "Your best: " + clock(best), 14, Color("6ff0a0"))
+	_brief.add_child(_button("Fight", func() -> void: fight.emit()))
+	_line(_brief, "You'll meet", 18, Color.WHITE, BOLD)
+	for enemy in Story.enemies(level):
+		var is_boss: bool = enemy == level.get("boss", "")
+		var info := Troops.about(enemy)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", 12)
+		_brief.add_child(row)
+		row.add_child(Pictures.Portrait.new(enemy, 58.0))
+		var side := VBoxContainer.new()
+		side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		side.add_theme_constant_override("separation", 0)
+		row.add_child(side)
+		var name_: String = info.name
+		if is_boss:
+			name_ = "Boss: " + name_
+		elif Story.is_new(enemy, id):
+			name_ += "  (new)"
+		_line(side, name_, 17, Color("ff8f70") if is_boss else Color.WHITE, BOLD)
+		_line(side, info.about, 14, Color(1, 1, 1, 0.85))
+
+
+func fill_cleared(id: String, level: Dictionary, time: float, best: float, downed: int) -> void:
+	var after := Story.after(id)
+	_cleared_title.text = "%s is down!" % Drones.KINDS[level.boss].name if level.has("boss") else "%s cleared" % level.name
+	_cleared_text.text = "Time %s%s\nDrones shot down: %d" % [clock(time), "  (your best)" if time <= best else "\nYour best %s" % clock(best), downed]
+	if after == "":
+		_cleared_text.text += "\n\nThat was the last boss. The robots are beaten!"
+	elif level.has("boss"):
+		_cleared_text.text += "\n\n%s is free. Next: %s." % [Story.area_of(id).name, Story.area_of(after).name]
+	_next.visible = after != ""
+	_next.text = "Next: " + Story.label(after)
+
+
+func fill_failed(level: Dictionary, wave: int, waves: int) -> void:
+	_failed_title.text = "Drone down"
+	_failed_text.text = "You reached the boss.\n" if level.has("boss") and wave == waves else "You reached wave %d of %d.\n" % [maxi(1, wave), waves]
+	_failed_text.text += level.tip
 
 
 # ---- Picking an opponent and an arena

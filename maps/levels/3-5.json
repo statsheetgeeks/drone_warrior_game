@@ -1,0 +1,60 @@
+{
+	"id": "3-5",
+	"duel": true,
+	"area": "forest",
+	"name": "The Thicket",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "Trees so thick that the sky is gone. Mantis is in here somewhere.",
+	"tip": "After it fires, it needs a moment. That is when you push.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [170, 1120, 110, 90], "look": "boulder"},
+		{"at": [900, 1100, 110, 90], "look": "boulder"},
+		{"at": [490, 1130, 220, 34], "look": "log"},
+		{"at": [300, 940, 34, 160], "look": "log"},
+		{"at": [870, 900, 34, 160], "look": "log"},
+		{"at": [540, 860, 120, 100], "look": "boulder"},
+		{"at": [130, 760, 200, 34], "look": "log"},
+		{"at": [860, 740, 200, 34], "look": "log"},
+		{"at": [300, 560, 100, 90], "look": "boulder"},
+		{"at": [800, 540, 100, 90], "look": "boulder"},
+		{"at": [500, 600, 200, 34], "look": "log"},
+		{"at": [560, 380, 90, 80], "look": "boulder"},
+		{"at": [180, 360, 34, 150], "look": "log"},
+		{"at": [980, 340, 34, 150], "look": "log"},
+		{"at": [380, 200, 100, 86], "look": "boulder"},
+		{"at": [740, 200, 100, 86], "look": "boulder"}
+	],
+	"covers": [
+		{"at": [340, 1210], "r": 80, "look": "tree"},
+		{"at": [830, 1200], "r": 80, "look": "tree"},
+		{"at": [430, 1010], "r": 90, "look": "tree"},
+		{"at": [740, 1000], "r": 90, "look": "tree"},
+		{"at": [150, 920], "r": 82, "look": "tree"},
+		{"at": [1050, 900], "r": 82, "look": "tree"},
+		{"at": [420, 740], "r": 88, "look": "tree"},
+		{"at": [760, 740], "r": 88, "look": "tree"},
+		{"at": [150, 600], "r": 80, "look": "tree"},
+		{"at": [1050, 580], "r": 80, "look": "tree"},
+		{"at": [450, 480], "r": 86, "look": "tree"},
+		{"at": [720, 440], "r": 86, "look": "tree"},
+		{"at": [290, 300], "r": 84, "look": "tree"},
+		{"at": [890, 300], "r": 84, "look": "tree"},
+		{"at": [600, 240], "r": 84, "look": "tree"},
+		{"at": [90, 200], "r": 76, "look": "tree"},
+		{"at": [1110, 200], "r": 76, "look": "tree"}
+	],
+	"doors": [[600, 60], [60, 480], [1140, 460], [60, 1040], [1140, 1020]],
+	"robots": [
+		{"kind": "stalker", "route": [[430, 1010], [430, 740]]}
+	],
+	"waves": [
+		{"nymph": 3},
+		{"nymph": 2, "sower": 1}
+	],
+	"boss": "mantis",
+	"boss_armor": 90,
+	"calls": {"nymph": 1}
+}

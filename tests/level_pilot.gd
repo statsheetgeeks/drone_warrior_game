@@ -1,0 +1,44 @@
+class_name LevelPilot extends Duelist
+## A stand-in player for the levels of the story: a bit slow to react, and its aim wanders. It fights drones like
+## a duelist, goes around behind robots, picks up repairs when it needs them, and steers clear of mines.
+
+const PLAYER := {"range": 200.0, "weave": 0.8, "wits": 0.3, "miss": 0.16, "lead": 0.6, "dodge": 0.35, "flinch": 45}
+
+
+func _init(rng: RandomNumberGenerator) -> void:
+	super(rng, PLAYER)
+
+
+func think(world: World, me: World.Craft, dt: float) -> void:
+	super(world, me, dt)
+	nav = world.nav
+	nav.update(world)
+	var foe := world.nearest_enemy(me.pos, me.team)
+	if foe == null:                    # a duelist does nothing at all without an enemy
+		_path_age += dt
+		_drift += dt
+	var foe_near := foe != null and world.spots(me, foe) and foe.pos.distance_to(me.pos) < 330.0
+	var goal: Robot = null
+	for r in world.robots:
+		if r.hp > 0 and (goal == null or r.pos.distance_to(me.pos) < goal.pos.distance_to(me.pos)):
+			goal = r
+	var hurt := me.hp < me.full * 0.6
+	if hurt and not world.repairs.is_empty() and not foe_near:
+		_go(world, me, world.repairs[0])
+	elif goal and not foe_near and (foe == null or goal.pos.distance_to(me.pos) < 300.0):
+		var back := goal.pos - Vector2.UP.rotated(goal.heading) * 150.0
+		if me.pos.distance_to(back) > 30.0:
+			_go(world, me, nav.near(back))
+	if goal and not foe_near and world.spots_robot(me, goal) and goal.pos.distance_to(me.pos) < 420.0:
+		me.turn = (goal.pos - me.pos).normalized()
+		me.trigger = true
+	if foe == null or foe_near or goal:
+		me.move += _dodge(world, me)
+	for m in world.mines:
+		var off := me.pos - m.pos
+		if off.length() < 85.0:
+			me.move += off.normalized() * 1.3
+		if off.length() < 170.0 and not foe_near and me.turn == Vector2.ZERO:
+			me.turn = -off.normalized()
+			me.trigger = true
+	me.move = me.move.limit_length(1.0)

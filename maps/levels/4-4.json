@@ -1,0 +1,38 @@
+{
+	"id": "4-4",
+	"duel": true,
+	"area": "desert",
+	"name": "Twin Buttes",
+	"size": [1300, 1600],
+	"start": [650, 1510],
+	"about": "Two great buttes with a Ranger on each side, and the sun going down.",
+	"tip": "Use the buttes. Only one Ranger can see you at a time.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [260, 640, 280, 320], "look": "mesa"},
+		{"at": [760, 640, 280, 320], "look": "mesa"},
+		{"at": [540, 1160, 220, 110], "look": "mesa"},
+		{"at": [160, 1160, 150, 120], "look": "mesa"},
+		{"at": [990, 1160, 150, 120], "look": "mesa"},
+		{"at": [560, 420, 180, 100], "look": "mesa"},
+		{"at": [150, 340, 150, 120], "look": "mesa"},
+		{"at": [1000, 340, 150, 120], "look": "mesa"},
+		{"at": [480, 160, 110, 90], "look": "mesa"},
+		{"at": [710, 160, 110, 90], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [650, 1060], "r": 110, "look": "dust", "path": [[650, 560], [650, 1060]], "pace": 34},
+		{"at": [120, 1080], "r": 110, "look": "dust", "path": [[150, 520], [650, 300], [1150, 520], [1180, 1080], [1150, 520], [650, 300], [150, 520], [120, 1080]], "pace": 46}
+	],
+	"doors": [[650, 60], [60, 250], [1240, 250], [60, 1100], [1240, 1100]],
+	"robots": [
+		{"kind": "ranger", "route": [[130, 560], [130, 1040]]},
+		{"kind": "ranger", "route": [[1170, 1040], [1170, 560]]}
+	],
+	"waves": [
+		{"dart": 3, "hound": 2},
+		{"hound": 5},
+		{"dart": 4, "hound": 1}
+	]
+}

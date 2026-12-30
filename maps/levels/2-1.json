@@ -1,0 +1,33 @@
+{
+	"id": "2-1",
+	"duel": true,
+	"area": "urban",
+	"name": "Side Streets",
+	"size": [1000, 1360],
+	"start": [500, 1270],
+	"about": "Narrow streets between towers. Bucklers come at you behind their shields.",
+	"tip": "Bullets bounce off a Buckler's front. Slide around it.",
+	"roads": [[350, 0, 300, 1360], [0, 400, 1000, 130], [0, 810, 1000, 120]],
+	"blocks": [
+		{"at": [120, 960, 220, 180], "look": "tower"},
+		{"at": [660, 960, 220, 180], "look": "tower"},
+		{"at": [120, 560, 200, 220], "look": "tower"},
+		{"at": [680, 560, 200, 220], "look": "tower"},
+		{"at": [120, 170, 220, 200], "look": "tower"},
+		{"at": [660, 170, 220, 200], "look": "tower"},
+		{"at": [440, 650, 120, 44], "look": "container"},
+		{"at": [390, 860, 34, 62], "look": "car", "hp": 26},
+		{"at": [580, 420, 34, 62], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [400, 480], "r": 70, "look": "steam"},
+		{"at": [610, 850], "r": 70, "look": "steam"}
+	],
+	"doors": [[500, 60], [60, 460], [940, 460], [60, 870], [940, 870]],
+	"robots": [],
+	"waves": [
+		{"buckler": 1},
+		{"buckler": 2},
+		{"buckler": 2}
+	]
+}

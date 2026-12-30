@@ -1,0 +1,45 @@
+{
+	"id": "1-3",
+	"duel": true,
+	"area": "suburb",
+	"name": "Crossroads",
+	"size": [1200, 1400],
+	"start": [600, 1300],
+	"about": "Two streets full of parked cars, and a Runner that patrols the crossing.",
+	"tip": "The Runner is quick but light. Hit the vents at its back.",
+	"roads": [[0, 610, 1200, 160], [540, 0, 120, 1400]],
+	"blocks": [
+		{"at": [150, 180, 190, 140], "look": "house"},
+		{"at": [850, 180, 190, 140], "look": "house"},
+		{"at": [140, 430, 180, 110], "look": "house"},
+		{"at": [880, 430, 180, 110], "look": "house"},
+		{"at": [150, 860, 190, 130], "look": "house"},
+		{"at": [850, 860, 190, 130], "look": "house"},
+		{"at": [150, 1130, 190, 130], "look": "house"},
+		{"at": [850, 1130, 190, 130], "look": "house"},
+		{"at": [380, 628, 66, 34], "look": "car", "hp": 26},
+		{"at": [700, 722, 66, 34], "look": "car", "hp": 26},
+		{"at": [200, 722, 66, 34], "look": "car", "hp": 26},
+		{"at": [930, 628, 66, 34], "look": "car", "hp": 26},
+		{"at": [556, 400, 34, 62], "look": "car", "hp": 26},
+		{"at": [610, 930, 34, 62], "look": "car", "hp": 26},
+		{"at": [556, 210, 34, 62], "look": "car", "hp": 26},
+		{"at": [420, 800, 12, 240], "look": "fence", "hp": 20},
+		{"at": [768, 800, 12, 240], "look": "fence", "hp": 20}
+	],
+	"covers": [
+		{"at": [420, 470], "r": 62, "look": "tree"},
+		{"at": [790, 470], "r": 62, "look": "tree"},
+		{"at": [420, 1130], "r": 56, "look": "tree"},
+		{"at": [790, 1130], "r": 56, "look": "tree"}
+	],
+	"doors": [[600, 60], [60, 700], [1140, 700], [60, 80], [1140, 80]],
+	"robots": [
+		{"kind": "runner", "route": [[250, 690], [950, 690]]}
+	],
+	"waves": [
+		{"midge": 4},
+		{"midge": 3, "hive": 1},
+		{"midge": 5}
+	]
+}

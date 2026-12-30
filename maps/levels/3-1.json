@@ -1,0 +1,40 @@
+{
+	"id": "3-1",
+	"duel": true,
+	"area": "forest",
+	"name": "Tree Line",
+	"size": [1000, 1360],
+	"start": [500, 1270],
+	"about": "The first trees of Deepwood. Nymphs wait where the leaves are thick.",
+	"tip": "They can't be seen until they fire. The trees hide you too.",
+	"roads": [],
+	"blocks": [
+		{"at": [140, 980, 100, 80], "look": "boulder"},
+		{"at": [760, 1000, 96, 84], "look": "boulder"},
+		{"at": [400, 900, 190, 34], "look": "log"},
+		{"at": [460, 640, 90, 80], "look": "boulder"},
+		{"at": [160, 700, 34, 150], "look": "log"},
+		{"at": [780, 640, 86, 76], "look": "boulder"},
+		{"at": [200, 330, 96, 84], "look": "boulder"},
+		{"at": [560, 380, 180, 34], "look": "log"},
+		{"at": [800, 240, 80, 70], "look": "boulder"}
+	],
+	"covers": [
+		{"at": [330, 1080], "r": 80, "look": "tree"},
+		{"at": [680, 860], "r": 88, "look": "tree"},
+		{"at": [300, 820], "r": 84, "look": "tree"},
+		{"at": [620, 560], "r": 84, "look": "tree"},
+		{"at": [330, 540], "r": 90, "look": "tree"},
+		{"at": [860, 460], "r": 84, "look": "tree"},
+		{"at": [460, 300], "r": 84, "look": "tree"},
+		{"at": [120, 500], "r": 74, "look": "tree"},
+		{"at": [720, 170], "r": 74, "look": "tree"}
+	],
+	"doors": [[500, 60], [60, 220], [940, 360], [60, 620], [940, 760]],
+	"robots": [],
+	"waves": [
+		{"nymph": 2},
+		{"nymph": 3},
+		{"nymph": 4}
+	]
+}

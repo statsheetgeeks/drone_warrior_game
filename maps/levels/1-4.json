@@ -1,0 +1,46 @@
+{
+	"id": "1-4",
+	"duel": true,
+	"area": "suburb",
+	"name": "Hedge Garden",
+	"size": [1100, 1500],
+	"start": [550, 1410],
+	"about": "Tall hedges around a park, late in the day. Two Runners walk the rounds.",
+	"tip": "Hedges stop everything. Fight one side at a time.",
+	"light": "dusk",
+	"pools": [[280, 760], [820, 760]],
+	"roads": [],
+	"blocks": [
+		{"at": [200, 1200, 270, 30], "look": "hedge"},
+		{"at": [630, 1200, 270, 30], "look": "hedge"},
+		{"at": [200, 960, 30, 240], "look": "hedge"},
+		{"at": [870, 960, 30, 240], "look": "hedge"},
+		{"at": [330, 1040, 170, 30], "look": "hedge"},
+		{"at": [600, 1040, 170, 30], "look": "hedge"},
+		{"at": [200, 300, 270, 30], "look": "hedge"},
+		{"at": [630, 300, 270, 30], "look": "hedge"},
+		{"at": [200, 330, 30, 240], "look": "hedge"},
+		{"at": [870, 330, 30, 240], "look": "hedge"},
+		{"at": [330, 460, 170, 30], "look": "hedge"},
+		{"at": [600, 460, 170, 30], "look": "hedge"},
+		{"at": [470, 690, 160, 120], "look": "house"},
+		{"at": [330, 640, 30, 220], "look": "hedge"},
+		{"at": [740, 640, 30, 220], "look": "hedge"}
+	],
+	"covers": [
+		{"at": [550, 940], "r": 70, "look": "tree"},
+		{"at": [550, 570], "r": 70, "look": "tree"},
+		{"at": [120, 760], "r": 74, "look": "tree"},
+		{"at": [980, 760], "r": 74, "look": "tree"}
+	],
+	"doors": [[550, 60], [60, 200], [1040, 200], [60, 1000], [1040, 1000]],
+	"robots": [
+		{"kind": "runner", "route": [[120, 1130], [120, 400]]},
+		{"kind": "runner", "route": [[980, 400], [980, 1130]]}
+	],
+	"waves": [
+		{"midge": 5},
+		{"hive": 1, "midge": 3},
+		{"hive": 2}
+	]
+}

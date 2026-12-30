@@ -1,0 +1,43 @@
+{
+	"id": "2-5",
+	"duel": true,
+	"area": "urban",
+	"name": "City Hall",
+	"size": [1200, 1560],
+	"start": [600, 1470],
+	"about": "The great square downtown. Bulwark has put its back against the hall.",
+	"tip": "Bulwark turns slowly. Circle it, and keep out of its scatter gun's reach.",
+	"roads": [[340, 330, 520, 1230], [0, 680, 1200, 120]],
+	"blocks": [
+		{"at": [130, 1180, 210, 180], "look": "tower"},
+		{"at": [860, 1180, 210, 180], "look": "tower"},
+		{"at": [360, 130, 480, 170], "look": "tower"},
+		{"at": [110, 420, 170, 220], "look": "tower"},
+		{"at": [920, 420, 170, 220], "look": "tower"},
+		{"at": [400, 1060, 120, 44], "look": "container"},
+		{"at": [680, 1060, 120, 44], "look": "container"},
+		{"at": [400, 640, 44, 120], "look": "container"},
+		{"at": [756, 640, 44, 120], "look": "container"},
+		{"at": [540, 760, 120, 110], "look": "tower"},
+		{"at": [150, 860, 160, 54], "look": "container"},
+		{"at": [890, 860, 160, 54], "look": "container"},
+		{"at": [480, 480, 66, 34], "look": "car", "hp": 26},
+		{"at": [660, 540, 66, 34], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [330, 980], "r": 74, "look": "steam"},
+		{"at": [870, 980], "r": 74, "look": "steam"},
+		{"at": [600, 420], "r": 80, "look": "steam"}
+	],
+	"doors": [[180, 70], [1020, 70], [60, 740], [1140, 740], [60, 1080], [1140, 1080]],
+	"robots": [
+		{"kind": "crusher", "route": [[500, 950], [700, 950]]}
+	],
+	"waves": [
+		{"buckler": 2},
+		{"buckler": 2, "mender": 1}
+	],
+	"boss": "bulwark",
+	"boss_armor": 185,
+	"calls": {"mender": 1}
+}

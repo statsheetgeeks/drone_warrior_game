@@ -2,7 +2,24 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and the first level of the **story**. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 25 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+
+## Story
+
+Five areas with five levels each, from 1.1 to 5.5. Every fifth level ends with a boss, who is one of the head-to-head opponents. All levels are open from the start, so you can jump to any of them.
+
+| Area | Boss | Its army |
+| --- | --- | --- |
+| 1 Maple Street (suburban) | Gnat | **Midge**, a tiny copy that comes in swarms. **Hive**, a slow carrier that launches Midges. **Runner**, a quick light robot |
+| 2 Downtown (urban) | Bulwark | **Buckler**, whose front plate stops half your bullets. **Mender**, which repairs the others. **Crusher**, a heavy robot with a scatter gun |
+| 3 Deepwood (forest) | Mantis | **Nymph**, a young ambusher. **Sower**, which leaves mines. **Stalker**, a robot that hides under trees |
+| 4 Red Mesa (desert) | Longbow | **Dart**, a light sniper. **Hound**, which flies into you. **Ranger**, a walking sniper |
+| 5 The Grid (maze) | Viper | **Adder**, a young ace. **Warden**, the Grid's own robot. And drones from every other area |
+
+- You have 100 health, as in head-to-head, and cover and radar work the same way.
+- Enemies come in waves. A beaten wave or robot leaves a repair, worth 45 health.
+- The boss comes when the waves and the robots are beaten. At half its health it calls for help.
+- **Proving Ground**, the first level that was made, is at the bottom of the story list as training.
 
 ## Head-to-head
 
@@ -89,7 +106,10 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | To change | Open |
 | --- | --- |
 | A drone's speed, hits, guns and rate of fire, or add a new drone | `scripts/drones.gd` |
-| How enemy drones think in the story | `scripts/brain.gd` |
+| Who is in a story level, its waves, layout and boss | its file in `maps/levels`, such as `2-3.json` |
+| The enemies of the story: what the briefing says, how they think, and the robots' numbers | `scripts/troops.gd` |
+| What Hives, Menders, Sowers and Hounds do | `scripts/crew.gd` |
+| How the red drones of Proving Ground think | `scripts/brain.gd` |
 | The head-to-head opponents: their words on the list, and how they fight | `scripts/rivals.gd` |
 | How head-to-head opponents think | `scripts/duelist.gd` |
 | How many kills win a battle | `KILLS` in `scripts/duel.gd` |
@@ -100,13 +120,14 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | The war robot | the top of `scripts/robot.gd` |
 | Buildings, robot routes, where you start, how often enemies come | `maps/proving_ground.json` |
 
-If you move a building or a block in an arena, repaint the ground too, so that its concrete pad moves with it (see `tools/art-source/render.mjs`).
+If you move a building or a block in an arena or a level, repaint the ground too, so that its concrete pad moves with it (see `tools/art-source/render.mjs`).
 
 ## How it fits together
 
 - `scripts/world.gd` holds the rules. It doesn't draw anything or know about the screen, so the same file could run on an online server later.
 - Every drone, yours or not, is a `Craft` with a team. Thumbs, a `Brain`, or later another player over the internet can work its controls. Bullets hurt anyone on another team.
 - A map with `duel` set is an arena, where drones have health and can hide. `scripts/duel.gd` keeps the score, and each round is a new `World`.
+- A map with `waves` as well is a story level. `world.gd` brings in the waves and the boss, and `scripts/story.gd` lists the areas.
 - `scripts/view.gd` draws the map, `scripts/screens.gd` the menus, and `scripts/sound.gd` plays the sounds.
 - `scripts/main.gd` connects them and handles touch, pausing and saving.
 - `scripts/lockdown` is a game of its own, with its own rules, drawing and touches. It only borrows the menus, sounds and pictures.
@@ -127,6 +148,12 @@ To check the arenas and the duel rules, and that every opponent can be beaten:
 godot --headless --path . --script res://tests/check_duel.gd
 ```
 
+To check the 25 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level):
+
+```
+godot --headless --path . --script res://tests/check_story.gd
+```
+
 To check Lockdown's rooms and rules, and that a stand-in player gets a fair game:
 
 ```
@@ -144,6 +171,7 @@ To play the real game with simulated thumbs and save pictures of it:
 ```
 godot --path . --resolution 720x1560 --script res://tests/check_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_duel_screens.gd -- /folder/for/pictures
+godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_story_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_lockdown_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_faceoff_screens.gd -- /folder/for/pictures
 ```

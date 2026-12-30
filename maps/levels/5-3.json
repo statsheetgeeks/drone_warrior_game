@@ -1,0 +1,52 @@
+{
+	"id": "5-3",
+	"duel": true,
+	"area": "maze",
+	"name": "Crossfire",
+	"size": [1200, 1500],
+	"start": [525, 1425],
+	"about": "Two long halls meet in the middle, and a Dart waits at the end of each.",
+	"tip": "Don't stop in the crossing.",
+	"neon": "c05cff",
+	"roads": [],
+	"blocks": [
+		{"at": [289, 0, 22, 311], "look": "neon"},
+		{"at": [289, 1189, 22, 172], "look": "neon"},
+		{"at": [439, 289, 22, 172], "look": "neon"},
+		{"at": [439, 1039, 22, 172], "look": "neon"},
+		{"at": [739, 439, 22, 172], "look": "neon"},
+		{"at": [889, 439, 22, 172], "look": "neon"},
+		{"at": [889, 889, 22, 172], "look": "neon"},
+		{"at": [889, 1189, 22, 311], "look": "neon"},
+		{"at": [1039, 139, 22, 172], "look": "neon"},
+		{"at": [1039, 739, 22, 172], "look": "neon"},
+		{"at": [289, 439, 172, 22], "look": "neon"},
+		{"at": [0, 589, 161, 22], "look": "neon"},
+		{"at": [289, 589, 172, 22], "look": "neon"},
+		{"at": [1039, 589, 161, 22], "look": "neon"},
+		{"at": [739, 889, 322, 22], "look": "neon"},
+		{"at": [0, 1189, 161, 22], "look": "neon"},
+		{"at": [739, 1189, 172, 22], "look": "neon"},
+		{"at": [139, 1339, 322, 22], "look": "neon"},
+		{"at": [589, 1339, 172, 22], "look": "neon"},
+		{"at": [1039, 461, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [139, 11, 22, 128], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [1039, 911, 22, 128], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [11, 289, 128, 22], "look": "gate", "gate": [5, 4, 6.75]},
+		{"at": [555, 480, 90, 54], "look": "container"},
+		{"at": [555, 960, 90, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [375, 750], "r": 64, "look": "steam"},
+		{"at": [825, 750], "r": 64, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [75, 825], [1125, 675], [1125, 1275]],
+	"robots": [
+		{"kind": "warden", "route": [[225, 375], [225, 1125]]}
+	],
+	"waves": [
+		{"dart": 2},
+		{"hound": 3, "adder": 1},
+		{"dart": 2, "adder": 2}
+	]
+}

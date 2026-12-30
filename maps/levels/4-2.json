@@ -1,0 +1,36 @@
+{
+	"id": "4-2",
+	"duel": true,
+	"area": "desert",
+	"name": "The Canyon",
+	"size": [1000, 1640],
+	"start": [500, 1550],
+	"about": "Two red walls and a crooked path between them. The Hounds love it.",
+	"tip": "Hounds can't turn quickly. Let them come, then step aside.",
+	"roads": [],
+	"blocks": [
+		{"at": [40, 1240, 300, 150], "look": "mesa"},
+		{"at": [660, 1240, 300, 150], "look": "mesa"},
+		{"at": [40, 960, 170, 240], "look": "mesa"},
+		{"at": [420, 1010, 190, 150], "look": "mesa"},
+		{"at": [790, 960, 170, 240], "look": "mesa"},
+		{"at": [40, 680, 340, 150], "look": "mesa"},
+		{"at": [700, 700, 260, 130], "look": "mesa"},
+		{"at": [490, 560, 110, 110], "look": "mesa"},
+		{"at": [40, 420, 170, 190], "look": "mesa"},
+		{"at": [790, 400, 170, 200], "look": "mesa"},
+		{"at": [360, 340, 250, 110], "look": "mesa"},
+		{"at": [130, 150, 140, 130], "look": "mesa"},
+		{"at": [730, 150, 140, 130], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [310, 880], "r": 100, "look": "dust", "path": [[640, 880], [640, 500], [300, 540], [310, 880]], "pace": 30}
+	],
+	"doors": [[500, 60], [60, 80], [940, 80], [60, 880], [940, 900]],
+	"robots": [],
+	"waves": [
+		{"hound": 3},
+		{"dart": 2, "hound": 1},
+		{"dart": 2, "hound": 3}
+	]
+}

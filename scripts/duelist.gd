@@ -34,6 +34,8 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 	var prey := world.nearest_enemy(me.pos, me.team)
 	if prey == null:
 		return
+	if world.nav:
+		nav = world.nav
 	nav.update(world)
 	_path_age += dt
 	_drift += dt
@@ -59,6 +61,8 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 	if ready:
 		_aim(me, prey, world.hidden(me) and style.get("hides", false) and me.pos.distance_to(prey.pos) > 215.0)
 		me.move += _dodge(world, me)
+	if world.level:
+		_keep_apart(world, me)
 	me.move = me.move.limit_length(1.0)
 
 
@@ -174,3 +178,10 @@ func _dodge(world: World, me: World.Craft) -> Vector2:
 		if ahead > 0.0 and ahead < 170.0 and side.length() < 30.0:
 			out += side.normalized() if side.length() > 2.0 else way_on.orthogonal() * way
 	return out.limit_length(1.0) * 1.4 * style.dodge
+
+
+## Drones on the same side don't sit on top of each other.
+func _keep_apart(world: World, me: World.Craft) -> void:
+	for o in world.crafts:
+		if o != me and o.team == me.team and o.pos.distance_to(me.pos) < 46.0:
+			me.move += (me.pos - o.pos).normalized() * 0.6

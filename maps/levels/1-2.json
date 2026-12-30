@@ -1,0 +1,42 @@
+{
+	"id": "1-2",
+	"duel": true,
+	"area": "suburb",
+	"name": "Back Yards",
+	"size": [1080, 1400],
+	"start": [540, 1300],
+	"about": "Rows of fences behind the houses. Something bigger is hovering back there.",
+	"tip": "Fences break. Shoot a way through to the Hive.",
+	"pools": [[200, 740], [880, 520]],
+	"roads": [],
+	"blocks": [
+		{"at": [120, 1010, 190, 130], "look": "house"},
+		{"at": [450, 980, 180, 130], "look": "house"},
+		{"at": [780, 1010, 190, 130], "look": "house"},
+		{"at": [120, 180, 190, 130], "look": "house"},
+		{"at": [450, 150, 180, 130], "look": "house"},
+		{"at": [780, 180, 190, 130], "look": "house"},
+		{"at": [60, 860, 250, 12], "look": "fence", "hp": 20},
+		{"at": [400, 860, 280, 12], "look": "fence", "hp": 20},
+		{"at": [780, 860, 250, 12], "look": "fence", "hp": 20},
+		{"at": [360, 480, 12, 300], "look": "fence", "hp": 20},
+		{"at": [710, 480, 12, 300], "look": "fence", "hp": 20},
+		{"at": [60, 420, 250, 12], "look": "fence", "hp": 20},
+		{"at": [400, 420, 280, 12], "look": "fence", "hp": 20},
+		{"at": [780, 420, 250, 12], "look": "fence", "hp": 20},
+		{"at": [130, 620, 150, 30], "look": "hedge"},
+		{"at": [800, 620, 150, 30], "look": "hedge"}
+	],
+	"covers": [
+		{"at": [540, 640], "r": 84, "look": "tree"},
+		{"at": [200, 520], "r": 58, "look": "tree"},
+		{"at": [880, 740], "r": 58, "look": "tree"}
+	],
+	"doors": [[540, 60], [60, 350], [1020, 350], [60, 640], [1020, 640]],
+	"robots": [],
+	"waves": [
+		{"midge": 4},
+		{"hive": 1, "midge": 1},
+		{"midge": 5}
+	]
+}

@@ -1,0 +1,32 @@
+{
+	"id": "1-1",
+	"duel": true,
+	"area": "suburb",
+	"name": "Dead End",
+	"size": [960, 1280],
+	"start": [480, 1170],
+	"about": "A quiet street that stops at a hedge. The first Midges are here.",
+	"tip": "Hold the right thumb toward them and keep moving.",
+	"roads": [[420, 170, 120, 1110]],
+	"blocks": [
+		{"at": [110, 200, 190, 140], "look": "house"},
+		{"at": [660, 200, 190, 140], "look": "house"},
+		{"at": [110, 560, 180, 130], "look": "house"},
+		{"at": [680, 560, 180, 130], "look": "house"},
+		{"at": [110, 900, 180, 130], "look": "house"},
+		{"at": [680, 900, 180, 130], "look": "house"},
+		{"at": [330, 130, 300, 30], "look": "hedge"},
+		{"at": [400, 470, 34, 62], "look": "car", "hp": 26},
+		{"at": [540, 760, 34, 62], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [330, 440], "r": 58, "look": "tree"},
+		{"at": [640, 820], "r": 58, "look": "tree"}
+	],
+	"doors": [[480, 60], [60, 450], [900, 450], [60, 800], [900, 800]],
+	"robots": [],
+	"waves": [
+		{"midge": 2},
+		{"midge": 4}
+	]
+}

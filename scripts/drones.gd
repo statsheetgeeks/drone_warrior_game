@@ -12,6 +12,10 @@ class_name Drones extends RefCounted
 ##   reach     how far its bullets fly             fan       the angle of each bullet in a shot
 ##   burst     shots in a row                      gap       seconds between the shots of a burst
 ##   charge    seconds of red beam before it fires
+## Some enemies in the story have a trick of their own:
+##   plate     its front stops every other bullet    ram      health it takes when it flies into you
+##   mend      health it repairs per second          mine     health one of its mines takes
+##   brood     what it launches, how many at once    every    seconds between launches, or between mines
 
 const KINDS := {
 	# The flying numbers are the ones from US Air's Open Sky
@@ -63,5 +67,74 @@ const KINDS := {
 		"sight": 380.0, "reload": 0.24, "bullet": 360.0, "guns": [-6.0, 6.0], "nose": 22.0,
 		"rotors": [[-18, -9, 9], [18, -9, 9], [-15, 14, 9], [15, 14, 9]],
 		"armor": 110, "power": 2, "reach": 430.0,
+	},
+	# The enemies of the story. Each boss brings one drone that copies it and one that fills its gaps.
+	# Gnat's: a small copy that comes in swarms, and a slow carrier that launches more of them
+	"midge": {
+		"name": "Midge", "hp": 1, "r": 10.0,
+		"ahead": 205.0, "sideways": 180.0, "backward": 150.0, "push": 720.0, "turn": 6.0,
+		"sight": 210.0, "reload": 0.95, "bullet": 215.0, "guns": [0.0], "nose": 12.0,
+		"rotors": [[-10, 0, 7], [10, 0, 7]],
+		"armor": 15, "power": 4, "reach": 270.0,
+	},
+	"hive": {
+		"name": "Hive", "hp": 5, "r": 21.0,
+		"ahead": 78.0, "sideways": 70.0, "backward": 70.0, "push": 260.0, "turn": 2.4,
+		"sight": 280.0, "reload": 1.7, "bullet": 170.0, "guns": [0.0], "nose": 22.0,
+		"rotors": [[0, -22, 9], [19, -11, 9], [19, 11, 9], [0, 22, 9], [-19, 11, 9], [-19, -11, 9]],
+		"armor": 62, "power": 6, "reach": 360.0, "brood": "midge", "most": 3, "every": 6.0,
+	},
+	# Bulwark's: a smaller wall with a front plate, and a repair drone that stays behind it
+	"buckler": {
+		"name": "Buckler", "hp": 4, "r": 17.0,
+		"ahead": 122.0, "sideways": 100.0, "backward": 85.0, "push": 340.0, "turn": 2.5,
+		"sight": 215.0, "reload": 1.9, "bullet": 205.0, "guns": [0.0], "nose": 19.0,
+		"rotors": [[-17, 3, 9], [17, 3, 9], [0, 19, 8]],
+		"armor": 34, "power": 5, "reach": 235.0, "fan": [-0.22, 0.0, 0.22], "noise": "cannon", "plate": true,
+	},
+	"mender": {
+		"name": "Mender", "hp": 2, "r": 14.0,
+		"ahead": 165.0, "sideways": 145.0, "backward": 140.0, "push": 520.0, "turn": 5.0,
+		"sight": 240.0, "reload": 1.5, "bullet": 190.0, "guns": [0.0], "nose": 14.0,
+		"rotors": [[-14, -9, 8], [14, -9, 8], [-14, 11, 8], [14, 11, 8]],
+		"armor": 28, "power": 4, "reach": 300.0, "mend": 6.0,
+	},
+	# Mantis's: a young ambusher, and a drone that sows mines where you want to go
+	"nymph": {
+		"name": "Nymph", "hp": 2, "r": 13.0,
+		"ahead": 185.0, "sideways": 145.0, "backward": 115.0, "push": 600.0, "turn": 4.6,
+		"sight": 260.0, "reload": 2.1, "bullet": 290.0, "guns": [0.0], "nose": 17.0,
+		"rotors": [[-14, 3, 8], [14, 3, 8], [0, 16, 7]],
+		"armor": 34, "power": 6, "reach": 360.0, "burst": 3, "gap": 0.13,
+	},
+	"sower": {
+		"name": "Sower", "hp": 3, "r": 17.0,
+		"ahead": 150.0, "sideways": 120.0, "backward": 110.0, "push": 420.0, "turn": 3.6,
+		"sight": 230.0, "reload": 1.6, "bullet": 200.0, "guns": [0.0], "nose": 17.0,
+		"rotors": [[-18, -10, 9], [18, -10, 9], [-13, 16, 8], [13, 16, 8]],
+		"armor": 44, "power": 5, "reach": 290.0, "mine": 20, "most": 5, "every": 3.2,
+	},
+	# Longbow's: a light sniper, and a drone that charges, because a sniper wants you to keep your distance
+	"dart": {
+		"name": "Dart", "hp": 2, "r": 13.0,
+		"ahead": 155.0, "sideways": 130.0, "backward": 125.0, "push": 440.0, "turn": 3.2,
+		"sight": 520.0, "reload": 1.8, "bullet": 560.0, "guns": [0.0], "nose": 26.0,
+		"rotors": [[-16, 4, 8], [16, 4, 8], [0, 16, 7]],
+		"armor": 30, "power": 15, "reach": 640.0, "charge": 1.05, "noise": "cannon",
+	},
+	"hound": {
+		"name": "Hound", "hp": 2, "r": 14.0,
+		"ahead": 245.0, "sideways": 90.0, "backward": 80.0, "push": 380.0, "turn": 2.7,
+		"sight": 0.0, "reload": 9.0, "bullet": 100.0, "guns": [0.0], "nose": 20.0,
+		"rotors": [[-15, 8, 9], [15, 8, 9]],
+		"armor": 22, "power": 0, "ram": 20,
+	},
+	# Viper's: a young ace. The rest of its army is everyone else's.
+	"adder": {
+		"name": "Adder", "hp": 3, "r": 14.0,
+		"ahead": 205.0, "sideways": 160.0, "backward": 120.0, "push": 700.0, "turn": 6.0,
+		"sight": 320.0, "reload": 0.42, "bullet": 310.0, "guns": [-4.5, 4.5], "nose": 18.0,
+		"rotors": [[-15, -7, 8], [15, -7, 8], [0, 16, 7]],
+		"armor": 42, "power": 2, "reach": 380.0,
 	},
 }

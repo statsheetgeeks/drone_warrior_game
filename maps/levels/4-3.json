@@ -1,0 +1,35 @@
+{
+	"id": "4-3",
+	"duel": true,
+	"area": "desert",
+	"name": "Dust Bowl",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "Hardly a rock in sight, but four storms cross the plain. A Ranger watches it all.",
+	"tip": "Travel inside a storm. The Ranger can't see you there.",
+	"roads": [],
+	"blocks": [
+		{"at": [560, 1080, 180, 110], "look": "mesa"},
+		{"at": [180, 900, 130, 110], "look": "mesa"},
+		{"at": [990, 900, 130, 110], "look": "mesa"},
+		{"at": [580, 660, 140, 130], "look": "mesa"},
+		{"at": [200, 440, 130, 110], "look": "mesa"},
+		{"at": [970, 440, 130, 110], "look": "mesa"},
+		{"at": [560, 240, 180, 110], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [330, 1130], "r": 130, "look": "dust", "path": [[330, 300], [620, 480], [330, 1130]], "pace": 42},
+		{"at": [970, 300], "r": 130, "look": "dust", "path": [[970, 1130], [700, 950], [970, 300]], "pace": 42},
+		{"at": [650, 900], "r": 110, "look": "dust", "path": [[300, 680], [650, 500], [1000, 680], [650, 900]], "pace": 36},
+		{"at": [1120, 680], "r": 100, "look": "dust", "path": [[180, 680], [1120, 680]], "pace": 50}
+	],
+	"doors": [[650, 60], [60, 250], [1240, 250], [60, 1150], [1240, 1150]],
+	"robots": [
+		{"kind": "ranger", "route": [[400, 400], [880, 400]]}
+	],
+	"waves": [
+		{"dart": 3},
+		{"hound": 5},
+		{"dart": 3, "hound": 2}
+	]
+}

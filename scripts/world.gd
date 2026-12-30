@@ -7,6 +7,9 @@ class_name World extends RefCounted
 ## A map with "duel" set is a head-to-head arena, and one World is one round in it. A duel has its own rules:
 ## each drone has health (its armor) and each bullet takes some (its power), drones can hide under cover, and a
 ## radar shows both sides where the other one is every few seconds.
+##
+## A map with "waves" as well is a level of the story. It fights by the rules of a duel, but enemies come in waves,
+## robots patrol, and the boss comes last. What each kind of enemy is like is in troops.gd.
 
 signal event(kind: String, at: Vector2, size: float)
 
@@ -16,6 +19,10 @@ const LOUD := 1.3          ## seconds a hidden drone can be seen after it fires
 const RADAR := 5.0         ## seconds between radar sweeps in a duel
 const LOCK := 45.0         ## after this long, a duel has nowhere left to hide
 const GATE_WARN := 1.0     ## seconds a gate blinks before it shuts
+const LULL := 1.6          ## seconds between a wave that is beaten and the next one
+const REPAIR := 45         ## health that a repair gives back in a level
+const MINE_REACH := 46.0   ## how close you can get to a mine
+const MINE_ARM := 0.9      ## seconds before a new mine works
 
 class Craft:
 	var type := ""
@@ -44,6 +51,18 @@ class Craft:
 	var loud := 0.0                 ## seconds left during which cover doesn't hide it
 	var known := Vector2.ZERO       ## where it last saw its enemy, or the radar did
 	var known_age := 99.0
+	# Only in levels
+	var full := 1                   ## its health when it is whole
+	var seen := Vector2.ZERO        ## where you or your radar last saw it
+	var seen_age := 99.0
+	var plate := false              ## its front plate stopped the last bullet, so the next one gets through
+	var mending: Craft = null       ## the drone it is repairing
+
+class Mine:
+	var pos := Vector2.ZERO
+	var age := 0.0
+	var hp := 3
+	var power := 0
 
 class Shot:
 	var pos := Vector2.ZERO
@@ -96,6 +115,19 @@ var won := false
 var lost := false
 var screen := Vector2(360, 780)    ## how much of the map is in sight, so that enemies arrive from outside it
 var rng := RandomNumberGenerator.new()
+var level := false                 ## this is a level of the story
+var waves: Array = []              ## who comes in each wave: {type: how many}
+var wave := 0                      ## how many waves have come
+var doors: Array[Vector2] = []     ## where enemies come in
+var mines: Array[Mine] = []
+var boss: Craft
+var nav: Nav                       ## one map of the ways around the walls, shared by every pilot in a level
+var _info: Dictionary
+var _coming: Array = []            ## enemies on their way in: [type, where, seconds left]
+var _lull := 0.0
+var _lock_at := LOCK
+var _called := false               ## the boss has called for help
+var _last := Vector2.ZERO          ## where the last enemy went down
 var _wander: Dictionary
 var _wander_wait := 9.0
 
@@ -105,6 +137,8 @@ func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 	if random_seed:
 		rng.seed = random_seed
 	duel = map.get("duel", false)
+	level = map.has("waves")
+	_info = map
 	size = Vector2(map.size[0], map.size[1]) if map.size is Array else Vector2(map.size, map.size)
 	start = Vector2(map.start[0], map.start[1])
 	_wander = map.get("wander", {})
@@ -114,25 +148,31 @@ func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 		var rect := Rect2(b.at[0], b.at[1], b.at[2], b.at[3])
 		_add_block(rect, b)
 		var other := Rect2(size - rect.end, rect.size)   # the other half of an arena is this half turned around
-		if not other.is_equal_approx(rect):
+		if not level and not other.is_equal_approx(rect):
 			_add_block(other, b)
 	for c: Dictionary in map.get("covers", []):
 		_add_cover(c, false)
-		if not Vector2(c.at[0], c.at[1]).is_equal_approx(size / 2.0):
+		if not level and not Vector2(c.at[0], c.at[1]).is_equal_approx(size / 2.0):
 			_add_cover(c, true)
 	_step_gates(0.0)
 	var routes: Array = map.get("robots", [])
 	for i: int in routes.size():
 		var path: Array[Vector2] = []
-		for p: Array in routes[i]:
+		for p: Array in (routes[i].route if level else routes[i]):
 			path.append(Vector2(p[0], p[1]))
-		var r := Robot.new(path)
+		var r := Robot.new(path, Troops.ROBOTS[routes[i].kind] if level else {})
 		if i in broken:
 			r.hp = 0
 			wrecks.append({"pos": r.pos, "ang": r.heading})
 		robots.append(r)
 	you = add_craft("kestrel", 1, start)
 	you.safe = 0.0 if duel else 2.0
+	if level:
+		you.safe = 1.0
+		nav = Nav.new()
+		for d: Array in map.doors:
+			doors.append(Vector2(d[0], d[1]))
+		waves = map.waves
 
 
 func _add_block(rect: Rect2, info := {}) -> void:
@@ -173,6 +213,7 @@ func add_craft(type: String, team: int, at: Vector2, brain: Brain = null) -> Cra
 	c.brain = brain
 	c.pos = at
 	c.hp = c.kind.armor if duel else c.kind.hp
+	c.full = c.hp
 	if brain:
 		c.cool = 1.4
 	crafts.append(c)
@@ -190,10 +231,13 @@ func step(dt: float) -> void:
 			c.brain.think(self, c, dt)
 		_fly(c, dt)
 	for r in robots:
-		if r.hp > 0:
+		if r.hp > 0 and not (level and (won or lost)):
 			r.step(self, dt)
 	_step_shots(dt)
 	_step_repairs()
+	if level and not won and not lost:
+		_step_mines(dt)
+		_step_waves(dt)
 	if not won and not lost and not duel:
 		_send(dt)
 	crafts = crafts.filter(func(c: Craft) -> bool: return c.hp > 0)
@@ -324,16 +368,30 @@ func _step_shots(dt: float) -> void:
 			# Your own drone is a little harder to hit than it looks, which feels fair
 			if c.hp > 0 and c.team != s.team and c.pos.distance_to(s.pos) < (13.0 if c == you else c.kind.r + 3.0):
 				s.gone = true
+				if _plated(c, s):
+					event.emit("chip", s.pos, 1.0)
+					break
 				_hurt(c, s.power, s.pos)
 				break
 		if s.gone:
 			continue
 		for r in robots:
-			if r.hp > 0 and r.team != s.team and r.pos.distance_to(s.pos) < Robot.RADIUS:
+			if r.hp > 0 and r.team != s.team and r.pos.distance_to(s.pos) < r.radius:
 				s.gone = true
 				var weak := r.from_behind(s.vel)
 				event.emit("weak" if weak else "hit", s.pos, 1.0)
-				_hurt_robot(r, 2 if weak else 1)
+				_hurt_robot(r, (2 if weak else 1) * s.power)
+				break
+		if s.gone or s.team != you.team:
+			continue
+		for m in mines:
+			if m.pos.distance_to(s.pos) < 13.0:
+				s.gone = true
+				m.hp -= s.power
+				event.emit("hit", s.pos, 1.0)
+				if m.hp <= 0:
+					mines.erase(m)
+					event.emit("boom", m.pos, 0.8)
 				break
 
 
@@ -355,9 +413,15 @@ func _hurt(c: Craft, n: int, at: Vector2) -> void:
 	event.emit("hit", at, 1.0)
 	if c.hp <= 0:
 		downed += 1
-		event.emit("boom", c.pos, 1.9 if duel else 1.0)
-		if duel:
+		event.emit("boom", c.pos, 1.0 if level and c != boss else 1.9 if duel else 1.0)
+		_last = c.pos
+		if duel and not level:
 			won = true
+	elif level and c == boss and not _called and c.hp * 2 <= c.full:
+		_called = true
+		if _info.has("calls"):
+			_bring(_info.calls)
+			event.emit("calls", c.pos, 1.0)
 
 
 func _hurt_robot(r: Robot, n: int) -> void:
@@ -368,7 +432,11 @@ func _hurt_robot(r: Robot, n: int) -> void:
 	if r.hp > 0:
 		return
 	event.emit("boom", r.pos, 2.4)
-	wrecks.append({"pos": r.pos, "ang": r.heading})
+	wrecks.append({"pos": r.pos, "ang": r.heading, "size": r.size})
+	if level:
+		_drop_repair(r.pos)
+		_last = r.pos
+		return
 	if robots_left() == 0:
 		won = true
 		for c in crafts:
@@ -394,8 +462,10 @@ func broken() -> Array:
 func _step_repairs() -> void:
 	for at in repairs.duplicate():
 		if you.hp > 0 and at.distance_to(you.pos) < 38.0:
+			if level and you.hp == you.full:   # it stays there until you need it
+				continue
 			repairs.erase(at)
-			you.hp = you.kind.hp
+			you.hp = mini(you.full, you.hp + REPAIR) if level else you.kind.hp
 			event.emit("repair", at, 1.0)
 
 
@@ -404,6 +474,8 @@ func _step_repairs() -> void:
 ## A robot that is attacked calls two drones, and three for the last robot.
 func wake(r: Robot) -> void:
 	r.awake = true
+	if level:
+		return
 	_group(3 if robots_left() == 1 else 2)
 
 
@@ -479,6 +551,14 @@ func enemy_in_sight(c: Craft) -> bool:
 	for o in crafts:
 		if o.team != c.team and o.pos.distance_to(c.pos) < c.kind.sight and spots(c, o):
 			return true
+	for r in robots:
+		if r.hp > 0 and r.team != c.team and r.pos.distance_to(c.pos) < c.kind.sight and spots_robot(c, r):
+			return true
+	if c == you:   # your guns also fire at a mine, when you point at it
+		for m in mines:
+			var to := m.pos - c.pos
+			if to.length() < 260.0 and absf(angle_difference(c.aim, to.angle() + PI / 2.0)) < 0.2 and open_line(c.pos, m.pos):
+				return true
 	return false
 
 
@@ -487,6 +567,15 @@ func spots(c: Craft, o: Craft) -> bool:
 	if o.hp <= 0 or (hidden(o) and c.pos.distance_to(o.pos) > CLOSE):
 		return false
 	return open_line(c.pos, o.pos)
+
+
+func spots_robot(c: Craft, r: Robot) -> bool:
+	return (not robot_hidden(r) or c.pos.distance_to(r.pos) < CLOSE + r.radius) and open_line(c.pos, r.pos)
+
+
+## Some robots know how to stand under a tree.
+func robot_hidden(r: Robot) -> bool:
+	return r.kind.get("hides", false) and r.loud <= 0.0 and not exposed and in_cover(r.pos)
 
 
 func hidden(c: Craft) -> bool:
@@ -556,7 +645,7 @@ func _step_covers(dt: float) -> void:
 
 ## You always know where an enemy in plain sight is. The radar finds the others now and then, unless they hide.
 func _step_radar(dt: float) -> void:
-	if time >= LOCK and not exposed:
+	if time >= _lock_at and not exposed:
 		exposed = true
 		event.emit("lock", you.pos, 1.0)
 	var every := 1.0 if exposed else RADAR
@@ -567,3 +656,137 @@ func _step_radar(dt: float) -> void:
 		if foe and ((sweep and not hidden(foe)) or spots(c, foe)):
 			c.known = foe.pos
 			c.known_age = 0.0
+		if level and c != you:
+			c.seen_age += dt
+			if (sweep and not hidden(c)) or spots(you, c):
+				c.seen = c.pos
+				c.seen_age = 0.0
+
+
+# ---- Levels of the story
+
+## An armored front stops every other bullet that hits it.
+func _plated(c: Craft, s: Shot) -> bool:
+	if not c.kind.has("plate") or s.vel.normalized().dot(Vector2.UP.rotated(c.aim)) > -0.5:
+		return false
+	c.plate = not c.plate
+	return c.plate
+
+
+## The next wave comes when nobody is left of the one before. The boss also waits until the robots are beaten.
+func _step_waves(dt: float) -> void:
+	for a: Array in _coming.duplicate():
+		a[2] -= dt
+		if a[2] <= 0.0:
+			_coming.erase(a)
+			_arrive(a[0], a[1])
+	if not _coming.is_empty() or enemy_drones() > 0:
+		_lull = LULL
+		return
+	var total := waves.size() + int(_info.has("boss"))
+	if wave == total:
+		if robots_left() == 0:
+			_win()
+		return
+	if wave == waves.size() and robots_left() > 0:
+		return
+	if wave > 0 and _lull == LULL:
+		_drop_repair(_last)
+	_lull -= dt
+	if _lull > 0.0:
+		return
+	wave += 1
+	exposed = false
+	_lock_at = time + LOCK
+	if wave <= waves.size():
+		_bring(waves[wave - 1])
+		event.emit("wave", you.pos, 1.0)
+	else:
+		_bring(_info.get("boss_with", {}))
+		boss = _arrive(_info.boss, _ways_in()[0])
+		boss.hp = _info.get("boss_armor", boss.hp)
+		boss.full = boss.hp
+		event.emit("boss", boss.pos, 1.0)
+
+
+## In the nearest place that a drone can fly to
+func _drop_repair(at: Vector2) -> void:
+	nav.update(self)
+	repairs.append(nav.near(at.clamp(Vector2(60, 60), size - Vector2(60, 60))))
+
+
+func waves_in_all() -> int:
+	return waves.size() + int(_info.has("boss"))
+
+
+## Drones still to beat in this wave, with the ones on their way
+func foes_left() -> int:
+	return enemy_drones() + _coming.size()
+
+
+## The doors that are out of your sight, farthest first
+func _ways_in() -> Array[Vector2]:
+	var out := doors.duplicate()
+	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(you.pos) > b.distance_squared_to(you.pos))
+	var far: Array[Vector2] = []
+	for d: Vector2 in out:
+		if d.distance_to(you.pos) > 480.0 or (d.distance_to(you.pos) > 300.0 and not open_line(d, you.pos)):
+			far.append(d)
+	if far.is_empty():
+		far.append(out[0])
+	return far
+
+
+func _bring(who: Dictionary) -> void:
+	var ways := _ways_in()
+	var n := 0
+	for type: String in who:
+		for i: int in int(who[type]):
+			_coming.append([type, ways[n % ways.size()], 0.05 + 0.45 * n])
+			n += 1
+
+
+func _arrive(type: String, at: Vector2) -> Craft:
+	var c := add_craft(type, 2, clear_of(at + Vector2.from_angle(rng.randf() * TAU) * 14.0, 24.0), Troops.pilot(type, rng))
+	c.aim = (you.pos - c.pos).angle() + PI / 2.0
+	c.known = you.pos
+	c.known_age = 0.0
+	return c
+
+
+## A carrier launches a drone. It joins at the start of the next step.
+func hatch(type: String, at: Vector2) -> void:
+	_coming.append([type, at, 0.0])
+
+
+func _win() -> void:
+	won = true
+	mines.clear()
+	for s in shots:
+		s.gone = true
+	event.emit("won", _last, 1.0)
+
+
+func lay_mine(at: Vector2, power: int) -> void:
+	var m := Mine.new()
+	m.pos = at
+	m.power = power
+	mines.append(m)
+
+
+func _step_mines(dt: float) -> void:
+	for m: Mine in mines.duplicate():
+		m.age += dt
+		if m.age > MINE_ARM and you.hp > 0 and m.pos.distance_to(you.pos) < MINE_REACH and open_line(m.pos, you.pos):
+			mines.erase(m)
+			event.emit("boom", m.pos, 1.3)
+			_hurt(you, m.power, m.pos)
+
+
+## A drone that flies into you on purpose
+func ram(c: Craft) -> void:
+	c.hp = 0
+	downed += 1
+	_last = c.pos
+	event.emit("boom", c.pos, 1.3)
+	_hurt(you, c.kind.ram, c.pos)

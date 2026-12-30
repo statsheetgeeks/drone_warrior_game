@@ -1,0 +1,55 @@
+{
+	"id": "3-4",
+	"duel": true,
+	"area": "forest",
+	"name": "Dark Hollow",
+	"size": [1100, 1560],
+	"start": [550, 1470],
+	"about": "The middle of the forest at night. Two Stalkers, and mines between the roots.",
+	"tip": "Stop and look: a shaking treetop has someone under it.",
+	"light": "night",
+	"roads": [],
+	"blocks": [
+		{"at": [180, 1240, 220, 34], "look": "log"},
+		{"at": [700, 1240, 220, 34], "look": "log"},
+		{"at": [490, 1140, 110, 90], "look": "boulder"},
+		{"at": [160, 960, 100, 90], "look": "boulder"},
+		{"at": [840, 960, 100, 90], "look": "boulder"},
+		{"at": [440, 920, 34, 170], "look": "log"},
+		{"at": [640, 860, 34, 170], "look": "log"},
+		{"at": [300, 680, 100, 90], "look": "boulder"},
+		{"at": [720, 640, 100, 90], "look": "boulder"},
+		{"at": [120, 520, 200, 34], "look": "log"},
+		{"at": [790, 480, 200, 34], "look": "log"},
+		{"at": [500, 460, 110, 100], "look": "boulder"},
+		{"at": [220, 240, 110, 90], "look": "boulder"},
+		{"at": [790, 240, 110, 90], "look": "boulder"},
+		{"at": [460, 240, 180, 34], "look": "log"}
+	],
+	"covers": [
+		{"at": [330, 1130], "r": 88, "look": "tree"},
+		{"at": [780, 1120], "r": 88, "look": "tree"},
+		{"at": [300, 880], "r": 84, "look": "tree"},
+		{"at": [560, 760], "r": 96, "look": "tree"},
+		{"at": [820, 820], "r": 84, "look": "tree"},
+		{"at": [140, 740], "r": 80, "look": "tree"},
+		{"at": [970, 700], "r": 80, "look": "tree"},
+		{"at": [390, 560], "r": 84, "look": "tree"},
+		{"at": [690, 500], "r": 80, "look": "tree"},
+		{"at": [120, 380], "r": 80, "look": "tree"},
+		{"at": [980, 360], "r": 80, "look": "tree"},
+		{"at": [400, 340], "r": 86, "look": "tree"},
+		{"at": [690, 340], "r": 86, "look": "tree"},
+		{"at": [550, 140], "r": 74, "look": "tree"}
+	],
+	"doors": [[330, 60], [770, 60], [60, 620], [1040, 580], [60, 1100], [1040, 1100]],
+	"robots": [
+		{"kind": "stalker", "route": [[390, 560], [140, 740], [300, 880], [140, 740]]},
+		{"kind": "stalker", "route": [[690, 376], [980, 376]]}
+	],
+	"waves": [
+		{"nymph": 3},
+		{"nymph": 3, "sower": 1},
+		{"nymph": 3, "sower": 2}
+	]
+}

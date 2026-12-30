@@ -1,0 +1,41 @@
+{
+	"id": "5-1",
+	"duel": true,
+	"area": "maze",
+	"name": "Outer Ring",
+	"size": [1050, 1350],
+	"start": [525, 1275],
+	"about": "The first halls of the robots' own base. Adders fly here, and they fly like you.",
+	"tip": "Corners win fights. Let them come around one.",
+	"roads": [],
+	"blocks": [
+		{"at": [289, 439, 22, 172], "look": "neon"},
+		{"at": [289, 1039, 22, 172], "look": "neon"},
+		{"at": [439, 439, 22, 322], "look": "neon"},
+		{"at": [589, 739, 22, 172], "look": "neon"},
+		{"at": [589, 1039, 22, 172], "look": "neon"},
+		{"at": [739, 0, 22, 311], "look": "neon"},
+		{"at": [739, 439, 22, 322], "look": "neon"},
+		{"at": [739, 1039, 22, 311], "look": "neon"},
+		{"at": [889, 139, 22, 172], "look": "neon"},
+		{"at": [289, 139, 172, 22], "look": "neon"},
+		{"at": [589, 289, 172, 22], "look": "neon"},
+		{"at": [0, 439, 161, 22], "look": "neon"},
+		{"at": [589, 439, 461, 22], "look": "neon"},
+		{"at": [0, 739, 161, 22], "look": "neon"},
+		{"at": [439, 889, 322, 22], "look": "neon"},
+		{"at": [889, 889, 161, 22], "look": "neon"},
+		{"at": [439, 161, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [911, 1189, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [889, 11, 22, 128], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [889, 611, 22, 128], "look": "gate", "gate": [5, 4, 6.75]}
+	],
+	"covers": [],
+	"doors": [[75, 75], [525, 75], [975, 75], [75, 675], [975, 675]],
+	"robots": [],
+	"waves": [
+		{"adder": 1, "midge": 2},
+		{"adder": 2, "midge": 2},
+		{"adder": 3, "midge": 1}
+	]
+}

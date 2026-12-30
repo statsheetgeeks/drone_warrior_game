@@ -1,0 +1,48 @@
+{
+	"id": "2-4",
+	"duel": true,
+	"area": "urban",
+	"name": "Construction Site",
+	"size": [1240, 1500],
+	"start": [620, 1410],
+	"about": "Half-built walls and heavy machines after sunset. Two Crushers guard the site.",
+	"tip": "Break up the crowd: draw the Bucklers away from their Menders.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [130, 1120, 200, 160], "look": "tower"},
+		{"at": [420, 1180, 54, 150], "look": "container"},
+		{"at": [760, 1160, 54, 170], "look": "container"},
+		{"at": [910, 1120, 200, 160], "look": "tower"},
+		{"at": [130, 960, 220, 54], "look": "container"},
+		{"at": [890, 960, 220, 54], "look": "container"},
+		{"at": [520, 860, 200, 160], "look": "tower"},
+		{"at": [400, 700, 54, 130], "look": "container"},
+		{"at": [790, 700, 54, 130], "look": "container"},
+		{"at": [20, 640, 110, 54], "look": "container"},
+		{"at": [1110, 640, 110, 54], "look": "container"},
+		{"at": [520, 480, 200, 150], "look": "tower"},
+		{"at": [260, 420, 54, 150], "look": "container"},
+		{"at": [930, 420, 54, 150], "look": "container"},
+		{"at": [150, 250, 200, 54], "look": "container"},
+		{"at": [890, 250, 200, 54], "look": "container"},
+		{"at": [520, 250, 200, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [460, 1060], "r": 70, "look": "steam"},
+		{"at": [780, 1060], "r": 70, "look": "steam"},
+		{"at": [620, 740], "r": 76, "look": "steam"},
+		{"at": [420, 340], "r": 62, "look": "steam"},
+		{"at": [820, 340], "r": 62, "look": "steam"}
+	],
+	"doors": [[620, 60], [60, 120], [1180, 120], [60, 800], [1180, 800]],
+	"robots": [
+		{"kind": "crusher", "route": [[190, 820], [190, 480]]},
+		{"kind": "crusher", "route": [[1050, 480], [1050, 820]]}
+	],
+	"waves": [
+		{"buckler": 2},
+		{"buckler": 1, "mender": 1},
+		{"buckler": 3}
+	]
+}

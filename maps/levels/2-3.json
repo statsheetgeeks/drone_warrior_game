@@ -1,0 +1,43 @@
+{
+	"id": "2-3",
+	"duel": true,
+	"area": "urban",
+	"name": "Grand Avenue",
+	"size": [1100, 1600],
+	"start": [550, 1510],
+	"about": "One long, wide avenue, and a Crusher that walks it end to end.",
+	"tip": "Wait at a corner until the Crusher has passed, then hit its back.",
+	"roads": [[340, 0, 420, 1600], [0, 700, 1100, 90], [0, 1050, 1100, 90], [0, 365, 1100, 90]],
+	"blocks": [
+		{"at": [90, 1180, 230, 220], "look": "tower"},
+		{"at": [780, 1180, 230, 220], "look": "tower"},
+		{"at": [90, 820, 220, 200], "look": "tower"},
+		{"at": [790, 820, 220, 200], "look": "tower"},
+		{"at": [90, 480, 220, 190], "look": "tower"},
+		{"at": [790, 480, 220, 190], "look": "tower"},
+		{"at": [90, 140, 230, 200], "look": "tower"},
+		{"at": [780, 140, 230, 200], "look": "tower"},
+		{"at": [360, 1250, 34, 62], "look": "car", "hp": 26},
+		{"at": [700, 1100, 34, 62], "look": "car", "hp": 26},
+		{"at": [360, 900, 34, 62], "look": "car", "hp": 26},
+		{"at": [700, 740, 34, 62], "look": "car", "hp": 26},
+		{"at": [360, 430, 34, 62], "look": "car", "hp": 26},
+		{"at": [700, 250, 34, 62], "look": "car", "hp": 26},
+		{"at": [350, 1060, 44, 100], "look": "container"},
+		{"at": [706, 560, 44, 100], "look": "container"}
+	],
+	"covers": [
+		{"at": [340, 1090], "r": 64, "look": "steam"},
+		{"at": [760, 730], "r": 70, "look": "steam"},
+		{"at": [340, 400], "r": 64, "look": "steam"}
+	],
+	"doors": [[550, 60], [60, 740], [1040, 740], [60, 400], [1040, 400], [60, 1090], [1040, 1090]],
+	"robots": [
+		{"kind": "crusher", "route": [[550, 1050], [550, 250]]}
+	],
+	"waves": [
+		{"buckler": 2},
+		{"buckler": 1, "mender": 1},
+		{"buckler": 3}
+	]
+}

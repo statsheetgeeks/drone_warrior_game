@@ -1,0 +1,41 @@
+{
+	"id": "4-5",
+	"duel": true,
+	"area": "desert",
+	"name": "High Noon",
+	"size": [1300, 1600],
+	"start": [650, 1510],
+	"about": "One long, empty road through the desert. Longbow is at the other end.",
+	"tip": "It is helpless up close. Go from rock to rock until you are there.",
+	"roads": [],
+	"blocks": [
+		{"at": [560, 1220, 180, 110], "look": "mesa"},
+		{"at": [220, 1080, 160, 130], "look": "mesa"},
+		{"at": [920, 1080, 160, 130], "look": "mesa"},
+		{"at": [440, 900, 130, 110], "look": "mesa"},
+		{"at": [740, 880, 130, 110], "look": "mesa"},
+		{"at": [150, 720, 140, 130], "look": "mesa"},
+		{"at": [1010, 720, 140, 130], "look": "mesa"},
+		{"at": [580, 640, 150, 120], "look": "mesa"},
+		{"at": [300, 460, 150, 120], "look": "mesa"},
+		{"at": [850, 460, 150, 120], "look": "mesa"},
+		{"at": [580, 300, 140, 100], "look": "mesa"},
+		{"at": [130, 240, 130, 110], "look": "mesa"},
+		{"at": [1040, 240, 130, 110], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [400, 1300], "r": 130, "look": "dust", "path": [[400, 350], [650, 480], [900, 350], [900, 1300], [650, 1060], [400, 1300]], "pace": 44},
+		{"at": [900, 350], "r": 120, "look": "dust", "path": [[900, 1000], [650, 800], [400, 1000], [400, 350], [650, 480], [900, 350]], "pace": 40}
+	],
+	"doors": [[650, 70], [60, 420], [1240, 420], [60, 1000], [1240, 1000]],
+	"robots": [
+		{"kind": "ranger", "route": [[480, 180], [820, 180]]}
+	],
+	"waves": [
+		{"dart": 2, "hound": 1},
+		{"hound": 3, "dart": 1}
+	],
+	"boss": "longbow",
+	"boss_armor": 115,
+	"calls": {"hound": 2}
+}
