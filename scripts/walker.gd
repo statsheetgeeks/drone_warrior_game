@@ -1,5 +1,5 @@
 class_name Walker extends Robot
-## The last boss: a war robot on two legs. Unlike the others it has no route. It hunts you, faster than any robot,
+## The Overseer: a war robot on two legs. Unlike the others it has no route. It hunts you, faster than any robot,
 ## and it tramples fences and cars. But it turns slowly, and it can only fire at what is in front of its face, in
 ## a quarter of a circle. Get beside it or behind it, where the vents are.
 ## Its numbers are in troops.gd. The words that only a walker knows:

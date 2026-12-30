@@ -4,7 +4,7 @@
 window.arena = (map, S) => {
   const [W, H] = map.size;
   const whole = !!map.area, kind = map.area || map.id;
-  let seed = 7 + (whole ? 900 + map.id.charCodeAt(0) * 37 + map.id.charCodeAt(2) * 311 : map.id.length * 31); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let seed = 7 + (whole && parseInt(map.id) > 10 ? 900 + [...map.id].reduce((n, c, i) => n + c.charCodeAt(0) * (i * 97 + 37), 0) : whole ? 900 + map.id.charCodeAt(0) * 37 + map.id.charCodeAt(2) * 311 : map.id.length * 31); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const c = document.createElement('canvas'); c.width = W * S; c.height = H * S; const x = c.getContext('2d'); x.scale(S, S);
   const both = whole ? map.blocks : map.blocks.flatMap(b => { const [a, t, w, h] = b.at, o = [W - a - w, H - t - h, w, h]; return o[0] === a && o[1] === t ? [b] : [b, { ...b, at: o }]; });
   const of = (...looks) => both.filter(b => looks.includes(b.look)).map(b => b.at);
@@ -70,6 +70,43 @@ window.arena = (map, S) => {
       for (const [a, t, w, h] of of('neon')) for (let v = 0; v <= Math.max(w, h); v += 26) blot(a + (w > h ? v : w / 2), t + (w > h ? h / 2 : v), 60, `rgba(${glow},.1)`);
       for (const r of of('gate')) { const g = grown(r, 9); rect(g, '#10151c'); x.save(); x.beginPath(); x.rect(...g); x.clip(); x.strokeStyle = 'rgba(255,180,40,.6)'; x.lineWidth = 7; for (let v = -40; v < g[2] + g[3] + 40; v += 22) { x.beginPath(); x.moveTo(g[0] + v, g[1] - 4); x.lineTo(g[0] + v - g[3] - 8, g[1] + g[3] + 4); x.stroke(); } x.restore(); rect(r, '#151b24'); }
       specks(260, 1.6, ['rgba(140,170,190,.3)', 'rgba(8,10,14,.6)']);
+    },
+    scrap() {   // oily earth between the piles, tire tracks, and plates laid over the mud
+      rect([0, 0, W, H], '#7d6a55'); blots(420, 40, 170, ['rgba(60,46,36,.3)', 'rgba(160,136,104,.2)', 'rgba(120,70,40,.22)', 'rgba(84,86,84,.2)']);
+      for (let i = 0; i < 16; i++) { let px = rnd() * W, py = rnd() * H, a = rnd() * 7; const pts = []; for (let k = 0; k < 60; k++) { a += (rnd() - .5) * .16; pts.push([px += Math.cos(a) * 14, py += Math.sin(a) * 14, a]); } for (const s of [-13, 13]) for (const [u, v, q] of pts) { x.save(); x.translate(u - Math.sin(q) * s, v + Math.cos(q) * s); x.rotate(q); x.fillStyle = 'rgba(44,34,28,.34)'; x.fillRect(-5, -4, 7, 8); x.restore(); } }
+      for (let i = 0; i < 26; i++) { const w = 40 + rnd() * 60, h = 34 + rnd() * 40; x.save(); x.translate(rnd() * W, rnd() * H); x.rotate((rnd() - .5) * 1.2); x.fillStyle = ['#6f7476', '#7f6250', '#5d6264'][i % 3]; x.globalAlpha = .75; x.fillRect(-w / 2, -h / 2, w, h); x.strokeStyle = 'rgba(30,26,24,.6)'; x.lineWidth = 1.5; x.strokeRect(-w / 2, -h / 2, w, h); x.fillStyle = 'rgba(30,26,24,.7)'; for (const u of [-1, 1]) for (const v of [-1, 1]) { x.beginPath(); x.arc(u * (w / 2 - 5), v * (h / 2 - 5), 1.8, 0, 7); x.fill(); } x.restore(); }
+      for (let i = 0; i < 18; i++) { const px = rnd() * W, py = rnd() * H, r = 20 + rnd() * 34; blot(px, py, r * 1.3, 'rgba(18,14,18,.75)'); blot(px - r * .2, py - r * .2, r * .5, 'rgba(120,90,160,.28)'); }
+      specks(1300, 2.8, ['#4a3a2e', '#9a8a74', '#a05a34', '#85898a']); for (const [a, t, w, h] of of('scrap', 'container')) blot(a + w / 2, t + h / 2, Math.max(w, h) * .95, 'rgba(34,24,18,.55)');
+    },
+    harbor() {   // a quay between two strips of water
+      rect([0, 0, W, H], '#9a9d98'); blots(240, 40, 150, ['rgba(70,78,80,.2)', 'rgba(206,206,196,.16)', 'rgba(110,96,76,.12)']);
+      x.strokeStyle = 'rgba(56,62,66,.4)'; x.lineWidth = 1.6; for (let v = 0; v < H; v += 120) { x.beginPath(); x.moveTo(0, v); x.lineTo(W, v); x.stroke(); } for (let v = 100; v < W; v += 200) { x.beginPath(); x.moveTo(v, 0); x.lineTo(v, H); x.stroke(); }
+      for (const [a, t, w, h] of map.roads) { rect([a, t, w, h], '#6e7476'); const tall = h > w; for (const q of [.28, .72]) { x.fillStyle = '#3a4044'; tall ? x.fillRect(a + w * q - 4, t, 8, h) : x.fillRect(a, t + h * q - 4, w, 8); x.fillStyle = '#b8bec0'; tall ? x.fillRect(a + w * q - 1.5, t, 3, h) : x.fillRect(a, t + h * q - 1.5, w, 3); } }
+      for (let i = 0; i < 9; i++) { const px = 120 + rnd() * (W - 300), py = rnd() * H; x.strokeStyle = 'rgba(240,196,60,.6)'; x.lineWidth = 4; x.strokeRect(px, py, 110, 60); x.beginPath(); for (let k = 0; k < 110; k += 22) { x.moveTo(px + k, py + 60); x.lineTo(px + k + 22, py); } x.lineWidth = 2; x.stroke(); }
+      cracks(90, 'rgba(50,56,60,.45)'); for (let i = 0; i < 16; i++) blot(rnd() * W, rnd() * H, 30 + rnd() * 50, 'rgba(60,84,96,.34)');
+      for (const [a, out] of [[0, 1], [W - 34, -1]]) { rect([a, 0, 34, H], '#2a6f86'); for (let v = 0; v < H; v += 13) { x.strokeStyle = v % 2 ? 'rgba(170,225,235,.35)' : 'rgba(16,60,80,.4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(a + rnd() * 10, v); x.quadraticCurveTo(a + 17, v + 6, a + 24 + rnd() * 10, v); x.stroke(); } const e = out > 0 ? 34 : W - 40; rect([e, 0, 6, H], '#4c5254'); for (let v = 30; v < H; v += 90) { x.fillStyle = '#e0a52c'; x.beginPath(); x.arc(e + 3, v, 6, 0, 7); x.fill(); } }
+      for (const r of of('tower', 'container')) soft(grown(r, 8), '#83878a', 'rgba(20,26,30,.6)');
+    },
+    snow() {
+      rect([0, 0, W, H], '#dfe8ef'); blots(420, 50, 190, ['rgba(150,178,204,.26)', 'rgba(255,255,255,.4)', 'rgba(176,196,216,.22)']);
+      for (let i = 0; i < 60; i++) { const y0 = i * H / 58, ph = rnd() * 7, amp = 8 + rnd() * 10; for (const [col, dy] of [['rgba(136,164,192,.25)', 0], ['rgba(255,255,255,.6)', 3]]) { x.strokeStyle = col; x.lineWidth = 2.4; x.beginPath(); for (let v = 0; v <= W; v += 16) x.lineTo(v, y0 + dy + Math.sin(v / 90 + ph) * amp + Math.sin(v / 37) * 3); x.stroke(); } }
+      for (const [a, t, w, h] of map.roads) { x.save(); x.shadowColor = 'rgba(110,140,170,.6)'; x.shadowBlur = 16 * S; x.fillStyle = '#b4c3d0'; x.beginPath(); x.roundRect(a, t, w, h, 26); x.fill(); x.restore(); const tall = h > w; for (const q of [.3, .7]) { x.fillStyle = 'rgba(108,128,148,.5)'; for (let v = 6; v < (tall ? h : w); v += 11) tall ? x.fillRect(a + w * q - 8, t + v, 16, 5) : x.fillRect(a + v, t + h * q - 8, 5, 16); } }
+      for (const [px, py] of map.pools || []) { x.save(); x.shadowColor = 'rgba(255,255,255,.9)'; x.shadowBlur = 16 * S; x.fillStyle = '#8fc3dc'; x.beginPath(); x.ellipse(px, py, 84, 54, .2, 0, 7); x.fill(); x.restore(); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.5; for (let k = 0; k < 7; k++) { x.beginPath(); x.moveTo(px + (rnd() - .5) * 90, py + (rnd() - .5) * 56); x.lineTo(px + (rnd() - .5) * 90, py + (rnd() - .5) * 56); x.stroke(); } }
+      specks(500, 2, ['#ffffff', '#a9bccd', '#c8d6e2']); specks(90, 3, ['#7d8a94', '#96a3ad']);
+      for (const [px, py, r] of covers) { blot(px, py, r * 1.25, 'rgba(70,100,130,.5)'); x.fillStyle = '#4b3722'; x.beginPath(); x.arc(px, py, 10, 0, 7); x.fill(); } for (const [a, t, w, h] of of('ice', 'log', 'house', 'container')) blot(a + w / 2, t + h / 2, Math.max(w, h) * .85, 'rgba(90,124,158,.42)');
+    },
+    foundry() {   // steel floor plates, with molten metal in channels under the grates
+      rect([0, 0, W, H], '#3a3432'); const n = 60; for (let i = 0; i * n < W; i++) for (let j = 0; j * n < H; j++) { const l = rnd(); x.fillStyle = `rgba(${90 + l * 50},${80 + l * 40},${74 + l * 36},.34)`; x.fillRect(i * n + 1.5, j * n + 1.5, n - 3, n - 3); x.fillStyle = 'rgba(20,16,14,.6)'; for (const u of [6, n - 6]) for (const v of [6, n - 6]) { x.beginPath(); x.arc(i * n + u, j * n + v, 1.6, 0, 7); x.fill(); } if (l > .9) { x.strokeStyle = 'rgba(20,16,14,.5)'; x.lineWidth = 3; for (let k = 10; k < n - 6; k += 9) { x.beginPath(); x.moveTo(i * n + 8, j * n + k); x.lineTo(i * n + n - 8, j * n + k); x.stroke(); } } }
+      blots(120, 40, 140, ['rgba(16,12,12,.3)', 'rgba(150,80,40,.1)']);
+      for (const [a, t, w, h] of map.roads) { const tall = h > w; for (let v = 0; v <= Math.max(w, h); v += 30) blot(a + (tall ? w / 2 : v), t + (tall ? v : h / 2), 74, 'rgba(255,110,20,.16)'); x.save(); x.shadowColor = '#ff7a1a'; x.shadowBlur = 20 * S; rect([a, t, w, h], '#ff8a24'); x.restore(); x.save(); x.beginPath(); x.rect(a, t, w, h); x.clip(); blots(500, 8, 26, ['rgba(255,226,120,.6)', 'rgba(190,40,10,.5)']); x.restore(); x.fillStyle = '#241d1b'; for (let v = 0; v < Math.max(w, h); v += 14) tall ? x.fillRect(a, t + v, w, 5) : x.fillRect(a + v, t, 5, h); x.strokeStyle = '#4c423d'; x.lineWidth = 6; x.strokeRect(a, t, w, h); }
+      for (const [a, t, w, h] of of('neon', 'tower', 'container')) blot(a + w / 2, t + h / 2, Math.max(w, h) * .7, 'rgba(12,8,8,.4)'); specks(500, 1.8, ['rgba(255,150,60,.35)', 'rgba(10,8,8,.6)']);
+    },
+    citadel() {   // black stone in six-sided plates, with a carpet of light
+      rect([0, 0, W, H], '#1d1a26'); const r = 34; for (let j = 0; j * r * 1.5 < H + r; j++) for (let i = 0; i * r * 1.732 < W + r; i++) { const cx = i * r * 1.732 + (j % 2 ? r * .866 : 0), cy = j * r * 1.5, l = rnd(); x.fillStyle = `rgba(${70 + l * 46},${62 + l * 40},${92 + l * 50},.32)`; x.beginPath(); for (let k = 0; k < 6; k++) x.lineTo(cx + Math.sin(k * Math.PI / 3) * (r - 2), cy + Math.cos(k * Math.PI / 3) * (r - 2)); x.fill(); if (l > .95) blot(cx, cy, 30, 'rgba(255,60,50,.2)'); }
+      const glow = (map.neon || 'ff3b5c').match(/../g).map(v => parseInt(v, 16)).join(','); for (const [a, t, w, h] of map.roads) { rect([a, t, w, h], `rgba(${glow},.13)`); x.strokeStyle = `rgba(${glow},.5)`; x.lineWidth = 3; x.strokeRect(a, t, w, h); }
+      for (const [a, t, w, h] of of('neon')) for (let v = 0; v <= Math.max(w, h); v += 26) blot(a + (w > h ? v : w / 2), t + (w > h ? h / 2 : v), 64, `rgba(${glow},.1)`);
+      for (const g0 of of('gate')) { const g = grown(g0, 9); rect(g, '#120f18'); x.save(); x.beginPath(); x.rect(...g); x.clip(); x.strokeStyle = 'rgba(224,165,44,.6)'; x.lineWidth = 7; for (let v = -40; v < g[2] + g[3] + 40; v += 22) { x.beginPath(); x.moveTo(g[0] + v, g[1] - 4); x.lineTo(g[0] + v - g[3] - 8, g[1] + g[3] + 4); x.stroke(); } x.restore(); }
+      specks(260, 1.6, ['rgba(190,170,220,.3)', 'rgba(8,6,12,.6)']);
     },
   };
   paint[kind]();

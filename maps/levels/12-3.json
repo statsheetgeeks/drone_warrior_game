@@ -1,0 +1,50 @@
+{
+	"id": "12-3",
+	"duel": true,
+	"area": "harbor",
+	"name": "Crane Alley",
+	"size": [1100, 1700],
+	"start": [550, 1610],
+	"about": "One long pier. A Ranger looks down the rails from the far end.",
+	"tip": "Cross the rails when the Ranger turns away.",
+	"roads": [[500, 0, 100, 1700]],
+	"blocks": [
+		{"at": [120, 1330, 200, 150], "look": "tower"},
+		{"at": [780, 1330, 200, 150], "look": "tower"},
+		{"at": [420, 1240, 54, 150], "look": "container"},
+		{"at": [626, 1240, 54, 150], "look": "container"},
+		{"at": [110, 1000, 180, 170], "look": "tower"},
+		{"at": [810, 1000, 180, 170], "look": "tower"},
+		{"at": [400, 930, 54, 170], "look": "container"},
+		{"at": [646, 930, 54, 170], "look": "container"},
+		{"at": [170, 800, 170, 54], "look": "container"},
+		{"at": [760, 800, 170, 54], "look": "container"},
+		{"at": [110, 480, 180, 170], "look": "tower"},
+		{"at": [810, 480, 180, 170], "look": "tower"},
+		{"at": [400, 600, 54, 170], "look": "container"},
+		{"at": [646, 600, 54, 170], "look": "container"},
+		{"at": [400, 330, 54, 150], "look": "container"},
+		{"at": [646, 330, 54, 150], "look": "container"},
+		{"at": [130, 170, 190, 140], "look": "tower"},
+		{"at": [780, 170, 190, 140], "look": "tower"}
+	],
+	"covers": [
+		{"at": [340, 1180], "r": 64, "look": "steam"},
+		{"at": [760, 1180], "r": 64, "look": "steam"},
+		{"at": [550, 860], "r": 64, "look": "steam"},
+		{"at": [340, 720], "r": 58, "look": "steam"},
+		{"at": [760, 720], "r": 58, "look": "steam"}
+	],
+	"doors": [[550, 60], [70, 390], [1030, 390], [70, 900], [1030, 900]],
+	"robots": [
+		{"kind": "ranger", "route": [[550, 200], [550, 760]]}
+	],
+	"waves": [
+		{"scuttler": 3, "dart": 1},
+		{"scuttler": 4, "dart": 1},
+		{"scuttler": 4, "dart": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.6
+}

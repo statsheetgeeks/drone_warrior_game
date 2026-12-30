@@ -1,0 +1,52 @@
+{
+	"id": "15-4",
+	"duel": true,
+	"area": "citadel",
+	"name": "The Old Guard",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "The robots kept a spare. The Overseer walks again, and it remembers you.",
+	"tip": "You have beaten it before. Get behind it.",
+	"neon": "5a7dff",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 739, 22, 172], "look": "neon"},
+		{"at": [139, 1189, 22, 172], "look": "neon"},
+		{"at": [289, 889, 22, 172], "look": "neon"},
+		{"at": [439, 889, 22, 172], "look": "neon"},
+		{"at": [739, 1339, 22, 161], "look": "neon"},
+		{"at": [1039, 439, 22, 172], "look": "neon"},
+		{"at": [1039, 889, 22, 322], "look": "neon"},
+		{"at": [0, 289, 161, 22], "look": "neon"},
+		{"at": [139, 739, 172, 22], "look": "neon"},
+		{"at": [439, 739, 172, 22], "look": "neon"},
+		{"at": [889, 739, 172, 22], "look": "neon"},
+		{"at": [739, 889, 322, 22], "look": "neon"},
+		{"at": [739, 1039, 172, 22], "look": "neon"},
+		{"at": [139, 1339, 172, 22], "look": "neon"},
+		{"at": [439, 1339, 172, 22], "look": "neon"},
+		{"at": [761, 1339, 128, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [1061, 1039, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [1061, 739, 128, 22], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [520, 400, 160, 120], "look": "tower"},
+		{"at": [300, 1160, 54, 120], "look": "container"},
+		{"at": [846, 1160, 54, 120], "look": "container"}
+	],
+	"covers": [
+		{"at": [300, 300], "r": 64, "look": "steam"},
+		{"at": [900, 300], "r": 64, "look": "steam"},
+		{"at": [600, 1275], "r": 70, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 75], [75, 975], [1125, 975]],
+	"robots": [
+		{"kind": "warden", "route": [[75, 825], [75, 675], [375, 675], [375, 825], [1125, 825], [375, 825], [375, 675], [75, 675]]}
+	],
+	"waves": [
+		{"lancer": 2, "mite": 2},
+		{"lancer": 2, "scuttler": 2},
+		{"overseer": 1, "adder": 1, "mite": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.5
+}

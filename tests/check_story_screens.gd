@@ -12,7 +12,7 @@ func _run() -> void:
 	await wait(20)
 	var levels := OS.get_cmdline_user_args().slice(1)
 	if levels.is_empty():
-		levels = PackedStringArray(["1-5", "5-5", "10-5"])
+		levels = PackedStringArray(["1-5", "5-5", "10-5", "11-5", "12-5", "13-5", "14-5", "15-5"])
 		await _menus()
 		await _last_brief()
 	for id in levels:
@@ -83,6 +83,7 @@ func _watch(id: String) -> void:
 	var second := 0
 	var walks := 0
 	var walked := 0
+	var acts := {}
 	for t in 60 * 150:
 		var w: World = main.world
 		if main.state != main.State.PLAY:
@@ -96,6 +97,13 @@ func _watch(id: String) -> void:
 			walked = t
 			walks += 1
 			await shot("%s-walker-%d" % [id, walks])
+		for r in w.robots:           # each thing a new robot does, once
+			if r is Machine and r.hp > 0 and r.pos.distance_to(w.you.pos) < 260.0:
+				var act: String = "dazed" if r.dazed > 0.5 else "burn" if r.beam > 0.0 else r.act if r.time > 0.5 else ""
+				var key: String = "%s-%s" % [r.kind.art, act]
+				if act != "" and not acts.has(key):
+					acts[key] = true
+					await shot("%s-%s" % [id, key])
 		if w.bosses.size() == 2:
 			second += 1
 			if second in [30, 300, 600, 900]:

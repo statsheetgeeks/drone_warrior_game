@@ -1,0 +1,49 @@
+{
+	"id": "11-3",
+	"duel": true,
+	"area": "scrap",
+	"name": "The Press",
+	"size": [1100, 1600],
+	"start": [550, 1510],
+	"about": "A Crusher walks the belt between two rows of blocks, all day long.",
+	"tip": "Fight the Tusks beside the belt, not on it.",
+	"roads": [],
+	"blocks": [
+		{"at": [330, 1210, 54, 160], "look": "container"},
+		{"at": [716, 1210, 54, 160], "look": "container"},
+		{"at": [330, 930, 54, 170], "look": "container"},
+		{"at": [716, 930, 54, 170], "look": "container"},
+		{"at": [330, 640, 54, 170], "look": "container"},
+		{"at": [716, 640, 54, 170], "look": "container"},
+		{"at": [330, 350, 54, 170], "look": "container"},
+		{"at": [716, 350, 54, 170], "look": "container"},
+		{"at": [110, 1130, 120, 140], "look": "scrap"},
+		{"at": [870, 1130, 120, 140], "look": "scrap"},
+		{"at": [100, 800, 130, 130], "look": "scrap"},
+		{"at": [870, 800, 130, 130], "look": "scrap"},
+		{"at": [110, 480, 120, 140], "look": "scrap"},
+		{"at": [870, 480, 120, 140], "look": "scrap"},
+		{"at": [120, 190, 130, 110], "look": "scrap"},
+		{"at": [850, 190, 130, 110], "look": "scrap"},
+		{"at": [490, 150, 120, 90], "look": "scrap"}
+	],
+	"covers": [
+		{"at": [270, 1050], "r": 62, "look": "steam"},
+		{"at": [830, 1050], "r": 62, "look": "steam"},
+		{"at": [270, 720], "r": 62, "look": "steam"},
+		{"at": [830, 720], "r": 62, "look": "steam"},
+		{"at": [550, 900], "r": 60, "look": "steam"}
+	],
+	"doors": [[330, 60], [770, 60], [60, 400], [1040, 400], [60, 1040], [1040, 1040]],
+	"robots": [
+		{"kind": "crusher", "route": [[550, 1240], [550, 360]]}
+	],
+	"waves": [
+		{"tusk": 2, "midge": 2},
+		{"tusk": 3},
+		{"tusk": 2, "midge": 4}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.0
+}

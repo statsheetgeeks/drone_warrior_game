@@ -26,7 +26,11 @@ Version 0.8 sets a steady climb in difficulty, measured with a clumsy stand-in p
 
 Version 0.9 adds levels 26 to 50: areas 6 to 10, which return to the first five places with two bosses each. The second boss joins when the first is at half health, and the first to fall drops a repair. The clumsy stand-in player should win about 5 to 6 of 10 tries in area 6, and 3 to 4 at the end of area 10.
 
-The last boss is the first on land: the Overseer, a quick two-legged walker that turns slowly and only shoots within a quarter circle in front of its face. The levels after that mix land-based enemies with drones, and are still to be planned.
+The last boss is the first on land: the Overseer, a quick two-legged walker that turns slowly and only shoots within a quarter circle in front of its face.
+
+Version 1.0 adds levels 51 to 75: areas 11 to 15, in five new places that belong to the robots. Each area has one boss, and all five are robots. Smaller robots hunt you in waves next to a few drones. The clumsy stand-in player should win about 6 of 10 tries in area 11, and 4 to 5 in area 15.
+
+Version 1.1 fixes how the new robots move after the first playtest: legs no longer stretch, Scuttlers and Mites walk in any direction and look where they are going, a Scuttler's gun swivels, and Mites get attack turns of their own.
 
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
@@ -37,7 +41,7 @@ It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or 
 - The story mixes fighting levels, like Proving Ground, with puzzle levels that you solve with the drone.
 - The drone gets add-ons, such as hooks to move things and different weapons.
 - Head-to-head is in the spirit of the old Atari game Berzerk: arenas with their own layouts, hiding places and ways to win.
-- The story has five areas with five levels each. Every area is one of the head-to-head arenas, its boss is one of the opponents, and its enemies copy the boss or fill the boss's gaps.
+- The story has areas with five levels each. In the first ten, every area is one of the head-to-head arenas and its bosses are the opponents. After that the story moves from drones to robots: new places, one robot boss each, and mostly robots around it.
 - Proving Ground stays, as training.
 
 ## The three ways to play

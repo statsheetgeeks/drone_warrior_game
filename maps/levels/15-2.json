@@ -1,0 +1,54 @@
+{
+	"id": "15-2",
+	"duel": true,
+	"area": "citadel",
+	"name": "Hall of Mirrors",
+	"size": [1050, 1500],
+	"start": [525, 1425],
+	"about": "Long halls and straight lines. The Lancers like both.",
+	"tip": "Never stand in a hall for longer than a second.",
+	"neon": "c05cff",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 739, 22, 172], "look": "neon"},
+		{"at": [289, 1189, 22, 172], "look": "neon"},
+		{"at": [439, 139, 22, 172], "look": "neon"},
+		{"at": [589, 739, 22, 172], "look": "neon"},
+		{"at": [739, 0, 22, 311], "look": "neon"},
+		{"at": [739, 589, 22, 172], "look": "neon"},
+		{"at": [739, 889, 22, 172], "look": "neon"},
+		{"at": [739, 1189, 22, 311], "look": "neon"},
+		{"at": [139, 139, 322, 22], "look": "neon"},
+		{"at": [139, 289, 172, 22], "look": "neon"},
+		{"at": [289, 589, 172, 22], "look": "neon"},
+		{"at": [889, 589, 161, 22], "look": "neon"},
+		{"at": [289, 739, 172, 22], "look": "neon"},
+		{"at": [589, 739, 172, 22], "look": "neon"},
+		{"at": [289, 889, 172, 22], "look": "neon"},
+		{"at": [0, 1039, 311, 22], "look": "neon"},
+		{"at": [739, 1039, 172, 22], "look": "neon"},
+		{"at": [439, 1189, 172, 22], "look": "neon"},
+		{"at": [289, 1339, 172, 22], "look": "neon"},
+		{"at": [289, 11, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [11, 1339, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [761, 1189, 128, 22], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [611, 889, 128, 22], "look": "gate", "gate": [5, 4, 6.75]}
+	],
+	"covers": [
+		{"at": [225, 450], "r": 60, "look": "steam"},
+		{"at": [825, 450], "r": 60, "look": "steam"},
+		{"at": [525, 1050], "r": 70, "look": "steam"}
+	],
+	"doors": [[75, 75], [975, 75], [525, 75], [75, 1125], [975, 1125]],
+	"robots": [
+		{"kind": "warden", "route": [[75, 375], [975, 375]]}
+	],
+	"waves": [
+		{"lancer": 2},
+		{"adder": 2, "lancer": 1},
+		{"lancer": 3, "mite": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.4
+}

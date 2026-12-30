@@ -1,0 +1,46 @@
+{
+	"id": "13-1",
+	"duel": true,
+	"area": "snow",
+	"name": "First Snow",
+	"size": [1100, 1440],
+	"start": [550, 1350],
+	"about": "It gets cold up here. Thumpers stand behind the ice and lob their shells over it.",
+	"tip": "Leave the red circle, then go and get the Thumper. It has no gun.",
+	"light": "dawn",
+	"pools": [[230, 720], [880, 720]],
+	"roads": [],
+	"blocks": [
+		{"at": [140, 1090, 160, 120], "look": "ice"},
+		{"at": [800, 230, 160, 120], "look": "ice"},
+		{"at": [430, 1100, 130, 100], "look": "ice"},
+		{"at": [540, 240, 130, 100], "look": "ice"},
+		{"at": [800, 1080, 160, 130], "look": "ice"},
+		{"at": [140, 230, 160, 130], "look": "ice"},
+		{"at": [260, 860, 150, 120], "look": "ice"},
+		{"at": [690, 460, 150, 120], "look": "ice"},
+		{"at": [560, 930, 190, 34], "look": "log"},
+		{"at": [350, 476, 190, 34], "look": "log"},
+		{"at": [850, 820, 130, 130], "look": "ice"},
+		{"at": [120, 490, 130, 130], "look": "ice"},
+		{"at": [470, 660, 160, 120], "look": "ice"}
+	],
+	"covers": [
+		{"at": [360, 1010], "r": 84, "look": "pine"},
+		{"at": [720, 1050], "r": 78, "look": "pine"},
+		{"at": [480, 850], "r": 74, "look": "pine"},
+		{"at": [740, 430], "r": 84, "look": "pine"},
+		{"at": [380, 390], "r": 78, "look": "pine"},
+		{"at": [620, 590], "r": 70, "look": "pine"}
+	],
+	"doors": [[550, 60], [60, 420], [1040, 420], [60, 760], [1040, 700]],
+	"robots": [],
+	"waves": [
+		{"thumper": 2, "nymph": 1},
+		{"thumper": 3},
+		{"thumper": 2, "nymph": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.0
+}

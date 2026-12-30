@@ -19,6 +19,7 @@ const LOUD := 1.3          ## seconds a hidden drone can be seen after it fires
 const RADAR := 5.0         ## seconds between radar sweeps in a duel
 const LOCK := 45.0         ## after this long, a duel has nowhere left to hide
 const GATE_WARN := 1.0     ## seconds a gate blinks before it shuts
+const SMALL := 2           ## how many of the smallest robots may attack at once, besides the others
 const LULL := 1.6          ## seconds between a wave that is beaten and the next one
 const REPAIR := 45         ## health that a repair gives back in a level
 const MINE_REACH := 46.0   ## how close you can get to a mine
@@ -136,13 +137,15 @@ var wave := 0                      ## how many waves have come
 var doors: Array[Vector2] = []     ## where enemies come in
 var mines: Array[Mine] = []
 var lobs: Array[Lob] = []
-var boss: Craft                    ## the first one, once it has come
+var boss: Object                   ## the first one, once it has come: a Craft or a Robot
 var bosses: Array = []             ## every boss that has come: drones, and the walker
+var _navs := {}                    ## the same for robots, by how much room they need
 var nav: Nav                       ## one map of the ways around the walls, shared by every pilot in a level
 var attackers := 2                 ## how many enemies may attack at the same time
 var roles := false                 ## attackers work together: one in front, the next from the side
 var pace := 1.0                    ## how often enemies attack: 2 is twice as often
 var _turn_wait := 0.0              ## seconds until the next turn can start
+var _light_wait := 0.0             ## the same for the smallest robots
 var _info: Dictionary
 var _coming: Array = []            ## enemies on their way in: [type, where, seconds left]
 var _lull := 0.0
@@ -406,6 +409,9 @@ func _step_shots(dt: float) -> void:
 		for r in robots:
 			if r.hp > 0 and r.team != s.team and r.pos.distance_to(s.pos) < r.radius:
 				s.gone = true
+				if r.stops(s.vel):
+					event.emit("chip", s.pos, 1.0)
+					break
 				var weak := r.from_behind(s.vel)
 				event.emit("weak" if weak else "hit", s.pos, 1.0)
 				_hurt_robot(r, (2 if weak else 1) * s.power)
@@ -478,11 +484,18 @@ func _hurt_robot(r: Robot, n: int) -> void:
 	if not r.awake:
 		wake(r)
 	if r.hp > 0:
+		if level and r == boss and not _called and r.hp * 2 <= r.full:
+			_call()
 		return
-	event.emit("boom", r.pos, 2.4)
-	wrecks.append({"pos": r.pos, "ang": r.heading, "size": r.size})
+	var hunter := is_hunter(r)
+	event.emit("boom", r.pos, r.radius / 16.0 if hunter else 2.4)
+	wrecks.append({"pos": r.pos, "ang": r.heading, "size": r.radius / 34.0 if hunter else r.size})
 	if level:
 		_last = r.pos
+		downed += 1
+		if hunter:
+			end_robot_turn(r)
+			return
 		if r in bosses:
 			_boss_fell(r.pos)
 		else:
@@ -499,6 +512,15 @@ func _hurt_robot(r: Robot, n: int) -> void:
 		event.emit("won", r.pos, 1.0)
 	else:
 		repairs.append(r.pos)
+
+
+## A robot that came in a wave, unlike the ones that patrol and the bosses
+func is_hunter(r: Robot) -> bool:
+	return (r is Machine or r is Walker) and r not in bosses
+
+
+func hunters_left() -> int:
+	return robots.filter(func(r: Robot) -> bool: return r.hp > 0 and is_hunter(r)).size()
 
 
 func robots_left() -> int:
@@ -728,6 +750,7 @@ func _plated(c: Craft, s: Shot) -> bool:
 ## Who attacks next: the one that has waited longest. A robot that has you in its sights counts as an attacker too.
 func _step_turns(dt: float) -> void:
 	_turn_wait -= dt
+	_light_wait -= dt
 	if _turn_wait > 0.0:
 		return
 	var busy := robots.filter(func(r: Robot) -> bool: return r.hp > 0 and r.busy).size()
@@ -753,6 +776,62 @@ func end_turn(c: Craft) -> void:
 		_turn_wait = 0.5 / pace
 
 
+## A robot in a wave asks before it attacks, so that robots and drones share the same turns. The smallest ones have
+## turns of their own.
+func may_attack(r: Machine) -> bool:
+	if r.attacking:
+		return true
+	var light: bool = r.kind.has("light")
+	var on := robots.filter(func(o: Robot) -> bool: return o.hp > 0 and o.busy and o.kind.has("light") == light).size()
+	if light:
+		if on >= SMALL or _light_wait > 0.0:
+			return false
+	elif on + attackers_now() >= attackers or _turn_wait > 0.0:
+		return false
+	for o in robots:   # the one that has waited longest goes first
+		if o is Machine and o != r and o.hp > 0 and is_hunter(o) and o.wants and not o.attacking and o.kind.has("light") == light and o.last_turn < r.last_turn:
+			return false
+	r.attacking = true
+	if light:
+		_light_wait = 0.4 / pace
+	else:
+		_turn_wait = 0.6 / pace
+	return true
+
+
+func end_robot_turn(r: Robot) -> void:
+	if r is Machine and r.attacking:
+		r.attacking = false
+		r.last_turn = time
+		if not r.kind.has("light"):
+			_turn_wait = 0.5 / pace
+
+
+## The ways around the walls for robots of this size
+func nav_for(room: float, tramples: bool) -> Nav:
+	var key := "%d %s" % [room, tramples]
+	if not _navs.has(key):
+		_navs[key] = Nav.new()
+		_navs[key].room = room
+		_navs[key].tramples = tramples
+	_navs[key].update(self)
+	return _navs[key]
+
+
+## How far something can fly this way before it meets a wall
+func clear_run(from: Vector2, on: Vector2, most: float) -> float:
+	var best := most
+	for w in walls:
+		if w.has_point(from):
+			return 0.0
+		var p := [w.position, Vector2(w.end.x, w.position.y), w.end, Vector2(w.position.x, w.end.y)]
+		for k in 4:
+			var at: Variant = Geometry2D.segment_intersects_segment(from, from + on * most, p[k], p[(k + 1) % 4])
+			if at != null:
+				best = minf(best, from.distance_to(at))
+	return best
+
+
 ## Enemy drones that attack, unlike the ones that only support
 func fighters_left() -> int:
 	return crafts.filter(func(c: Craft) -> bool: return c.team != you.team and c.hp > 0 and not Troops.supports(c.type)).size()
@@ -773,7 +852,7 @@ func _step_waves(dt: float) -> void:
 		if a[2] <= 0.0:
 			_coming.erase(a)
 			_arrive(a[0], a[1])
-	if not _coming.is_empty() or enemy_drones() > 0:
+	if not _coming.is_empty() or enemy_drones() > 0 or hunters_left() > 0:
 		_lull = LULL
 		return
 	var total := waves.size() + int(_info.has("boss"))
@@ -838,10 +917,20 @@ func _bring(who: Dictionary) -> void:
 
 func _arrive(type: String, at: Vector2) -> void:
 	if Troops.ROBOTS.has(type):
-		var r := Walker.new([at, you.pos], Troops.ROBOTS[type])
+		var what: Dictionary = Troops.ROBOTS[type]
+		var r: Robot
+		if what.has("attacks"):
+			r = Machine.new([clear_of(at + Vector2.from_angle(rng.randf() * TAU) * 10.0, what.body), you.pos], what)
+		else:
+			r = Walker.new([at, you.pos], what)
 		robots.append(r)
-		bosses.append(r)
-		event.emit("boss", at, 1.0)
+		if type in [_info.get("boss", ""), _info.get("boss2", "")]:
+			if r is Machine:
+				r.hunts = false
+			if bosses.is_empty():
+				boss = r
+			bosses.append(r)
+			event.emit("boss", at, 1.0)
 		return
 	var c := add_craft(type, 2, clear_of(at + Vector2.from_angle(rng.randf() * TAU) * 14.0, 24.0), Troops.pilot(type, rng))
 	c.aim = (you.pos - c.pos).angle() + PI / 2.0
@@ -877,17 +966,21 @@ func lay_mine(at: Vector2, power: int) -> void:
 
 ## Send a shot over the walls. It lands on this place after a while, wherever you are by then.
 func lob(c: Craft, to: Vector2) -> void:
-	var l := Lob.new()
-	l.from = c.pos
-	l.to = to.clamp(Vector2(EDGE, EDGE), size - Vector2(EDGE, EDGE))
-	l.flight = c.kind.lob
-	l.r = c.kind.burst_r
-	l.power = c.kind.power
-	lobs.append(l)
+	launch(c.pos, to, c.kind.lob, c.kind.burst_r, c.kind.power)
 	c.fired += 1
 	c.muzzle = 0.08
 	c.loud = LOUD
-	event.emit("cannon", c.pos, 1.0)
+
+
+func launch(from: Vector2, to: Vector2, flight: float, r: float, power: int) -> void:
+	var l := Lob.new()
+	l.from = from
+	l.to = to.clamp(Vector2(EDGE, EDGE), size - Vector2(EDGE, EDGE))
+	l.flight = flight
+	l.r = r
+	l.power = power
+	lobs.append(l)
+	event.emit("cannon", from, 1.0)
 
 
 func _step_lobs(dt: float) -> void:

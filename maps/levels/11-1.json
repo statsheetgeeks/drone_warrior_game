@@ -1,0 +1,40 @@
+{
+	"id": "11-1",
+	"duel": true,
+	"area": "scrap",
+	"name": "The Gate",
+	"size": [1100, 1440],
+	"start": [550, 1350],
+	"about": "Beyond the last street is the robots' own land. It starts with a dump.",
+	"tip": "A Tusk runs in a straight line. Step aside, then shoot its back.",
+	"roads": [],
+	"blocks": [
+		{"at": [130, 1080, 170, 120], "look": "scrap"},
+		{"at": [800, 240, 170, 120], "look": "scrap"},
+		{"at": [420, 1090, 130, 100], "look": "scrap"},
+		{"at": [550, 250, 130, 100], "look": "scrap"},
+		{"at": [780, 1130, 170, 54], "look": "container"},
+		{"at": [150, 256, 170, 54], "look": "container"},
+		{"at": [860, 880, 130, 140], "look": "scrap"},
+		{"at": [110, 420, 130, 140], "look": "scrap"},
+		{"at": [300, 850, 150, 110], "look": "scrap"},
+		{"at": [650, 480, 150, 110], "look": "scrap"},
+		{"at": [600, 900, 54, 150], "look": "container"},
+		{"at": [446, 390, 54, 150], "look": "container"},
+		{"at": [480, 660, 140, 120], "look": "scrap"}
+	],
+	"covers": [
+		{"at": [700, 1080], "r": 60, "look": "steam"},
+		{"at": [400, 360], "r": 60, "look": "steam"}
+	],
+	"doors": [[550, 60], [60, 420], [1040, 420], [60, 1010], [1040, 740]],
+	"robots": [],
+	"waves": [
+		{"tusk": 1, "midge": 2},
+		{"tusk": 2, "midge": 1},
+		{"tusk": 3, "midge": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.0
+}

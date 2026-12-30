@@ -1,0 +1,53 @@
+{
+	"id": "12-5",
+	"duel": true,
+	"area": "harbor",
+	"name": "Broadside",
+	"size": [1300, 1600],
+	"start": [650, 1510],
+	"about": "The biggest ship in the harbor has legs, and it has seen you.",
+	"tip": "No guns in front, none behind. Fly around its corners, never past its side.",
+	"light": "storm",
+	"roads": [],
+	"blocks": [
+		{"at": [140, 1220, 190, 170], "look": "tower"},
+		{"at": [970, 1220, 190, 170], "look": "tower"},
+		{"at": [430, 1140, 170, 54], "look": "container"},
+		{"at": [700, 1140, 170, 54], "look": "container"},
+		{"at": [150, 960, 170, 54], "look": "container"},
+		{"at": [980, 960, 170, 54], "look": "container"},
+		{"at": [420, 860, 54, 160], "look": "container"},
+		{"at": [826, 860, 54, 160], "look": "container"},
+		{"at": [130, 620, 180, 170], "look": "tower"},
+		{"at": [990, 620, 180, 170], "look": "tower"},
+		{"at": [430, 560, 170, 54], "look": "container"},
+		{"at": [700, 560, 170, 54], "look": "container"},
+		{"at": [170, 420, 54, 130], "look": "container"},
+		{"at": [1076, 420, 54, 130], "look": "container"},
+		{"at": [150, 180, 200, 140], "look": "tower"},
+		{"at": [950, 180, 200, 140], "look": "tower"},
+		{"at": [450, 260, 54, 160], "look": "container"},
+		{"at": [796, 260, 54, 160], "look": "container"},
+		{"at": [565, 960, 170, 54], "look": "container"},
+		{"at": [565, 700, 170, 54], "look": "container"},
+		{"at": [565, 380, 170, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [360, 1080], "r": 70, "look": "steam"},
+		{"at": [940, 1080], "r": 70, "look": "steam"},
+		{"at": [650, 830], "r": 70, "look": "steam"},
+		{"at": [360, 480], "r": 66, "look": "steam"},
+		{"at": [940, 480], "r": 66, "look": "steam"}
+	],
+	"doors": [[400, 60], [900, 60], [70, 870], [1230, 870], [70, 1120], [1230, 1120]],
+	"robots": [],
+	"waves": [
+		{"scuttler": 3, "dart": 1},
+		{"scuttler": 3, "dart": 1}
+	],
+	"boss": "broadside",
+	"calls": {"scuttler": 1},
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.75
+}

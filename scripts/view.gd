@@ -10,7 +10,8 @@ const INK := Color("151d24")
 const SHADE := Color(0.13, 0.08, 0.05, 0.32)
 const WALLS: Array[Color] = [Color("8d9aa0"), Color("a56a45"), Color("76878a"), Color("9a8f7c")]
 const NAMES := ["kestrel", "stinger", "hull", "turret", "thigh", "shin", "foot", "wreck", "repair", "gnat", "bulwark", "mantis", "longbow", "viper", "tree",
-	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "cobra", "boa", "mine", "overseer", "hips", "claw"]
+	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "cobra", "boa", "mine", "overseer", "hips", "claw", "tusk", "dozer", "scuttler", "scuttler_gun", "broadside", "thumper", "thumper_gun", "hailstorm", "hailstorm_gun",
+	"mite", "assembler", "assembler_gun", "lancer", "lancer_gun", "warlord", "warlord_gun", "pine"]
 const TOWERS: Array[Color] = [Color("7f93a6"), Color("a4785c"), Color("66808a"), Color("8f8896")]
 const ROOFS: Array[Color] = [Color("a8503c"), Color("55708a"), Color("7a5a48"), Color("5f7d5a")]
 ## The time of day in a level is a color laid over the whole map.
@@ -213,6 +214,8 @@ func _draw() -> void:
 		if r.hp > 0 and sight.has_point(r.pos) and _robot_shown(r):
 			if r is Walker:
 				_draw_walker(r)
+			elif r is Machine:
+				_draw_machine(r)
 			else:
 				_draw_robot(r)
 	if not title:
@@ -339,7 +342,59 @@ func _draw_robot(r: Robot) -> void:
 	_put("turret", r.pos, r.guns, tint, big)
 
 
-## The last boss. The red light on the ground is where it can fire.
+## A robot that hunts you. The red lights on the ground are where one that only fires sideways can hit you.
+func _draw_machine(r: Machine) -> void:
+	_plain()
+	var pic: String = r.kind.art
+	var k := r.radius / 34.0
+	if r.kind.has("arcs"):
+		for a: float in r.kind.arcs:
+			var fan := PackedVector2Array([r.pos])
+			var paint := PackedColorArray([Color(RED, 0.34 if r.act != "" else 0.18)])
+			for n in 9:
+				fan.append(r.pos + Vector2.UP.rotated(r.heading + deg_to_rad(a) + lerpf(-r.kind.wide, r.kind.wide, n / 8.0)) * (130.0 + 140.0 * k))
+				paint.append(Color(RED, 0.0))
+			draw_polygon(fan, paint)
+	_put(pic, r.pos + Vector2(16, 26) * k, r.heading, SHADE)
+	for l in r.legs:
+		var up := sin(l.swing * PI) if l.swing < 1.0 else 0.0
+		_put("claw", l.foot + Vector2(3, 5) * k * (1.0 + up * 2.0), (l.foot - r.pos).angle() + PI / 2.0, SHADE, Vector2.ONE * k * 0.7)
+		_put("claw", l.foot, (l.foot - r.pos).angle() + PI / 2.0, Color.WHITE, Vector2.ONE * k * 0.7 * (1.0 + up * 0.15))
+	for i in r.legs.size():
+		var foot := r.legs[i].foot
+		var out := r.home(i).rotated(r.heading)
+		var hip := r.pos + out * 0.5
+		var knee := hip.lerp(foot, 0.55) + out.normalized() * 6.0 * k
+		_limb("shin", foot, knee, 36.0, k * 0.6)
+		_limb("thigh", hip, knee, 34.0, k * 0.6)
+	var tint := Color(1.7, 1.7, 1.7) if r.flash > 0.0 else Color.WHITE
+	_put(pic, r.pos, r.heading, tint)
+	if r.act == "ram" and r.time > Machine.CHARGE and playing:
+		_puff("dust", r.pos + Vector2(randf_range(-0.7, 0.7), 1.0).rotated(r.heading) * r.radius, Vector2.ZERO, 11.0 * k + 5.0, 0.5)
+	if r.dazed > 0.0:
+		_plain()
+		for n in 3:
+			draw_circle(r.pos + Vector2.from_angle(r.dazed * 5.0 + n * TAU / 3.0) * r.radius * 0.6, 4.0, YELLOW, true, -1, true)
+		if playing and randf() < 0.3:
+			_puff("smoke", r.pos, Vector2(randf() - 0.5, randf() - 0.5) * 30.0, 8.0 * k + 3.0, 0.6)
+	if r.act == "beam":
+		_plain()
+		var on := Vector2.UP.rotated(r.guns)
+		var from := r.pos + on * r.radius
+		if r.beam > 0.0:
+			var wide := 9.0 + 2.0 * sin(Time.get_ticks_msec() / 40.0)
+			draw_line(from, from + on * r.beam, Color(RED, 0.35), wide * 2.4, true)
+			draw_line(from, from + on * r.beam, RED, wide, true)
+			draw_line(from, from + on * r.beam, Color("ffe3c0"), wide * 0.4, true)
+			draw_circle(from + on * r.beam, wide * 1.3, Color("ffe3c0"), true, -1, true)
+		else:
+			draw_line(from, from + on * world.clear_run(from, on, r.kind.reach), Color(RED, 0.3 + 0.5 * r.time / Machine.WARM), 2.0, true)
+	if r.kind.has("gun"):
+		_put(r.kind.gun, r.pos + Vector2(4, 7) * k, r.guns, SHADE)
+		_put(r.kind.gun, r.pos, r.guns, tint)
+
+
+## The Overseer. The red light on the ground is where it can fire.
 func _draw_walker(r: Walker) -> void:
 	_plain()
 	var fan := PackedVector2Array([r.pos])
@@ -459,8 +514,8 @@ func _draw_wall_shadow(w: Rect2, look := "") -> void:
 	_plain()
 	var d := Vector2(24, 38) * (0.6 if w.get_area() < 7000.0 else 1.0)
 	if look != "":
-		d = Vector2(24, 38) * {"tower": 1.3, "house": 0.8, "mesa": 1.0, "boulder": 0.55, "container": 0.6, "neon": 0.5}.get(look, 0.28)
-	if look in ["mesa", "boulder"]:
+		d = Vector2(24, 38) * {"tower": 1.3, "house": 0.8, "mesa": 1.0, "boulder": 0.55, "scrap": 0.55, "ice": 0.6, "container": 0.6, "neon": 0.5}.get(look, 0.28)
+	if look in ["mesa", "boulder", "scrap", "ice"]:
 		draw_colored_polygon(_rocky(w, d * 0.6, 1.0), SHADE)
 		return
 	draw_colored_polygon(PackedVector2Array([w.position, Vector2(w.end.x, w.position.y), Vector2(w.end.x, w.position.y) + d, w.end + d, Vector2(w.position.x, w.end.y) + d, Vector2(w.position.x, w.end.y)]), SHADE)
@@ -535,6 +590,8 @@ func _draw_block(i: int, look: Vector2) -> void:
 		"house": _draw_house(w, look, ROOFS[pick % 4])
 		"mesa": _draw_rock(w, look, 0.13, 40.0, [Color("8f4a2c"), Color("b4633a"), Color("9c5230"), Color("cd7c4a"), Color("e09a62")])
 		"boulder": _draw_rock(w, look, 0.05, 15.0, [Color("565d50"), Color("747b6c"), Color("8f9684")])
+		"scrap": _draw_scrap(w, look)
+		"ice": _draw_rock(w, look, 0.08, 24.0, [Color("5d8aa6"), Color("8fbcd2"), Color("c4e2ee"), Color("eef8fb")])
 		"log": _draw_slab(w, look, 0.04, Color("6f4d2f"), Color("8d6641"), 1)
 		"hedge": _draw_slab(w, look, 0.05, Color("2f5c2a"), Color("4c8a3c"), 2)
 		"fence": _draw_slab(w, look, 0.045, Color("8d6640"), Color("d9b07a"), 3)
@@ -678,17 +735,49 @@ func _draw_rock(w: Rect2, look: Vector2, tall: float, most: float, bands: Array)
 		draw_line(top_edge[k], top_edge[k].lerp(w.get_center() + lift, 0.45), Color(0, 0, 0, 0.18), 2.0, true)
 
 
+## A heap of plates, wheels and pipes. The same heap always looks the same.
+func _draw_scrap(w: Rect2, look: Vector2) -> void:
+	_draw_rock(w, look, 0.05, 14.0, [Color("35281f"), Color("4d382b"), Color("634a38")])
+	var dice := RandomNumberGenerator.new()
+	dice.seed = int(w.position.x * 31.0 + w.position.y)
+	var paints := [Color("8a4b2c"), Color("6f7a80"), Color("a8673a"), Color("4f5a62"), Color("b58a2e"), Color("7d3f2a"), Color("3f7f83")]
+	for k in 26:
+		var t := k / 25.0         # the last pieces lie on top, near the middle
+		var room := w.size * (0.41 - 0.2 * t)
+		var at := w.get_center() + Vector2(dice.randf_range(-room.x, room.x), dice.randf_range(-room.y, room.y)) + _lean(w.get_center(), look, 0.04 + 0.06 * t, 12.0 + 12.0 * t)
+		var turn := dice.randf() * TAU
+		var paint: Color = paints[dice.randi() % paints.size()]
+		if k % 6 == 5:            # a wheel
+			var r := dice.randf_range(8.0, 12.0)
+			draw_circle(at + Vector2(2, 4), r, Color(0, 0, 0, 0.35), true, -1, true)
+			draw_circle(at, r, Color("23262a"), true, -1, true)
+			draw_circle(at, r * 0.5, Color("8d969c"), true, -1, true)
+		elif k % 6 == 2:          # a pipe
+			var half := Vector2.from_angle(turn) * dice.randf_range(15.0, 25.0)
+			draw_line(at - half + Vector2(2, 4), at + half + Vector2(2, 4), Color(0, 0, 0, 0.35), 7.0, true)
+			draw_line(at - half, at + half, paint.darkened(0.25), 7.0, true)
+			draw_line(at - half, at + half, paint.lightened(0.2), 2.5, true)
+		else:
+			var side := Vector2.from_angle(turn) * dice.randf_range(12.0, 22.0)
+			var up := side.orthogonal().normalized() * dice.randf_range(8.0, 15.0)
+			var plate := PackedVector2Array([at - side - up, at + side - up * 0.8, at + side * 0.9 + up, at - side + up])
+			draw_colored_polygon(Transform2D(0.0, Vector2(2, 4)) * plate, Color(0, 0, 0, 0.35))
+			draw_colored_polygon(plate, paint)
+			plate.append(plate[0])
+			draw_polyline(plate, paint.lightened(0.3), 1.5, true)
+
+
 ## Something to hide under. It turns thin while you are inside, so that you can see yourself.
 func _draw_cover(v: World.Cover, look: Vector2) -> void:
 	var inside := not title and v.pos.distance_to(world.you.pos) < v.r + 14.0
 	var time := 0.0 if calm else Time.get_ticks_msec() / 1000.0
 	match v.look:
-		"tree":
+		"tree", "pine":
 			var big := Vector2.ONE * v.r / 86.0
 			var ang := v.pos.x * 0.37 + sin(time * 0.8 + v.pos.x) * 0.02
 			if not inside:
-				_put("tree", v.pos + Vector2(12, 19), ang, SHADE, big)
-			_put("tree", v.pos + _lean(v.pos, look, 0.06, 18.0), ang, Color(1, 1, 1, 0.42 if inside else 1.0), big)
+				_put(v.look, v.pos + Vector2(12, 19), ang, SHADE, big)
+			_put(v.look, v.pos + _lean(v.pos, look, 0.06, 18.0), ang, Color(1, 1, 1, 0.42 if inside else 1.0), big)
 		"steam", "dust":
 			_plain()
 			var steam := v.look == "steam"

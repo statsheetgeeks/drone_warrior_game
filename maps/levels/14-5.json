@@ -1,0 +1,51 @@
+{
+	"id": "14-5",
+	"duel": true,
+	"area": "foundry",
+	"name": "Assembler",
+	"size": [1300, 1600],
+	"start": [650, 1510],
+	"about": "The machine that builds the machines. It never stops working, not even to fight.",
+	"tip": "Don't chase the Mites. Hit the Assembler, or there will always be more.",
+	"neon": "ff7a1a",
+	"roads": [[0, 800, 1300, 30], [340, 0, 28, 1600], [932, 0, 28, 1600]],
+	"blocks": [
+		{"at": [160, 1230, 180, 140], "look": "tower"},
+		{"at": [960, 1230, 180, 140], "look": "tower"},
+		{"at": [440, 1190, 160, 22], "look": "neon"},
+		{"at": [700, 1190, 160, 22], "look": "neon"},
+		{"at": [170, 1010, 150, 54], "look": "container"},
+		{"at": [980, 1010, 150, 54], "look": "container"},
+		{"at": [420, 880, 22, 190], "look": "neon"},
+		{"at": [858, 880, 22, 190], "look": "neon"},
+		{"at": [140, 680, 160, 150], "look": "tower"},
+		{"at": [1000, 680, 160, 150], "look": "tower"},
+		{"at": [420, 560, 22, 180], "look": "neon"},
+		{"at": [858, 560, 22, 180], "look": "neon"},
+		{"at": [160, 480, 150, 54], "look": "container"},
+		{"at": [990, 480, 150, 54], "look": "container"},
+		{"at": [400, 340, 190, 22], "look": "neon"},
+		{"at": [710, 340, 190, 22], "look": "neon"},
+		{"at": [150, 190, 170, 130], "look": "tower"},
+		{"at": [980, 190, 170, 130], "look": "tower"},
+		{"at": [575, 1020, 150, 54], "look": "container"},
+		{"at": [575, 560, 150, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [360, 1110], "r": 68, "look": "steam"},
+		{"at": [940, 1110], "r": 68, "look": "steam"},
+		{"at": [350, 600], "r": 64, "look": "steam"},
+		{"at": [950, 600], "r": 64, "look": "steam"},
+		{"at": [650, 700], "r": 70, "look": "steam"}
+	],
+	"doors": [[480, 60], [820, 60], [60, 400], [1240, 400], [60, 920], [1240, 920]],
+	"robots": [],
+	"waves": [
+		{"mite": 4, "buckler": 1},
+		{"mite": 4, "thumper": 1}
+	],
+	"boss": "assembler",
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.3
+}

@@ -1,0 +1,53 @@
+{
+	"id": "14-2",
+	"duel": true,
+	"area": "foundry",
+	"name": "Molten Row",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "Channels of melted steel under the floor, and a Runner on its round.",
+	"tip": "A Buckler in front, Mites behind it. Go around the Buckler.",
+	"neon": "ffb02e",
+	"roads": [[330, 0, 26, 1500], [844, 0, 26, 1500]],
+	"blocks": [
+		{"at": [150, 1170, 300, 22], "look": "neon"},
+		{"at": [750, 1170, 300, 22], "look": "neon"},
+		{"at": [280, 940, 22, 170], "look": "neon"},
+		{"at": [898, 940, 22, 170], "look": "neon"},
+		{"at": [420, 1000, 54, 150], "look": "container"},
+		{"at": [726, 1000, 54, 150], "look": "container"},
+		{"at": [120, 820, 260, 22], "look": "neon"},
+		{"at": [820, 820, 260, 22], "look": "neon"},
+		{"at": [380, 600, 140, 120], "look": "tower"},
+		{"at": [680, 600, 140, 120], "look": "tower"},
+		{"at": [150, 560, 22, 190], "look": "neon"},
+		{"at": [1028, 560, 22, 190], "look": "neon"},
+		{"at": [150, 420, 300, 22], "look": "neon"},
+		{"at": [750, 420, 300, 22], "look": "neon"},
+		{"at": [260, 240, 150, 54], "look": "container"},
+		{"at": [790, 240, 150, 54], "look": "container"},
+		{"at": [525, 860, 150, 54], "look": "container"},
+		{"at": [525, 480, 150, 54], "look": "container"},
+		{"at": [589, 1080, 22, 150], "look": "neon"},
+		{"at": [589, 220, 22, 90], "look": "neon"}
+	],
+	"covers": [
+		{"at": [360, 1080], "r": 60, "look": "steam"},
+		{"at": [840, 1080], "r": 60, "look": "steam"},
+		{"at": [600, 740], "r": 66, "look": "steam"},
+		{"at": [280, 680], "r": 56, "look": "steam"},
+		{"at": [920, 680], "r": 56, "look": "steam"}
+	],
+	"doors": [[450, 60], [750, 60], [60, 340], [1140, 340], [60, 1060], [1140, 1060]],
+	"robots": [
+		{"kind": "runner", "route": [[200, 350], [1000, 350]]}
+	],
+	"waves": [
+		{"mite": 5},
+		{"buckler": 2, "mite": 4},
+		{"mite": 5, "buckler": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.0
+}

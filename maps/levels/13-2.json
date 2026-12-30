@@ -1,0 +1,47 @@
+{
+	"id": "13-2",
+	"duel": true,
+	"area": "snow",
+	"name": "Ski Lodge",
+	"size": [1200, 1500],
+	"start": [600, 1410],
+	"about": "A holiday village without holidays. The Thumpers use the cabins as cover.",
+	"tip": "Keep moving. A shell takes more than a second to land.",
+	"roads": [[0, 890, 1200, 110]],
+	"blocks": [
+		{"at": [140, 1090, 180, 140], "look": "house"},
+		{"at": [510, 1060, 180, 130], "look": "house"},
+		{"at": [880, 1090, 180, 140], "look": "house"},
+		{"at": [370, 1180, 34, 150], "look": "log"},
+		{"at": [796, 1180, 34, 150], "look": "log"},
+		{"at": [130, 700, 180, 140], "look": "house"},
+		{"at": [890, 700, 180, 140], "look": "house"},
+		{"at": [420, 790, 130, 110], "look": "ice"},
+		{"at": [660, 790, 130, 110], "look": "ice"},
+		{"at": [500, 540, 200, 130], "look": "house"},
+		{"at": [150, 300, 190, 140], "look": "house"},
+		{"at": [860, 300, 190, 140], "look": "house"},
+		{"at": [400, 380, 34, 150], "look": "log"},
+		{"at": [766, 380, 34, 150], "look": "log"},
+		{"at": [540, 200, 120, 100], "look": "ice"}
+	],
+	"covers": [
+		{"at": [420, 960], "r": 78, "look": "pine"},
+		{"at": [780, 960], "r": 78, "look": "pine"},
+		{"at": [350, 600], "r": 80, "look": "pine"},
+		{"at": [850, 600], "r": 80, "look": "pine"},
+		{"at": [600, 420], "r": 70, "look": "pine"},
+		{"at": [330, 200], "r": 64, "look": "pine"},
+		{"at": [870, 200], "r": 64, "look": "pine"}
+	],
+	"doors": [[440, 60], [760, 60], [60, 540], [1140, 540], [60, 960], [1140, 960]],
+	"robots": [],
+	"waves": [
+		{"thumper": 2},
+		{"thumper": 2, "nymph": 2},
+		{"thumper": 3, "nymph": 1}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.1
+}

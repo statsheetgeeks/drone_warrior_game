@@ -8,6 +8,8 @@ const PLAYER := {"range": 200.0, "weave": 0.8, "wits": 0.3, "miss": 0.16, "lead"
 
 
 var thumb := Vector2.ZERO      ## a newcomer's left thumb takes a moment to follow
+var _astray := 0.0             ## how far from a robot's back a newcomer goes
+var _astray_age := 9.0
 
 
 func _init(rng: RandomNumberGenerator, how := PLAYER) -> void:
@@ -32,6 +34,12 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 		_go(world, me, world.repairs[0])
 	elif goal and not foe_near and (foe == null or goal.pos.distance_to(me.pos) < 300.0):
 		var back := goal.pos - Vector2.UP.rotated(goal.heading) * 150.0
+		if goal is Machine and style == NEWCOMER:     # someone new knows it's best behind a robot, but isn't always there
+			_astray_age += dt
+			if _astray_age > 2.5:
+				_astray_age = 0.0
+				_astray = world.rng.randf_range(-2.2, 2.2)
+			back = (goal.pos - Vector2.UP.rotated(goal.heading + _astray) * 170.0).clamp(Vector2(50, 50), world.size - Vector2(50, 50))
 		if me.pos.distance_to(back) > 30.0:
 			_go(world, me, nav.near(back))
 	if goal and not foe_near and world.spots_robot(me, goal) and goal.pos.distance_to(me.pos) < 420.0:

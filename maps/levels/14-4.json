@@ -1,0 +1,62 @@
+{
+	"id": "14-4",
+	"duel": true,
+	"area": "foundry",
+	"name": "The Line",
+	"size": [1200, 1700],
+	"start": [600, 1610],
+	"about": "Everything that hunted you came off this belt. Tusks at one end, Mites at the other.",
+	"tip": "Block the belt with a wall between you and the Tusks.",
+	"neon": "ffd23a",
+	"roads": [[480, 0, 30, 1700], [690, 0, 30, 1700]],
+	"blocks": [
+		{"at": [410, 1240, 22, 190], "look": "neon"},
+		{"at": [768, 1240, 22, 190], "look": "neon"},
+		{"at": [410, 900, 22, 200], "look": "neon"},
+		{"at": [768, 900, 22, 200], "look": "neon"},
+		{"at": [410, 560, 22, 200], "look": "neon"},
+		{"at": [768, 560, 22, 200], "look": "neon"},
+		{"at": [410, 220, 22, 200], "look": "neon"},
+		{"at": [768, 220, 22, 200], "look": "neon"},
+		{"at": [140, 1300, 150, 130], "look": "tower"},
+		{"at": [910, 1300, 150, 130], "look": "tower"},
+		{"at": [150, 1110, 150, 54], "look": "container"},
+		{"at": [900, 1110, 150, 54], "look": "container"},
+		{"at": [130, 940, 170, 22], "look": "neon"},
+		{"at": [900, 940, 170, 22], "look": "neon"},
+		{"at": [140, 690, 150, 140], "look": "tower"},
+		{"at": [910, 690, 150, 140], "look": "tower"},
+		{"at": [150, 540, 150, 54], "look": "container"},
+		{"at": [900, 540, 150, 54], "look": "container"},
+		{"at": [130, 380, 170, 22], "look": "neon"},
+		{"at": [900, 380, 170, 22], "look": "neon"},
+		{"at": [140, 170, 150, 120], "look": "tower"},
+		{"at": [910, 170, 150, 120], "look": "tower"},
+		{"at": [525, 1160, 150, 54], "look": "container"},
+		{"at": [525, 820, 150, 54], "look": "container"},
+		{"at": [525, 480, 150, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [350, 1170], "r": 58, "look": "steam"},
+		{"at": [850, 1170], "r": 58, "look": "steam"},
+		{"at": [600, 1000], "r": 66, "look": "steam"},
+		{"at": [350, 830], "r": 58, "look": "steam"},
+		{"at": [850, 830], "r": 58, "look": "steam"},
+		{"at": [600, 640], "r": 66, "look": "steam"},
+		{"at": [350, 490], "r": 58, "look": "steam"},
+		{"at": [850, 490], "r": 58, "look": "steam"}
+	],
+	"doors": [[600, 60], [60, 470], [1140, 470], [60, 1030], [1140, 1030]],
+	"robots": [
+		{"kind": "runner", "route": [[340, 1500], [340, 270]]},
+		{"kind": "runner", "route": [[860, 270], [860, 1500]]}
+	],
+	"waves": [
+		{"tusk": 2, "mite": 3},
+		{"mite": 6, "buckler": 2},
+		{"tusk": 3, "mite": 5}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 2.0
+}

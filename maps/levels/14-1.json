@@ -1,0 +1,46 @@
+{
+	"id": "14-1",
+	"duel": true,
+	"area": "foundry",
+	"name": "Loading Bay",
+	"size": [1100, 1440],
+	"start": [550, 1350],
+	"about": "The robots are made here. The smallest ones come first.",
+	"tip": "Mites break with one burst. Don't let them get around you.",
+	"neon": "ff9a3a",
+	"roads": [[120, 705, 860, 30]],
+	"blocks": [
+		{"at": [150, 1130, 240, 22], "look": "neon"},
+		{"at": [710, 288, 240, 22], "look": "neon"},
+		{"at": [710, 1130, 240, 22], "look": "neon"},
+		{"at": [150, 288, 240, 22], "look": "neon"},
+		{"at": [390, 960, 22, 192], "look": "neon"},
+		{"at": [688, 288, 22, 192], "look": "neon"},
+		{"at": [500, 1040, 150, 54], "look": "container"},
+		{"at": [450, 346, 150, 54], "look": "container"},
+		{"at": [740, 900, 22, 170], "look": "neon"},
+		{"at": [338, 370, 22, 170], "look": "neon"},
+		{"at": [860, 960, 54, 150], "look": "container"},
+		{"at": [186, 330, 54, 150], "look": "container"},
+		{"at": [150, 900, 150, 22], "look": "neon"},
+		{"at": [800, 518, 150, 22], "look": "neon"},
+		{"at": [470, 800, 160, 110], "look": "tower"},
+		{"at": [470, 530, 160, 110], "look": "tower"}
+	],
+	"covers": [
+		{"at": [560, 960], "r": 60, "look": "steam"},
+		{"at": [280, 1020], "r": 60, "look": "steam"},
+		{"at": [540, 480], "r": 60, "look": "steam"},
+		{"at": [820, 420], "r": 60, "look": "steam"}
+	],
+	"doors": [[550, 60], [60, 540], [1040, 540], [60, 1030], [1040, 860]],
+	"robots": [],
+	"waves": [
+		{"mite": 5},
+		{"mite": 5, "buckler": 1},
+		{"mite": 6, "buckler": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.35
+}
