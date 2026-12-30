@@ -1,0 +1,38 @@
+{
+	"id": "6-1",
+	"duel": true,
+	"area": "desert",
+	"name": "Broken Arch",
+	"size": [1100, 1400],
+	"start": [550, 1310],
+	"about": "The desert was free for a week. Now Midges and Bucklers hold it together.",
+	"tip": "Midges come from all sides. Beat them before you go around a Buckler.",
+	"roads": [],
+	"blocks": [
+		{"at": [320, 1060, 150, 100], "look": "mesa"},
+		{"at": [630, 240, 150, 100], "look": "mesa"},
+		{"at": [640, 1090, 150, 90], "look": "mesa"},
+		{"at": [310, 220, 150, 90], "look": "mesa"},
+		{"at": [130, 860, 120, 140], "look": "mesa"},
+		{"at": [850, 400, 120, 140], "look": "mesa"},
+		{"at": [830, 820, 130, 150], "look": "mesa"},
+		{"at": [140, 430, 130, 150], "look": "mesa"},
+		{"at": [330, 560, 110, 210], "look": "mesa"},
+		{"at": [660, 600, 110, 210], "look": "mesa"},
+		{"at": [490, 420, 130, 70], "look": "mesa"},
+		{"at": [480, 860, 130, 70], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [550, 690], "r": 90, "look": "dust", "path": [[550, 1230], [200, 1050], [200, 300], [550, 180], [550, 690]], "pace": 40}
+	],
+	"doors": [[550, 60], [60, 400], [1040, 400], [60, 1050], [1040, 1050]],
+	"robots": [],
+	"waves": [
+		{"midge": 4, "buckler": 1},
+		{"buckler": 2, "midge": 2},
+		{"buckler": 2, "midge": 4}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.0
+}

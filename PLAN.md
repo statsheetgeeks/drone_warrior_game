@@ -24,17 +24,9 @@ Version 0.7 made the story's enemies smarter and fairer after the first playtest
 
 Version 0.8 sets a steady climb in difficulty, measured with a clumsy stand-in player. It should win about 7 to 8 of 10 tries in area 1, 5 to 6 in area 3, and 3 to 4 at the end of area 5. Enemies no longer glow before they fire, Bucklers push forward, and area 5 has its own drones, Cobra and Boa.
 
-**The next 25 levels** come once the first 25 feel right. Two bosses share each area. Levels 1 to 4 mix the drones of both. In level 5 the second boss joins when the first is at half health, and the first drops a repair when it falls.
+Version 0.9 adds levels 26 to 50: areas 6 to 10, which return to the first five places with two bosses each. The second boss joins when the first is at half health, and the first to fall drops a repair. The clumsy stand-in player should win about 5 to 6 of 10 tries in area 6, and 3 to 4 at the end of area 10.
 
-| Area | Bosses |
-| --- | --- |
-| 6 Red Mesa | Gnat and Bulwark |
-| 7 The Grid | Mantis and Gnat |
-| 8 Downtown | Longbow and Mantis |
-| 9 Deepwood | Bulwark and Longbow |
-| 10 Maple Street | Viper and a new final boss |
-
-The final boss is the first on land: a quick two-legged walker that turns slowly and only shoots within a quarter circle in front of its face. The levels after that mix land-based enemies with drones.
+The last boss is the first on land: the Overseer, a quick two-legged walker that turns slowly and only shoots within a quarter circle in front of its face. The levels after that mix land-based enemies with drones, and are still to be planned.
 
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
@@ -97,7 +89,7 @@ This is the largest decision in the game, because it adds a running cost and a l
 1. **Head-to-head against computer pilots**: five opponents and five arenas. Built in 0.2.
 2. **Feel.** Play it and adjust the flying, the opponents and the difficulty until it's fun.
 3. **Add-ons**, starting with the hook, and a hangar screen to choose drones and weapons.
-4. **Puzzle levels** between the 25 fighting levels, with a first one built around the hook.
+4. **Puzzle levels** between the 50 fighting levels, with a first one built around the hook.
 5. **Battle royale against 11 computer pilots.**
 6. **Test with real players**, then decide about going online, starting with head-to-head because it needs only two people.
 

@@ -12,8 +12,9 @@ func _run() -> void:
 	await wait(20)
 	var levels := OS.get_cmdline_user_args().slice(1)
 	if levels.is_empty():
-		levels = PackedStringArray(["1-5", "2-5", "3-5", "4-5", "5-5"])
+		levels = PackedStringArray(["1-5", "5-5", "10-5"])
 		await _menus()
+		await _last_brief()
 	for id in levels:
 		await _watch(id)
 	quit()
@@ -27,6 +28,11 @@ func _menus() -> void:
 	await drag(Vector2(180, 650), Vector2(180, 100))
 	assert(main.state == main.State.STORY)
 	await shot("3-story-below")
+	for i in 3:
+		await drag(Vector2(180, 650), Vector2(180, 60))
+	await shot("3-story-end")
+	for i in 3:
+		await drag(Vector2(180, 100), Vector2(180, 760))
 	await drag(Vector2(180, 200), Vector2(180, 740))
 	await tap(find_button("story", "1.3").get_global_rect().get_center())
 	assert(main.state == main.State.BRIEF and main.level_id == "1-3")
@@ -55,6 +61,15 @@ func _menus() -> void:
 	assert(main.state == main.State.TITLE and main.level.is_empty())
 
 
+## The briefing of the last level, with both bosses
+func _last_brief() -> void:
+	main.open_brief("10-5")
+	await wait(10)
+	await shot("8-briefing-pair")
+	await drag(Vector2(180, 650), Vector2(180, 100))
+	await shot("9-briefing-below")
+
+
 func _watch(id: String) -> void:
 	main.level_id = id
 	main.start_level()
@@ -65,6 +80,9 @@ func _watch(id: String) -> void:
 	var boss := false
 	var lobbed := false
 	var hugged := false
+	var second := 0
+	var walks := 0
+	var walked := 0
 	for t in 60 * 150:
 		var w: World = main.world
 		if main.state != main.State.PLAY:
@@ -74,6 +92,14 @@ func _watch(id: String) -> void:
 			boss = true
 			await wait(30)
 			await shot("%s-boss" % id)
+		if w.bosses.size() == 2 and w.bosses[1] is Walker and w.bosses[1].hp > 0 and w.bosses[1].pos.distance_to(w.you.pos) < 230.0 and t - walked > 100 and walks < 4:
+			walked = t
+			walks += 1
+			await shot("%s-walker-%d" % [id, walks])
+		if w.bosses.size() == 2:
+			second += 1
+			if second in [30, 300, 600, 900]:
+				await shot("%s-pair-%d" % [id, second])
 		if not lobbed and w.lobs.any(func(l): return l.to.distance_to(w.you.pos) < 200.0):
 			lobbed = true
 			await wait(40)

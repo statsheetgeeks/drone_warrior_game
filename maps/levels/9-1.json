@@ -1,0 +1,49 @@
+{
+	"id": "9-1",
+	"duel": true,
+	"area": "forest",
+	"name": "Old Growth",
+	"size": [1100, 1440],
+	"start": [550, 1350],
+	"about": "The biggest trees in Deepwood. Bucklers push through, and Darts wait for a clear line.",
+	"tip": "A Dart can't see you under a tree. A Buckler will come and look.",
+	"roads": [],
+	"blocks": [
+		{"at": [480, 1150, 140, 100], "look": "boulder"},
+		{"at": [180, 1100, 190, 34], "look": "log"},
+		{"at": [740, 1060, 190, 34], "look": "log"},
+		{"at": [150, 840, 120, 110], "look": "boulder"},
+		{"at": [470, 880, 110, 100], "look": "boulder"},
+		{"at": [840, 800, 120, 110], "look": "boulder"},
+		{"at": [320, 680, 34, 170], "look": "log"},
+		{"at": [700, 620, 34, 170], "look": "log"},
+		{"at": [490, 560, 120, 100], "look": "boulder"},
+		{"at": [140, 480, 110, 100], "look": "boulder"},
+		{"at": [860, 440, 110, 100], "look": "boulder"},
+		{"at": [420, 360, 220, 34], "look": "log"},
+		{"at": [240, 200, 110, 90], "look": "boulder"},
+		{"at": [760, 190, 110, 90], "look": "boulder"}
+	],
+	"covers": [
+		{"at": [350, 980], "r": 104, "look": "tree"},
+		{"at": [730, 960], "r": 104, "look": "tree"},
+		{"at": [560, 740], "r": 108, "look": "tree"},
+		{"at": [230, 650], "r": 90, "look": "tree"},
+		{"at": [880, 640], "r": 90, "look": "tree"},
+		{"at": [330, 470], "r": 96, "look": "tree"},
+		{"at": [740, 430], "r": 96, "look": "tree"},
+		{"at": [540, 230], "r": 90, "look": "tree"},
+		{"at": [960, 1010], "r": 70, "look": "tree"},
+		{"at": [110, 1010], "r": 70, "look": "tree"}
+	],
+	"doors": [[550, 60], [60, 320], [1040, 320], [60, 740], [1040, 730]],
+	"robots": [],
+	"waves": [
+		{"buckler": 2, "dart": 1},
+		{"dart": 2, "mender": 1, "buckler": 1},
+		{"buckler": 2, "dart": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.2
+}

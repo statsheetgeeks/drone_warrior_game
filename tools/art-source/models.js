@@ -203,6 +203,30 @@ function turret() {
 const thigh = () => { const g = new THREE.Group(); add(g, box(13, 9, 38, 3), 'iron'); add(g, box(8, 4, 22, 1.5), 'rust', 0, 4.5, 0); return g; };
 const shin = () => { const g = new THREE.Group(); add(g, slab([[-7, 18], [7, 18], [4.5, -18], [-4.5, -18]], 7, 1.2), 'char'); add(g, cyl(7.5, 7.5, 9), 'iron', 0, 4, 18); add(g, box(3, 2, 22, .8), 'bone', 0, 8.5, 0); return g; };
 const foot = () => { const g = new THREE.Group(); add(g, cyl(10, 13, 6, 6), 'iron'); add(g, cyl(6, 6, 4), 'rust', 0, 4, 0); for (let i = 0; i < 3; i++) { const a = i * 2.094; add(g, box(6, 4, 9, 1), 'char', Math.sin(a) * 12, -1, Math.cos(a) * 12, 0, a, 0); } return g; };
+// The last boss, in pieces: the head with its guns, the hips below it, and a foot. It is black and gold, so that
+// nobody takes it for a common robot. It borrows the war robot's legs.
+function overseer() {
+  const g = new THREE.Group();
+  add(g, slab([[-13, -20], [0, -27], [13, -20], [23, -6], [21, 14], [12, 23], [-12, 23], [-21, 14], [-23, -6]], 13, 2.4), 'black', 0, 2, 0);
+  add(g, slab(mirror([[6, -17], [15, -5], [14, 9], [8, 16]]), 4, 1.5), 'rust', 0, 17, 0);
+  for (const s of [-1, 1]) {
+    add(g, slab([[s * 24, -9], [s * 31, -3], [s * 30, 11], [s * 22, 15]], 9, 1.4), 'gold', 0, 4, 0); add(g, box(2.4, 2, 12, .6), 'black', s * 27, 14.6, 3);
+    add(g, box(7, 6, 15, 1.4), 'iron', s * 9, 9, -24); add(g, cyl(2.4, 2.4, 14), 'steel', s * 9, 9, -35, Math.PI / 2); add(g, cyl(3.4, 3.4, 5), 'char', s * 9, 9, -41, Math.PI / 2);
+  }
+  add(g, box(23, 3, 4, 1.2), 'red', 0, 22, -9); for (const s of [-1, 1]) add(g, box(12, 2.4, 3.2, .8), 'gold', s * 4.4, 23, 5, 0, s * .6, 0);
+  add(g, cyl(.9, .9, 8), 'bone', -9, 24, 13); add(g, new THREE.SphereGeometry(1.8, 14, 10), 'red', -9, 28.5, 13); return g;
+}
+function hips() {
+  const g = new THREE.Group();
+  add(g, slab(mirror([[12, -14], [17, -5], [17, 13], [12, 31]]), 9, 2), 'iron', 0, -6, 0);
+  for (const s of [-1, 1]) add(g, cyl(8, 9, 12), 'char', s * 15, 0, 4), add(g, cyl(4.5, 4.5, 3), 'gold', s * 15, 7, 4);
+  add(g, box(22, 5, 9, 1.2), 'char', 0, 5, 30); for (let i = -2; i <= 2; i++) add(g, box(2.8, 3, 7, .6), 'hot', i * 4.2, 7, 30.5); return g;
+}
+function claw() {   // three toes, and one behind
+  const g = new THREE.Group(); add(g, cyl(8, 10, 7, 8), 'iron'); add(g, cyl(5, 5, 4), 'gold', 0, 5, 0);
+  for (const a of [-.55, 0, .55]) { add(g, box(6, 5, 17, 1.6), 'char', Math.sin(a) * -13, 0, Math.cos(a) * -13, 0, a, 0); add(g, box(3.4, 3, 5, 1), 'bone', Math.sin(a) * -22, 0, Math.cos(a) * -22, 0, a, 0); }
+  add(g, box(6, 5, 11, 1.6), 'char', 0, 0, 10); return g;
+}
 function wreck() {
   const g = hull(); g.traverse(o => { if (o.isMesh) o.material = M(o.material.emissiveIntensity > 1 ? 0x111111 : 0x2c2928, { roughness: .95 }); });
   const t = thigh(); t.position.set(34, 0, 20); t.rotation.y = 1.1; const f = foot(); f.position.set(-38, 0, -12);
@@ -223,8 +247,8 @@ function walker() {   // the whole robot, for the title page
   }
   return g;
 }
-const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, cobra, boa, mine, tree, hull, turret, thigh, shin, foot, wreck, repair };
-const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, cobra: 76, boa: 62, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36 };
+const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, cobra, boa, mine, tree, hull, turret, thigh, shin, foot, wreck, repair, overseer, hips, claw };
+const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, cobra: 76, boa: 62, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36, overseer: 92, hips: 74, claw: 56 };
 
 function stage(w, h, bright = 1.25) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });

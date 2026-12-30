@@ -2,11 +2,11 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 25 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 50 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
 
 ## Story
 
-Five areas with five levels each, from 1.1 to 5.5. Every fifth level ends with a boss, who is one of the head-to-head opponents. All levels are open from the start, so you can jump to any of them.
+Ten areas with five levels each, from 1.1 to 10.5. Every fifth level ends with a boss, who is one of the head-to-head opponents. From area 6 on, two bosses share an area. All levels are open from the start, so you can jump to any of them.
 
 | Area | Boss | Its army |
 | --- | --- | --- |
@@ -16,14 +16,24 @@ Five areas with five levels each, from 1.1 to 5.5. Every fifth level ends with a
 | 4 Red Mesa (desert) | Longbow | **Dart**, a light sniper. **Hound**, which flies into you. **Ranger**, a walking sniper |
 | 5 The Grid (maze) | Viper | **Adder**, a young ace. **Cobra**, a heavy drone that lobs slow, wide shots over the walls. **Boa**, which hugs a friend and shields it for a while. **Warden**, the Grid's own robot |
 
+In the second half you return to the same places, and the robots work together. The levels mix both bosses' armies.
+
+| Area | Bosses |
+| --- | --- |
+| 6 Red Mesa | Gnat, then Bulwark |
+| 7 The Grid | Mantis, then Gnat |
+| 8 Downtown | Longbow, then Mantis |
+| 9 Deepwood | Bulwark, then Longbow |
+| 10 Maple Street | Viper, then the **Overseer**, a quick war robot on two legs. It tramples fences and cars, but it turns slowly and only fires within a quarter circle in front of its face. A red light on the ground shows where |
+
 - You have 100 health, as in head-to-head, and cover and radar work the same way.
 - Enemies come in waves. A beaten wave or robot leaves a repair, worth 45 health.
 - Enemies fight in turns. Two or three attack at a time, or only one in the first levels, while the rest keep their distance or wait out of sight. A robot that has you in its sights uses up one of the turns.
 - An enemy fires a burst and then pauses to reload. Hit it during the pause. Darts and Longbow show a red beam while they aim, and a red circle marks where a Cobra's shot will land.
 - Badly hurt enemies break off to hide, or go to a Mender for repairs. From area 3 on, one attacker keeps you busy while the next comes in from the side.
 - Every enemy drone is slower than you when you fly nose first. The bosses have their own numbers here, apart from head-to-head.
-- The levels get harder from area to area. The first level after each boss eases off a little.
-- The boss comes when the waves and the robots are beaten. At half its health it calls for help.
+- The levels get harder from area to area. The first level after each boss eases off a little, and so does area 6 after area 5.
+- The boss comes when the waves and the robots are beaten. At half its health it calls for help. Where there are two bosses, that is when the second one joins, and the first of them to fall leaves a repair.
 - **Proving Ground**, the first level that was made, is at the bottom of the story list as training.
 
 ## Head-to-head
@@ -115,6 +125,8 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | The enemies of the story: what the briefing says, how they think, and the robots' numbers | `scripts/troops.gd` |
 | How story enemies take turns, keep their distance and break off | `scripts/raider.gd` |
 | The bosses as they are in the story | `BOSSES` in `scripts/troops.gd` |
+| How the Overseer walks, turns and fires | `scripts/walker.gd`, and its numbers in `scripts/troops.gd` |
+| Which bosses a level has | `boss` and `boss2` in its file, and `AREAS` in `scripts/story.gd` |
 | How many enemies attack at once in a level, and whether they work together | `attackers` and `roles` in its file |
 | How hard a level is | `pace` in its file: above 1, enemies attack more often, and below 1, less often |
 | What Hives, Menders, Sowers and Hounds do | `scripts/crew.gd` |
@@ -157,7 +169,7 @@ To check the arenas and the duel rules, and that every opponent can be beaten:
 godot --headless --path . --script res://tests/check_duel.gd
 ```
 
-To check the 25 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `runs=40` plays more runs, and `pace=1.5` tries another pace:
+To check the 50 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `runs=40` plays more runs, and `pace=1.5` tries another pace:
 
 ```
 godot --headless --path . --script res://tests/check_story.gd

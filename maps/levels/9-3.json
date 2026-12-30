@@ -1,0 +1,57 @@
+{
+	"id": "9-3",
+	"duel": true,
+	"area": "forest",
+	"name": "Twin Rivers",
+	"size": [1200, 1600],
+	"start": [600, 1510],
+	"about": "Two rivers and an island between them. A Ranger has the island.",
+	"tip": "Nothing grows on the water. Cross where the island's rocks cover you.",
+	"light": "dawn",
+	"roads": [[0, 1010, 1200, 100], [0, 560, 1200, 100]],
+	"blocks": [
+		{"at": [170, 1260, 120, 100], "look": "boulder"},
+		{"at": [910, 1260, 120, 100], "look": "boulder"},
+		{"at": [360, 1200, 34, 150], "look": "log"},
+		{"at": [806, 1200, 34, 150], "look": "log"},
+		{"at": [430, 850, 110, 100], "look": "boulder"},
+		{"at": [660, 850, 110, 100], "look": "boulder"},
+		{"at": [150, 800, 170, 34], "look": "log"},
+		{"at": [880, 800, 170, 34], "look": "log"},
+		{"at": [180, 430, 120, 100], "look": "boulder"},
+		{"at": [900, 430, 120, 100], "look": "boulder"},
+		{"at": [370, 380, 34, 150], "look": "log"},
+		{"at": [796, 380, 34, 150], "look": "log"},
+		{"at": [500, 1310, 200, 34], "look": "log"},
+		{"at": [545, 690, 110, 70], "look": "boulder"},
+		{"at": [500, 360, 200, 34], "look": "log"},
+		{"at": [545, 190, 110, 90], "look": "boulder"}
+	],
+	"covers": [
+		{"at": [260, 1130], "r": 86, "look": "tree"},
+		{"at": [940, 1130], "r": 86, "look": "tree"},
+		{"at": [600, 1160], "r": 80, "look": "tree"},
+		{"at": [280, 900], "r": 80, "look": "tree"},
+		{"at": [920, 900], "r": 80, "look": "tree"},
+		{"at": [600, 960], "r": 84, "look": "tree"},
+		{"at": [280, 720], "r": 76, "look": "tree"},
+		{"at": [920, 720], "r": 76, "look": "tree"},
+		{"at": [290, 300], "r": 86, "look": "tree"},
+		{"at": [910, 300], "r": 86, "look": "tree"},
+		{"at": [600, 470], "r": 76, "look": "tree"},
+		{"at": [110, 1400], "r": 70, "look": "tree"},
+		{"at": [1090, 1400], "r": 70, "look": "tree"}
+	],
+	"doors": [[400, 60], [800, 60], [60, 620], [1140, 620], [60, 1040], [1140, 1040]],
+	"robots": [
+		{"kind": "ranger", "route": [[380, 800], [820, 800]]}
+	],
+	"waves": [
+		{"dart": 3},
+		{"buckler": 2, "mender": 1, "dart": 1},
+		{"hound": 3, "dart": 2, "buckler": 1}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.1
+}

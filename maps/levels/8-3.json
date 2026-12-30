@@ -1,0 +1,55 @@
+{
+	"id": "8-3",
+	"duel": true,
+	"area": "urban",
+	"name": "Rail Yard",
+	"size": [1200, 1600],
+	"start": [600, 1510],
+	"about": "Freight trains that never left. A Sower has worked its way down every track.",
+	"tip": "The gaps between the wagons are the way through. Mines like them too.",
+	"light": "dusk",
+	"roads": [[260, 0, 100, 1600], [660, 0, 100, 1600]],
+	"blocks": [
+		{"at": [180, 1130, 44, 180], "look": "container"},
+		{"at": [180, 860, 44, 190], "look": "container"},
+		{"at": [180, 560, 44, 200], "look": "container"},
+		{"at": [180, 240, 44, 210], "look": "container"},
+		{"at": [400, 1220, 44, 180], "look": "container"},
+		{"at": [400, 930, 44, 190], "look": "container"},
+		{"at": [400, 640, 44, 190], "look": "container"},
+		{"at": [400, 330, 44, 210], "look": "container"},
+		{"at": [600, 1080, 44, 200], "look": "container"},
+		{"at": [600, 790, 44, 190], "look": "container"},
+		{"at": [600, 480, 44, 200], "look": "container"},
+		{"at": [600, 170, 44, 200], "look": "container"},
+		{"at": [790, 1200, 44, 190], "look": "container"},
+		{"at": [790, 900, 44, 200], "look": "container"},
+		{"at": [790, 610, 44, 190], "look": "container"},
+		{"at": [790, 300, 44, 210], "look": "container"},
+		{"at": [990, 1110, 44, 200], "look": "container"},
+		{"at": [990, 820, 44, 190], "look": "container"},
+		{"at": [990, 520, 44, 200], "look": "container"},
+		{"at": [990, 220, 44, 200], "look": "container"}
+	],
+	"covers": [
+		{"at": [300, 1130], "r": 66, "look": "steam"},
+		{"at": [710, 1020], "r": 66, "look": "steam"},
+		{"at": [300, 560], "r": 66, "look": "steam"},
+		{"at": [900, 740], "r": 66, "look": "steam"},
+		{"at": [710, 430], "r": 66, "look": "steam"},
+		{"at": [510, 260], "r": 60, "look": "steam"}
+	],
+	"doors": [[510, 60], [900, 60], [60, 480], [1140, 480], [60, 1090], [1140, 1060]],
+	"robots": [
+		{"kind": "stalker", "route": [[300, 1130], [300, 560]]},
+		{"kind": "ranger", "route": [[890, 360], [890, 1190]]}
+	],
+	"waves": [
+		{"nymph": 3, "dart": 1},
+		{"sower": 2, "hound": 3},
+		{"dart": 3, "sower": 1, "nymph": 3}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.6
+}

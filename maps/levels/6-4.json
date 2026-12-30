@@ -1,0 +1,47 @@
+{
+	"id": "6-4",
+	"duel": true,
+	"area": "desert",
+	"name": "The Bowl",
+	"size": [1300, 1500],
+	"start": [650, 1410],
+	"about": "A ring of rock with a Crusher inside, and a Runner going round and round it.",
+	"tip": "Fight outside the ring first. Go in when it is quiet.",
+	"light": "dusk",
+	"roads": [],
+	"blocks": [
+		{"at": [390, 480, 130, 170], "look": "mesa"},
+		{"at": [780, 480, 130, 170], "look": "mesa"},
+		{"at": [390, 840, 130, 170], "look": "mesa"},
+		{"at": [780, 840, 130, 170], "look": "mesa"},
+		{"at": [130, 560, 120, 130], "look": "mesa"},
+		{"at": [1050, 560, 120, 130], "look": "mesa"},
+		{"at": [150, 880, 120, 120], "look": "mesa"},
+		{"at": [1030, 880, 120, 120], "look": "mesa"},
+		{"at": [180, 240, 150, 120], "look": "mesa"},
+		{"at": [970, 240, 150, 120], "look": "mesa"},
+		{"at": [170, 1180, 150, 110], "look": "mesa"},
+		{"at": [980, 1180, 150, 110], "look": "mesa"},
+		{"at": [560, 390, 180, 100], "look": "mesa"},
+		{"at": [560, 1010, 180, 100], "look": "mesa"},
+		{"at": [590, 190, 120, 80], "look": "mesa"},
+		{"at": [600, 1210, 100, 80], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [650, 1160], "r": 100, "look": "dust", "path": [[320, 1080], [320, 420], [650, 320], [980, 420], [980, 1080], [650, 1160]], "pace": 50},
+		{"at": [650, 560], "r": 80, "look": "dust", "path": [[650, 920], [650, 560]], "pace": 24}
+	],
+	"doors": [[650, 60], [60, 440], [1240, 440], [60, 1060], [1240, 1060]],
+	"robots": [
+		{"kind": "crusher", "route": [[600, 740], [700, 740]]},
+		{"kind": "runner", "route": [[360, 1160], [360, 340], [940, 340], [940, 1160]]}
+	],
+	"waves": [
+		{"midge": 3, "buckler": 1},
+		{"buckler": 2, "mender": 1},
+		{"hive": 1, "midge": 2, "buckler": 2}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.6
+}

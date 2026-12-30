@@ -9,7 +9,7 @@ class_name World extends RefCounted
 ## radar shows both sides where the other one is every few seconds.
 ##
 ## A map with "waves" as well is a level of the story. It fights by the rules of a duel, but enemies come in waves,
-## robots patrol, and the boss comes last. What each kind of enemy is like is in troops.gd.
+## robots patrol, and the boss comes last. With "boss2", a second boss joins when the first is at half health. What each kind of enemy is like is in troops.gd.
 
 signal event(kind: String, at: Vector2, size: float)
 
@@ -136,7 +136,8 @@ var wave := 0                      ## how many waves have come
 var doors: Array[Vector2] = []     ## where enemies come in
 var mines: Array[Mine] = []
 var lobs: Array[Lob] = []
-var boss: Craft
+var boss: Craft                    ## the first one, once it has come
+var bosses: Array = []             ## every boss that has come: drones, and the walker
 var nav: Nav                       ## one map of the ways around the walls, shared by every pilot in a level
 var attackers := 2                 ## how many enemies may attack at the same time
 var roles := false                 ## attackers work together: one in front, the next from the side
@@ -146,7 +147,8 @@ var _info: Dictionary
 var _coming: Array = []            ## enemies on their way in: [type, where, seconds left]
 var _lull := 0.0
 var _lock_at := LOCK
-var _called := false               ## the boss has called for help
+var _called := false               ## the boss has called for help, or for the other boss
+var _gift := false                 ## the first of two bosses to fall has left its repair
 var _last := Vector2.ZERO          ## where the last enemy went down
 var _wander: Dictionary
 var _wander_wait := 9.0
@@ -439,15 +441,35 @@ func _hurt(c: Craft, n: int, at: Vector2) -> void:
 	event.emit("hit", at, 1.0)
 	if c.hp <= 0:
 		downed += 1
-		event.emit("boom", c.pos, 1.0 if level and c != boss else 1.9 if duel else 1.0)
+		event.emit("boom", c.pos, 1.0 if level and c not in bosses else 1.9 if duel else 1.0)
 		_last = c.pos
+		if c in bosses:
+			_boss_fell(c.pos)
 		if duel and not level:
 			won = true
 	elif level and c == boss and not _called and c.hp * 2 <= c.full:
-		_called = true
-		if _info.has("calls"):
-			_bring(_info.calls)
-			event.emit("calls", c.pos, 1.0)
+		_call()
+
+
+## The boss is at half its health. Its helpers come, and so does the other boss if there is one.
+func _call() -> void:
+	_called = true
+	if _info.has("calls"):
+		_bring(_info.calls)
+		event.emit("calls", boss.pos, 1.0)
+	if _info.has("boss2"):
+		_bring({_info.boss2: 1})
+
+
+## The first of two bosses to fall leaves a repair, for the fight with the other one.
+func _boss_fell(at: Vector2) -> void:
+	if not _info.has("boss2"):
+		return
+	if not _called:
+		_call()
+	if not _gift:
+		_gift = true
+		_drop_repair(at)
 
 
 func _hurt_robot(r: Robot, n: int) -> void:
@@ -460,8 +482,11 @@ func _hurt_robot(r: Robot, n: int) -> void:
 	event.emit("boom", r.pos, 2.4)
 	wrecks.append({"pos": r.pos, "ang": r.heading, "size": r.size})
 	if level:
-		_drop_repair(r.pos)
 		_last = r.pos
+		if r in bosses:
+			_boss_fell(r.pos)
+		else:
+			_drop_repair(r.pos)
 		return
 	if robots_left() == 0:
 		won = true
@@ -771,8 +796,7 @@ func _step_waves(dt: float) -> void:
 		event.emit("wave", you.pos, 1.0)
 	else:
 		_bring(_info.get("boss_with", {}))
-		boss = _arrive(_info.boss, _ways_in()[0])
-		event.emit("boss", boss.pos, 1.0)
+		_arrive(_info.boss, _ways_in()[0])
 
 
 ## In the nearest place that a drone can fly to
@@ -812,12 +836,22 @@ func _bring(who: Dictionary) -> void:
 			n += 1
 
 
-func _arrive(type: String, at: Vector2) -> Craft:
+func _arrive(type: String, at: Vector2) -> void:
+	if Troops.ROBOTS.has(type):
+		var r := Walker.new([at, you.pos], Troops.ROBOTS[type])
+		robots.append(r)
+		bosses.append(r)
+		event.emit("boss", at, 1.0)
+		return
 	var c := add_craft(type, 2, clear_of(at + Vector2.from_angle(rng.randf() * TAU) * 14.0, 24.0), Troops.pilot(type, rng))
 	c.aim = (you.pos - c.pos).angle() + PI / 2.0
 	c.known = you.pos
 	c.known_age = 0.0
-	return c
+	if type in [_info.get("boss", ""), _info.get("boss2", "")]:
+		if bosses.is_empty():
+			boss = c
+		bosses.append(c)
+		event.emit("boss", c.pos, 1.0)
 
 
 ## A carrier launches a drone. It joins at the start of the next step.

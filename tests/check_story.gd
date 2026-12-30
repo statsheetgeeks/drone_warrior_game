@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the 25 levels of the story without drawing anything: every layout is sound, the rules hold, and a
+## Checks the 50 levels of the story without drawing anything: every layout is sound, the rules hold, and a
 ## stand-in player can win every level.
 ##   godot --headless --path . --script res://tests/check_story.gd
 ## Add  -- 2-3  to play only that level, or  -- rules  to skip the playing. Playing every level takes a few
@@ -26,12 +26,14 @@ func _init() -> void:
 		only.erase("newcomer")
 		how = LevelPilot.NEWCOMER
 	if only.is_empty() or only[0] == "rules":
-		ok(Story.ids().size() == 25, "There are 25 levels")
+		ok(Story.ids().size() == 50, "There are 50 levels")
 		for id in Story.ids():
 			_check_level(id)
 		_check_rules()
 		_check_fair()
 		_check_turns()
+		_check_pairs()
+		_check_walker()
 	if only.is_empty() or only[0] != "rules":
 		var rates := {}
 		for id in Story.ids():
@@ -76,15 +78,18 @@ func _check_level(id: String) -> void:
 			need.call(w.clear_of(d, 26.0) == d, "the door at %s is blocked" % d)
 			need.call(been.has(nav.cell(d)), "the door at %s can't be reached" % d)
 		var shut_in := 0
+		var shut_at := Vector2.ZERO
 		for x in range(1, nav.grid.region.size.x - 1):
 			for y in range(1, nav.grid.region.size.y - 1):
-				shut_in += int(not nav.grid.is_point_solid(Vector2i(x, y)) and not been.has(Vector2i(x, y)))
-		need.call(shut_in == 0, "%d places are walled off" % shut_in)
+				if not nav.grid.is_point_solid(Vector2i(x, y)) and not been.has(Vector2i(x, y)):
+					shut_in += 1
+					shut_at = nav.grid.get_point_position(Vector2i(x, y))
+		need.call(shut_in == 0, "%d places are walled off, one at %s" % [shut_in, shut_at])
 	need.call(w._ways_in().size() >= 2, "enemies have fewer than two ways in at the start")
 	for e in Story.enemies(map):
 		need.call(Troops.ROBOTS.has(e) or Drones.KINDS.has(e), "there is no enemy called " + e)
 	need.call(map.has("boss") == id.ends_with("5"), "only the fifth level has a boss")
-	need.call(not map.has("boss") or map.boss == Story.area_of(id).boss, "it has the wrong boss")
+	need.call(not map.has("boss") or Story.bosses(map) == Story.bosses(Story.area_of(id)), "it has the wrong boss")
 	ok(wrong.is_empty(), "%s %s: the layout is sound %s" % [Story.label(id), map.name, ", ".join(wrong)])
 
 
@@ -301,6 +306,70 @@ func _check_turns() -> void:
 	ok(widest > 1.2, "With roles, two attackers come from different sides (%d degrees)" % rad_to_deg(widest))
 
 
+func _check_pairs() -> void:
+	for first in 2:   # whichever of the two falls first
+		var w := _field([{"midge": 1}], {"boss": "gnat", "boss2": "bulwark"})
+		_run(w, 1.0)
+		_beat(w)
+		_run(w, 4.0)
+		ok(w.bosses.size() == 1 and w.boss.type == "gnat", "The first boss comes alone")
+		w._hurt(w.boss, 56, w.boss.pos)
+		_run(w, 1.0)
+		ok(w.bosses.size() == 2 and w.bosses[1].type == "bulwark", "At half its health the second one joins")
+		var before := w.repairs.size()
+		w._hurt(w.bosses[first], 999, w.bosses[first].pos)
+		_run(w, 0.1)
+		ok(w.repairs.size() == before + 1 and not w.won, "The first to fall leaves a repair, and the other fights on")
+		w._hurt(w.bosses[1 - first], 999, w.boss.pos)
+		_run(w, 0.2)
+		ok(w.won and w.repairs.size() == before + 1, "The level is won when both are down")
+
+
+func _walker(at: Vector2, more := {}) -> World:
+	var w := _field([{"midge": 1}], more)
+	_run(w, 0.2)
+	_beat(w)
+	w.waves.append({"midge": 1})
+	w._lull = 999.0
+	w._arrive("overseer", at)
+	return w
+
+
+func _check_walker() -> void:
+	var what: Dictionary = Troops.ROBOTS.overseer
+	ok(what.pace > 1.9 * Troops.ROBOTS.runner.pace and what.pace < Drones.KINDS.kestrel.sideways, "The Overseer is much quicker than other robots, but slower than you")
+	ok(what.volleys * what.power * 2 <= 34, "Its burst takes at most %d health" % (what.volleys * what.power * 2))
+	ok(what.wits + what.near / what.bullet >= 0.75, "You have %.1f s before its first bullet arrives" % (what.wits + what.near / what.bullet))
+	var w := _walker(Vector2(500, 200))
+	w.you.pos = Vector2(500, 1200)
+	var r: Walker = w.robots[0]
+	_run(w, 9.0)
+	ok(r.pos.distance_to(w.you.pos) < 280.0, "It walks up to you (%d away)" % r.pos.distance_to(w.you.pos))
+	# Fly around it for a while. It must never fire outside the quarter circle in front of its face.
+	var fired := 0
+	var worst := 0.0
+	var behind := 0.0
+	for i in 60 * 40:
+		var turn := i * TICK * (1.05 if i < 60 * 20 else 0.1)
+		w.you.pos = (r.pos + Vector2.from_angle(turn) * 140.0).clamp(Vector2(60, 60), Vector2(940, 1340))
+		w.shots.clear()
+		w.step(TICK)
+		for s in w.shots:
+			fired += 1
+			worst = maxf(worst, absf(angle_difference(r.heading, s.vel.angle() + PI / 2.0)))
+		behind += int(absf(angle_difference(r.heading, (w.you.pos - r.pos).angle() + PI / 2.0)) > PI / 2.0) * TICK
+	ok(fired > 20, "It fires when you are in front of it (%d bullets)" % fired)
+	ok(worst <= PI / 4.0 + 0.01, "It only fires within 45 degrees of its face (%d)" % rad_to_deg(worst))
+	ok(behind > 5.0, "You can stay behind it for a while (%.1f s)" % behind)
+	w = _walker(Vector2(500, 200), {"blocks": [{"at": [100, 600, 800, 12], "look": "fence", "hp": 20}, {"at": [300, 800, 400, 60], "look": "tower"}]})
+	w.you.pos = Vector2(500, 1200)
+	_run(w, 14.0)
+	ok(w.walls.size() == 1 and w.robots[0].pos.y > 860.0, "It tramples a fence and walks around a building %s" % w.robots[0].pos.round())
+	w.you.team = 1
+	w._hurt_robot(w.robots[0], 9999)
+	ok(w.robots_left() == 0, "It can be beaten")
+
+
 ## Returns how many of the runs the stand-in player won.
 func _play(id: String) -> float:
 	var map := Story.load_level(id)
@@ -346,4 +415,4 @@ func _check_climb(rates: Dictionary) -> void:
 			sum += rates["%d-%d" % [a + 1, n + 1]]
 		by_area.append(sum / Story.LEVELS)
 	print("      won by area: ", by_area)
-	ok(by_area[0] > by_area[4], "The last area is harder than the first")
+	ok(by_area[0] > by_area[4] and by_area[5] > by_area[9], "The last area of each half is harder than its first")

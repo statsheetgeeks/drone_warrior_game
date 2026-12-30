@@ -1,0 +1,46 @@
+{
+	"id": "6-5",
+	"duel": true,
+	"area": "desert",
+	"name": "Hammer and Needle",
+	"size": [1300, 1600],
+	"start": [650, 1510],
+	"about": "Gnat is back, and this time it has brought the wall along.",
+	"tip": "Beat Gnat while Bulwark is still on its way. The first to fall leaves a repair.",
+	"light": "storm",
+	"roads": [],
+	"blocks": [
+		{"at": [180, 1230, 170, 120], "look": "mesa"},
+		{"at": [950, 1230, 170, 120], "look": "mesa"},
+		{"at": [410, 1060, 140, 110], "look": "mesa"},
+		{"at": [750, 1060, 140, 110], "look": "mesa"},
+		{"at": [130, 890, 140, 130], "look": "mesa"},
+		{"at": [1030, 890, 140, 130], "look": "mesa"},
+		{"at": [380, 720, 150, 130], "look": "mesa"},
+		{"at": [770, 720, 150, 130], "look": "mesa"},
+		{"at": [130, 520, 150, 130], "look": "mesa"},
+		{"at": [1020, 520, 150, 130], "look": "mesa"},
+		{"at": [390, 380, 140, 120], "look": "mesa"},
+		{"at": [770, 380, 140, 120], "look": "mesa"},
+		{"at": [180, 210, 150, 110], "look": "mesa"},
+		{"at": [970, 210, 150, 110], "look": "mesa"},
+		{"at": [580, 880, 140, 100], "look": "mesa"},
+		{"at": [580, 560, 140, 90], "look": "mesa"},
+		{"at": [580, 1240, 140, 80], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [330, 1100], "r": 110, "look": "dust", "path": [[330, 330], [970, 330], [970, 1100], [330, 1100]], "pace": 42},
+		{"at": [650, 780], "r": 90, "look": "dust", "path": [[650, 460], [650, 1100], [650, 780]], "pace": 30}
+	],
+	"doors": [[650, 70], [60, 400], [1240, 400], [60, 1120], [1240, 1120]],
+	"robots": [],
+	"waves": [
+		{"midge": 4},
+		{"hive": 1, "buckler": 1}
+	],
+	"boss": "gnat",
+	"boss2": "bulwark",
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.55
+}
