@@ -1,0 +1,31 @@
+{
+	"id": "harbor",
+	"duel": true,
+	"name": "Harbor",
+	"kind": "Docks",
+	"size": [1200, 1500],
+	"start": [600, 1405],
+	"light": "storm",
+	"about": "Rows of containers make long, straight lanes between two strips of water.",
+	"tip": "Cross the lanes, don't follow them. Every gap is a way out.",
+	"roads": [[560, 0, 80, 1500]],
+	"blocks": [
+		{"at": [510, 220, 180, 54], "look": "container"},
+		{"at": [330, 330, 54, 190], "look": "container"},
+		{"at": [816, 330, 54, 190], "look": "container"},
+		{"at": [470, 430, 54, 170], "look": "container"},
+		{"at": [676, 430, 54, 170], "look": "container"},
+		{"at": [150, 660, 190, 54], "look": "container"},
+		{"at": [860, 640, 190, 54], "look": "container"},
+		{"at": [440, 700, 54, 100], "look": "container"},
+		{"at": [120, 170, 150, 170], "look": "tower"},
+		{"at": [930, 150, 160, 170], "look": "tower"},
+		{"at": [120, 450, 110, 110], "look": "tower"}
+	],
+	"covers": [
+		{"at": [600, 340], "r": 70, "look": "steam"},
+		{"at": [290, 600], "r": 66, "look": "steam"},
+		{"at": [780, 650], "r": 64, "look": "steam"},
+		{"at": [390, 230], "r": 56, "look": "steam"}
+	]
+}

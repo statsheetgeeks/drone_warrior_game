@@ -248,20 +248,35 @@ func add_craft(type: String, team: int, at: Vector2, brain: Brain = null) -> Cra
 	return c
 
 
+## A robot as your opponent in a head-to-head battle
+func add_rival_robot(what: Dictionary, at: Vector2) -> Robot:
+	var path: Array[Vector2] = [at, Vector2(at.x, size.y - at.y)]
+	var r: Robot
+	if what.has("attacks"):
+		r = Machine.new(path, what)
+		r.hunts = false
+	else:
+		r = Walker.new(path, what)
+	robots.append(r)
+	bosses.append(r)
+	boss = r
+	return r
+
+
 func step(dt: float) -> void:
 	time += dt
 	if duel:
 		_step_gates(dt)
 		_step_covers(dt)
 		_step_radar(dt)
-	if level:
+	if level or not bosses.is_empty():
 		_step_turns(dt)
 	for c in crafts:
 		if c.brain:
 			c.brain.think(self, c, dt)
 		_fly(c, dt)
 	for r in robots:
-		if r.hp > 0 and not (level and (won or lost)):
+		if r.hp > 0 and not (duel and (won or lost)):
 			r.step(self, dt)
 	_step_shots(dt)
 	_step_repairs()
@@ -269,6 +284,9 @@ func step(dt: float) -> void:
 		_step_mines(dt)
 		_step_lobs(dt)
 		_step_waves(dt)
+	elif not bosses.is_empty() and not won and not lost:
+		_step_lobs(dt)
+		_step_coming(dt)
 	if not won and not lost and not duel:
 		_send(dt)
 	crafts = crafts.filter(func(c: Craft) -> bool: return c.hp > 0)
@@ -501,6 +519,10 @@ func _hurt_robot(r: Robot, n: int) -> void:
 		else:
 			_drop_repair(r.pos)
 		return
+	if duel:
+		if not hunter:
+			_beat_robot()
+		return
 	if robots_left() == 0:
 		won = true
 		for c in crafts:
@@ -512,6 +534,19 @@ func _hurt_robot(r: Robot, n: int) -> void:
 		event.emit("won", r.pos, 1.0)
 	else:
 		repairs.append(r.pos)
+
+
+## Your opponent in a head-to-head battle is down, and so is everything that it built.
+func _beat_robot() -> void:
+	won = true
+	downed += 1
+	lobs.clear()
+	for s in shots:
+		s.gone = true
+	for r in robots:
+		if r.hp > 0:
+			r.hp = 0
+			event.emit("boom", r.pos, r.radius / 16.0)
 
 
 ## A robot that came in a wave, unlike the ones that patrol and the bosses
@@ -726,6 +761,11 @@ func _step_radar(dt: float) -> void:
 	var sweep := fmod(time, every) < dt
 	for c in crafts:
 		c.known_age += dt
+		if c == you and not level and not bosses.is_empty():   # a robot is too big to hide
+			if sweep or spots_robot(you, boss):
+				c.known = boss.pos
+				c.known_age = 0.0
+			continue
 		var foe := nearest_enemy(c.pos, c.team)
 		if foe and ((sweep and not hidden(foe)) or spots(c, foe)):
 			c.known = foe.pos
@@ -847,11 +887,7 @@ func medic_for(c: Craft) -> Craft:
 
 ## The next wave comes when nobody is left of the one before. The boss also waits until the robots are beaten.
 func _step_waves(dt: float) -> void:
-	for a: Array in _coming.duplicate():
-		a[2] -= dt
-		if a[2] <= 0.0:
-			_coming.erase(a)
-			_arrive(a[0], a[1])
+	_step_coming(dt)
 	if not _coming.is_empty() or enemy_drones() > 0 or hunters_left() > 0:
 		_lull = LULL
 		return
@@ -876,6 +912,14 @@ func _step_waves(dt: float) -> void:
 	else:
 		_bring(_info.get("boss_with", {}))
 		_arrive(_info.boss, _ways_in()[0])
+
+
+func _step_coming(dt: float) -> void:
+	for a: Array in _coming.duplicate():
+		a[2] -= dt
+		if a[2] <= 0.0:
+			_coming.erase(a)
+			_arrive(a[0], a[1])
 
 
 ## In the nearest place that a drone can fly to
