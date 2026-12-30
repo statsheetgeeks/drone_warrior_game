@@ -1,0 +1,49 @@
+{
+	"id": "21-5",
+	"duel": true,
+	"area": "citadel",
+	"name": "Eyes on the King",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "While you watch the Warlord, something green is hiding in the steam.",
+	"tip": "Mantis leaves after every burst. Use that time for the Warlord's back.",
+	"neon": "ff2a3a",
+	"roads": [],
+	"blocks": [
+		{"at": [289, 0, 22, 161], "look": "neon"},
+		{"at": [589, 589, 22, 172], "look": "neon"},
+		{"at": [1039, 139, 22, 322], "look": "neon"},
+		{"at": [1039, 589, 22, 172], "look": "neon"},
+		{"at": [589, 139, 172, 22], "look": "neon"},
+		{"at": [439, 589, 172, 22], "look": "neon"},
+		{"at": [889, 1339, 172, 22], "look": "neon"},
+		{"at": [739, 11, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [11, 439, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [340, 330, 120, 110], "look": "tower"},
+		{"at": [740, 330, 120, 110], "look": "tower"},
+		{"at": [525, 540, 150, 54], "look": "container"},
+		{"at": [330, 900, 120, 110], "look": "tower"},
+		{"at": [750, 900, 120, 110], "look": "tower"}
+	],
+	"covers": [
+		{"at": [600, 360], "r": 68, "look": "steam"},
+		{"at": [300, 600], "r": 64, "look": "steam"},
+		{"at": [900, 600], "r": 64, "look": "steam"},
+		{"at": [600, 900], "r": 70, "look": "steam"},
+		{"at": [300, 1160], "r": 64, "look": "steam"},
+		{"at": [900, 1160], "r": 64, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 75], [75, 675], [1125, 675]],
+	"robots": [],
+	"waves": [
+		{"nymph": 2, "lancer": 2, "overseer": 2}
+	],
+	"boss": "mantis",
+	"boss2": "warlord",
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.5,
+	"boss_hp": 0.6,
+	"together": true,
+	"gap": 4.5
+}

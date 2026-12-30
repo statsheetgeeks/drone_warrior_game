@@ -308,6 +308,18 @@ function warlord_gun() {
   const g = new THREE.Group(); add(g, cyl(17, 19, 9, 8), 'black', 0, 3, 0, 0, Math.PI / 8); add(g, ring(15, 1.4), 'gold', 0, 8, 0); lens(g, 52, 5, 9); for (const s of [-1, 1]) { add(g, box(6, 6, 16, 1.4), 'iron', s * 15, 7, -10); add(g, cyl(2.3, 2.3, 18), 'steel', s * 15, 7, -25, Math.PI / 2); }
   for (let i = -1; i <= 1; i++) add(g, new THREE.ConeGeometry(2.6, 8, 4), 'gold', i * 7, 13, 8 - Math.abs(i) * 2); return g;
 }
+function gunpost() {   // a round steel seat bolted to the ground
+  const g = new THREE.Group(); add(g, cyl(30, 33, 8, 8), 'iron', 0, -3, 0, 0, Math.PI / 8); add(g, cyl(23, 25, 5, 8), 'char', 0, 3, 0, 0, Math.PI / 8); add(g, ring(20, 1.6), 'hazard', 0, 6, 0);
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; add(g, cyl(2.4, 2.4, 3), 'steel', Math.sin(a) * 28, 3, Math.cos(a) * 28); } return g;
+}
+function gunpost_gun() {   // a heavy double gun behind a shield
+  const g = new THREE.Group(); add(g, cyl(13, 15, 9, 8), 'rust', 0, 3, 3, 0, Math.PI / 8); add(g, slab(mirror([[6, -13], [18, -9], [21, -3], [8, -5]]), 9, 1.4), 'iron', 0, 0, 0);
+  for (const s of [-1, 1]) { add(g, cyl(2.8, 2.8, 26), 'steel', s * 9, 6, -22, Math.PI / 2); add(g, cyl(4, 4, 6), 'black', s * 9, 6, -35, Math.PI / 2); } add(g, box(12, 3, 3.6, 1), 'red', 0, 10.4, -2); add(g, box(9, 4, 9, 1), 'char', 0, 8, 9); return g;
+}
+function worker() {   // a yellow carrier with a crate on its back, two arms in front, and no gun
+  const g = new THREE.Group(); add(g, slab(mirror([[7, -13], [11, -6], [11, 11], [7, 14]]), 7, 1.8), 'hazard', 0, -2, 0); add(g, box(15, 9, 13, 1.4), 'teal', 0, 7, 5); add(g, box(15.6, 2, 2.4, .5), 'shell', 0, 11, 5);
+  for (const s of [-1, 1]) { add(g, box(3.4, 3.4, 12, 1), 'steel', s * 8, 2, -17); add(g, box(5, 3, 4, 1), 'char', s * 6.6, 2, -23); } add(g, box(9, 2.6, 3, .8), 'cyan', 0, 6.6, -9); return g;
+}
 function wreck() {
   const g = hull(); g.traverse(o => { if (o.isMesh) o.material = M(o.material.emissiveIntensity > 1 ? 0x111111 : 0x2c2928, { roughness: .95 }); });
   const t = thigh(); t.position.set(34, 0, 20); t.rotation.y = 1.1; const f = foot(); f.position.set(-38, 0, -12);
@@ -328,8 +340,8 @@ function walker() {   // the whole robot, for the title page
   }
   return g;
 }
-const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, cobra, boa, mine, tree, hull, turret, thigh, shin, foot, wreck, repair, overseer, hips, claw, tusk, dozer, scuttler, broadside, thumper, thumper_gun, hailstorm, hailstorm_gun, mite, assembler, assembler_gun, lancer, lancer_gun, warlord, warlord_gun, pine, scuttler_gun };
-const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, cobra: 76, boa: 62, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36, overseer: 92, hips: 74, claw: 56, tusk: 64, dozer: 100, scuttler: 64, broadside: 100, thumper: 44, thumper_gun: 48, hailstorm: 88, hailstorm_gun: 72, mite: 44, assembler: 96, assembler_gun: 84, lancer: 44, lancer_gun: 64, warlord: 100, warlord_gun: 110, pine: 196, scuttler_gun: 56 };
+const MODELS = { kestrel, stinger, gnat, bulwark, mantis, longbow, viper, midge, hive, buckler, mender, nymph, sower, dart, hound, adder, cobra, boa, mine, tree, hull, turret, thigh, shin, foot, wreck, repair, overseer, hips, claw, tusk, dozer, scuttler, broadside, thumper, thumper_gun, hailstorm, hailstorm_gun, mite, assembler, assembler_gun, lancer, lancer_gun, warlord, warlord_gun, pine, scuttler_gun, gunpost, gunpost_gun, worker };
+const SIZE = { kestrel: 72, stinger: 64, gnat: 56, bulwark: 84, mantis: 68, longbow: 88, viper: 68, midge: 44, hive: 72, buckler: 66, mender: 54, nymph: 56, sower: 64, dart: 66, hound: 56, adder: 60, cobra: 76, boa: 62, mine: 28, tree: 196, hull: 84, turret: 92, thigh: 48, shin: 56, foot: 44, wreck: 124, repair: 36, overseer: 92, hips: 74, claw: 56, tusk: 64, dozer: 100, scuttler: 64, broadside: 100, thumper: 44, thumper_gun: 48, hailstorm: 88, hailstorm_gun: 72, mite: 44, assembler: 96, assembler_gun: 84, lancer: 44, lancer_gun: 64, warlord: 100, warlord_gun: 110, pine: 196, scuttler_gun: 56, gunpost: 74, gunpost_gun: 82, worker: 56 };
 
 function stage(w, h, bright = 1.25) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });

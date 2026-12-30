@@ -12,7 +12,7 @@ func _run() -> void:
 	await wait(20)
 	var levels := OS.get_cmdline_user_args().slice(1)
 	if levels.is_empty():
-		levels = PackedStringArray(["1-5", "5-5", "10-5", "11-5", "12-5", "13-5", "14-5", "15-5", "16-5", "17-5", "18-5", "19-5", "20-5"])
+		levels = PackedStringArray(["1-5", "5-5", "10-5", "11-5", "12-5", "13-5", "14-5", "15-5", "16-5", "17-5", "18-5", "19-5", "20-5", "21-1", "21-6"])
 		await _menus()
 		await _last_brief()
 	for id in levels:
@@ -89,6 +89,13 @@ func _watch(id: String) -> void:
 		if main.state != main.State.PLAY:
 			break
 		await physics_frame
+		if w.siege and not acts.has(w.siege.stage) and w.wave > 1:      # each stage of the base
+			acts[w.siege.stage] = true
+			await wait(70)
+			await shot("%s-stage-%d" % [id, w.siege.stage + 1])
+		if w.siege and w.siege.stage == Siege.Stage.WALLS and not acts.has("wall") and w.siege._sections(w).any(func(b): return b.hp < b.full / 2):
+			acts["wall"] = true
+			await shot("%s-wall" % id)
 		if w.boss and not boss:
 			boss = true
 			await wait(30)

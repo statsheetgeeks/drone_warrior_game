@@ -11,7 +11,7 @@ const SHADE := Color(0.13, 0.08, 0.05, 0.32)
 const WALLS: Array[Color] = [Color("8d9aa0"), Color("a56a45"), Color("76878a"), Color("9a8f7c")]
 const NAMES := ["kestrel", "stinger", "hull", "turret", "thigh", "shin", "foot", "wreck", "repair", "gnat", "bulwark", "mantis", "longbow", "viper", "tree",
 	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "cobra", "boa", "mine", "overseer", "hips", "claw", "tusk", "dozer", "scuttler", "scuttler_gun", "broadside", "thumper", "thumper_gun", "hailstorm", "hailstorm_gun",
-	"mite", "assembler", "assembler_gun", "lancer", "lancer_gun", "warlord", "warlord_gun", "pine"]
+	"mite", "assembler", "assembler_gun", "lancer", "lancer_gun", "warlord", "warlord_gun", "pine", "gunpost", "gunpost_gun", "worker"]
 const TOWERS: Array[Color] = [Color("7f93a6"), Color("a4785c"), Color("66808a"), Color("8f8896")]
 const ROOFS: Array[Color] = [Color("a8503c"), Color("55708a"), Color("7a5a48"), Color("5f7d5a")]
 ## The time of day in a level is a color laid over the whole map.
@@ -529,6 +529,8 @@ func _draw_wall(i: int, look: Vector2) -> void:
 	var low := world.blocks[i].look == "container" or w.get_area() < 7000.0   # small ones are shipping containers and tanks
 	var lean := _lean(w.get_center(), look, 0.07 if low else 0.18 if tower else 0.13, 22.0 if low else 60.0 if tower else 44.0)
 	var roof := Rect2(w.position + lean, w.size).grow(1.0 if low else 4.0)
+	if world.siege:                # the others keep their color when a wall of the base falls
+		i = int(w.position.x + w.position.y) / 10
 	var paint: Color = [Color("c8612f"), Color("2f8f93"), Color("d0a33a")][i % 3] if low else TOWERS[i % 4] if tower else WALLS[i % 4]
 	var a := [w.position, Vector2(w.end.x, w.position.y), w.end, Vector2(w.position.x, w.end.y)]
 	var b := [roof.position, Vector2(roof.end.x, roof.position.y), roof.end, Vector2(roof.position.x, roof.end.y)]
@@ -598,9 +600,41 @@ func _draw_block(i: int, look: Vector2) -> void:
 		"neon": _draw_slab(w, look, 0.05, Color("1f5563"), Color("22333f"), 4)
 		"gate": _draw_slab(w, look, 0.035, Color("8a2a20"), Color("ff4a33"), 5)
 		"car": _draw_car(w, CARS[pick % 4])
+		"rampart": _draw_rampart(b, look)
 		_: _draw_wall(i, look)
 	if b.flash > 0.0:
 		draw_rect(w, Color(1, 1, 1, 0.5))
+
+
+## A wall of the base: thick plates with a yellow and black edge, and cracks where you hit it. While the turrets
+## protect it, a blue light runs along it.
+func _draw_rampart(b: World.Block, look: Vector2) -> void:
+	var w := b.rect
+	var lift := _lean(w.get_center(), look, 0.08, 24.0)
+	var roof := Rect2(w.position + lift, w.size)
+	var a := [w.position, Vector2(w.end.x, w.position.y), w.end, Vector2(w.position.x, w.end.y)]
+	for k in 4:
+		var n := (k + 1) % 4
+		if Vector2([0, 1, 0, -1][k], [-1, 0, 1, 0][k]).dot(lift) < -0.3:
+			draw_colored_polygon(PackedVector2Array([a[k], a[n], a[n] + lift, a[k] + lift]), Color("3a2a30"))
+	draw_rect(roof, Color("6d5a64"))
+	var plates := roundi(w.size.x / 46.0)
+	for i in plates:
+		var plate := Rect2(roof.position + Vector2(w.size.x * i / plates, 0), Vector2(w.size.x / plates, w.size.y)).grow(-3.0)
+		draw_rect(plate, Color("867079") if i % 2 else Color("7b6670"))
+		for y: float in [plate.position.y + 6.0, plate.end.y - 6.0]:
+			draw_circle(Vector2(plate.position.x + 6.0, y), 2.0, INK, true, -1, true)
+	for i in int(w.size.x / 12.0):
+		draw_rect(Rect2(roof.position.x + i * 12.0, roof.end.y - 7.0, 12.0, 7.0), YELLOW if i % 2 else INK)
+	var hurt := 1.0 - float(b.hp) / b.full
+	for i in int(hurt * 14.0):
+		var at := roof.position + Vector2(fmod(i * 0.618 + 0.2, 1.0) * w.size.x, w.size.y * (0.3 + 0.45 * fmod(i * 0.37, 1.0)))
+		draw_polyline(PackedVector2Array([at + Vector2(-13, -8), at, at + Vector2(5, 9), at + Vector2(16, 5)]), INK, 3.0, true)
+	if b.locked:
+		draw_rect(roof.grow(4.0), Color(CYAN, 0.14))
+		draw_rect(roof.grow(4.0), Color(CYAN, 0.75), false, 3.0)
+	elif not title:
+		_bar(Vector2(w.get_center().x - 45.0, w.end.y + 12.0), 90.0, float(b.hp) / b.full)
 
 
 ## Something long and low: a log, a hedge, a fence, or a wall of the maze
@@ -832,8 +866,11 @@ func _draw_arrows(look: Vector2) -> void:
 		draw_colored_polygon(shape, col)
 		shape.append(shape[0])
 		draw_polyline(shape, INK, 2.0, true)
+	if world.siege:
+		for at in world.siege.goals(world):
+			point.call(at, 22.0, YELLOW)
 	for r in world.robots:
-		if r.hp > 0 and not world.robot_hidden(r):
+		if r.hp > 0 and not world.robot_hidden(r) and (world.siege == null or r in world.bosses):
 			if world.level or not world.duel:
 				point.call(r.pos, 22.0, YELLOW)
 	for at in world.repairs:
@@ -912,7 +949,10 @@ func _draw_level_score() -> void:
 	var up := world.bosses.filter(func(b: Object) -> bool: return b.hp > 0)
 	for i: int in up.size():
 		bar.call(up[i], String(up[i].kind.name).to_upper(), at + Vector2(0, 34 * i), Color("ff6a4d"))
-	if up.is_empty():
+	if up.is_empty() and world.siege:
+		_text(world.siege.title().to_upper(), at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
+		_text(world.siege.left(world), at + Vector2(0, 32), 14, 0.9, HORIZONTAL_ALIGNMENT_LEFT)
+	elif up.is_empty():
 		_text("WAVE %d OF %d" % [maxi(1, world.wave), world.waves_in_all()], at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
 		var left: Array[String] = []
 		if world.foes_left() > 0:

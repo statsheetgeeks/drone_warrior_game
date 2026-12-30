@@ -182,6 +182,20 @@ const ROBOTS := {
 		"attacks": ["guns", "beam", "lob"], "sweep": 0.5, "beam": 1.5, "heat": 7, "volleys": 4, "gap": 0.18, "bullet": 230.0, "power": 5, "reach": 480.0,
 		"shells": 3, "flight": 1.5, "burst": 62.0, "shell": 17, "rage": 1.6, "tramples": true, "legs": 4, "body": 38.0, "tint": Color.WHITE,
 	},
+	# The robots of the base in the last level (siege.gd)
+	"gunpost": {
+		"art": "gunpost",
+		"gun": "gunpost_gun", "name": "Gun Post", "about": "A turret in front of the wall. Together they protect it. When one falls, a robot climbs out and takes its place.",
+		"size": 0.75, "hp": 60, "pace": 0.0, "turn": 0.0, "range": 350, "near": 350, "hold": 350, "wits": 0.45, "rest": 2.8,
+		"attacks": ["guns"], "wide": PI, "volleys": 4, "gap": 0.2, "bullet": 210.0, "power": 4, "reach": 440.0,
+		"barrels": [-7.0, 7.0], "legs": 0, "body": 24.0, "tint": Color.WHITE,
+	},
+	"worker": {
+		"art": "worker",
+		"name": "Worker", "about": "Keeps the base running. It has no gun, and it runs away from you.",
+		"size": 0.5, "hp": 22, "pace": 96.0, "turn": 4.0, "range": 230.0, "near": 0.0, "hold": 0.0, "wits": 0.4, "rest": 1.0,
+		"attacks": [], "legs": 4, "body": 15.0, "tint": Color.WHITE,
+	},
 	# The Overseer walks on two legs, and walker.gd moves it.
 	"overseer": {
 		"name": "Overseer", "title": "The walker",

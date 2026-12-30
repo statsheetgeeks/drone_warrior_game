@@ -20,7 +20,7 @@ class ArenaMap extends Control:
 	const PAINT := {
 		"tower": Color("5c7288"), "container": Color("2f8f93"), "car": Color("d8443a"), "boulder": Color("9aa190"), "log": Color("8d6641"),
 		"mesa": Color("8f4a2c"), "house": Color("a8503c"), "hedge": Color("2f5c2a"), "fence": Color("ecd0a0"), "neon": Color("35d3d6"), "gate": Color("ffb02e"),
-		"scrap": Color("8a5a3c"), "ice": Color("9cc4d8"), "pine": Color(0.45, 0.62, 0.6, 0.9),
+		"scrap": Color("8a5a3c"), "ice": Color("9cc4d8"), "rampart": Color("b0563c"), "pine": Color(0.45, 0.62, 0.6, 0.9),
 		"tree": Color(0.2, 0.42, 0.16, 0.9), "steam": Color(1, 1, 1, 0.6), "dust": Color(0.98, 0.84, 0.6, 0.6),
 	}
 	var world: World

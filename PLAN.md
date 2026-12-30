@@ -36,6 +36,8 @@ Version 1.2 adds the six robot bosses and five new arenas (Scrapyard, Harbor, Fr
 
 Version 1.3 adds levels 76 to 100: areas 16 to 20, which return to the robots' places with two robot bosses each. The Overseer is a guest in eleven of the levels before the bosses. The clumsy stand-in player should win about 6 of 10 tries in area 16, and 4 to 6 in area 20.
 
+Version 1.4 adds the end of the story, levels 101 to 106: area 21. Five levels each pair a drone boss with a robot boss, both at the same time, and the last one is an attack on the robots' base. The clumsy stand-in player should win 3 to 5 of 10 tries on the first five and 1 to 2 on the base.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

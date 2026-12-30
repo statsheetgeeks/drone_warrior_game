@@ -9,7 +9,7 @@ class_name World extends RefCounted
 ## radar shows both sides where the other one is every few seconds.
 ##
 ## A map with "waves" as well is a level of the story. It fights by the rules of a duel, but enemies come in waves,
-## robots patrol, and the boss comes last. With "boss2", a second boss joins when the first is at half health. What each kind of enemy is like is in troops.gd.
+## robots patrol, and the boss comes last. With "boss2", a second boss joins when the first is at half health, or comes at the same time from the other side if the level says "together". A level with a "base" is a siege: siege.gd has its rules. What each kind of enemy is like is in troops.gd.
 
 signal event(kind: String, at: Vector2, size: float)
 
@@ -94,10 +94,13 @@ class Block:
 	var rect := Rect2()
 	var look := ""
 	var hp := 0                     ## 0 can't be broken
+	var full := 0
 	var flash := 0.0
 	var gate := []                  ## [seconds open, seconds shut, where in that cycle it starts]
 	var shut := true
 	var warn := false
+	var strong := false             ## part of a base: only your bullets hurt it, and nothing sees or walks through it
+	var locked := false             ## the turrets of the base still protect it
 
 ## A place to hide: a circle that may drift along a loop.
 class Cover:
@@ -146,6 +149,7 @@ var roles := false                 ## attackers work together: one in front, the
 var pace := 1.0                    ## how often enemies attack: 2 is twice as often
 var _turn_wait := 0.0              ## seconds until the next turn can start
 var _light_wait := 0.0             ## the same for the smallest robots
+var siege: Siege                   ## the base in the last level, or null
 var _info: Dictionary
 var _coming: Array = []            ## enemies on their way in: [type, where, seconds left]
 var _lull := 0.0
@@ -201,6 +205,8 @@ func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 		attackers = map.get("attackers", 2)
 		roles = map.get("roles", false)
 		pace = map.get("pace", 1.0)
+		if map.has("base"):
+			siege = Siege.new(self, map.base)
 
 
 func _add_block(rect: Rect2, info := {}) -> void:
@@ -208,7 +214,10 @@ func _add_block(rect: Rect2, info := {}) -> void:
 	b.rect = rect
 	b.look = info.get("look", "")
 	b.hp = info.get("hp", 0)
+	b.full = b.hp
 	b.gate = info.get("gate", [])
+	b.strong = info.get("strong", false)
+	b.locked = b.strong
 	if b.gate.is_empty():
 		walls.append(rect)
 		blocks.append(b)
@@ -408,7 +417,7 @@ func _step_shots(dt: float) -> void:
 			if walls[i].has_point(s.pos):
 				s.gone = true
 				event.emit("chip", s.pos, 1.0)
-				if blocks[i].hp > 0:
+				if blocks[i].hp > 0 and (not blocks[i].strong or s.team == you.team):
 					_hurt_block(i, s.power)
 				break
 		if s.gone:
@@ -513,6 +522,9 @@ func _hurt_robot(r: Robot, n: int) -> void:
 		downed += 1
 		if hunter:
 			end_robot_turn(r)
+			# The Overseers of the last armies leave one, and so do the robots that take a turret's place
+			if (r is Walker and _info.get("together", false)) or (r is Guard and r.kind.art != "gunpost"):
+				_drop_repair(r.pos)
 			return
 		if r in bosses:
 			_boss_fell(r.pos)
@@ -668,6 +680,8 @@ func enemy_in_sight(c: Craft) -> bool:
 			var to := m.pos - c.pos
 			if to.length() < 260.0 and absf(angle_difference(c.aim, to.angle() + PI / 2.0)) < 0.2 and open_line(c.pos, m.pos):
 				return true
+		if siege and siege.aimed_at(self, c):
+			return true
 	return false
 
 
@@ -695,7 +709,7 @@ func open_line(a: Vector2, b: Vector2, low_too := false) -> bool:
 	var around := Rect2(a, Vector2.ZERO).expand(b).grow(1.0)
 	for i in walls.size():
 		var w := walls[i]
-		if (blocks[i].hp > 0 and not low_too) or not around.intersects(w):
+		if (blocks[i].hp > 0 and not low_too and not blocks[i].strong) or not around.intersects(w):
 			continue
 		if w.has_point(a) or w.has_point(b):
 			return false
@@ -711,6 +725,8 @@ func in_cover(at: Vector2) -> bool:
 
 func _hurt_block(i: int, n: int) -> void:
 	var b := blocks[i]
+	if b.locked:
+		return
 	b.hp -= n
 	b.flash = 0.06
 	if b.hp <= 0:
@@ -896,6 +912,9 @@ func medic_for(c: Craft) -> Craft:
 ## The next wave comes when nobody is left of the one before. The boss also waits until the robots are beaten.
 func _step_waves(dt: float) -> void:
 	_step_coming(dt)
+	if siege:
+		siege.step(self, dt)
+		return
 	if not _coming.is_empty() or enemy_drones() > 0 or hunters_left() > 0:
 		_lull = LULL
 		return
@@ -919,7 +938,31 @@ func _step_waves(dt: float) -> void:
 		event.emit("wave", you.pos, 1.0)
 	else:
 		_bring(_info.get("boss_with", {}))
-		_arrive(_info.boss, _ways_in()[0])
+		if _info.get("together", false):
+			var ends := _far_ends()
+			bring_both(ends[0], ends[1])
+		else:
+			_arrive(_info.boss, _ways_in()[0])
+
+
+## Both bosses at once
+func bring_both(a: Vector2, b: Vector2) -> void:
+	_called = true             # nobody is left to call
+	_arrive(_info.boss, a)
+	_arrive(_info.boss2, b)
+
+
+## The two doors that are farthest from each other, but neither of them right next to you
+func _far_ends() -> Array[Vector2]:
+	var best: Array[Vector2] = []
+	var most := -1.0
+	for a in doors:
+		for b in doors:
+			var apart := a.distance_to(b) - (0.0 if minf(a.distance_to(you.pos), b.distance_to(you.pos)) > 330.0 else 5000.0) + 10000.0
+			if a != b and apart > most:
+				most = apart
+				best = [a, b]
+	return best
 
 
 func _step_coming(dt: float) -> void:
@@ -963,7 +1006,7 @@ func _bring(who: Dictionary) -> void:
 	var n := 0
 	for type: String in who:
 		for i: int in int(who[type]):
-			_coming.append([type, ways[n % ways.size()], 0.05 + 0.45 * n])
+			_coming.append([type, ways[n % ways.size()], 0.05 + float(_info.get("gap", 0.45)) * n])
 			n += 1
 
 
@@ -994,6 +1037,8 @@ func _arrive(type: String, at: Vector2) -> void:
 		if bosses.is_empty():
 			boss = c
 		bosses.append(c)
+		c.full = roundi(c.full * _info.get("drone_hp", 1.0))
+		c.hp = c.full
 		event.emit("boss", c.pos, 1.0)
 
 
