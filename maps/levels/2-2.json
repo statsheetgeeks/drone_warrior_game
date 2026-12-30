@@ -1,0 +1,45 @@
+{
+	"id": "2-2",
+	"duel": true,
+	"area": "urban",
+	"name": "Loading Docks",
+	"size": [1100, 1400],
+	"start": [550, 1310],
+	"about": "Containers in every direction. A Mender keeps the Bucklers flying.",
+	"tip": "Go for the Mender first, or its friends won't stay down.",
+	"roads": [],
+	"blocks": [
+		{"at": [150, 1080, 200, 54], "look": "container"},
+		{"at": [450, 1100, 54, 140], "look": "container"},
+		{"at": [700, 1080, 220, 54], "look": "container"},
+		{"at": [180, 900, 54, 140], "look": "container"},
+		{"at": [360, 930, 180, 54], "look": "container"},
+		{"at": [680, 860, 54, 150], "look": "container"},
+		{"at": [850, 920, 160, 54], "look": "container"},
+		{"at": [420, 600, 260, 170], "look": "tower"},
+		{"at": [150, 700, 160, 54], "look": "container"},
+		{"at": [150, 560, 54, 100], "look": "container"},
+		{"at": [800, 640, 54, 170], "look": "container"},
+		{"at": [900, 600, 120, 54], "look": "container"},
+		{"at": [200, 360, 200, 54], "look": "container"},
+		{"at": [480, 300, 54, 170], "look": "container"},
+		{"at": [650, 400, 200, 54], "look": "container"},
+		{"at": [900, 280, 54, 160], "look": "container"},
+		{"at": [120, 130, 180, 120], "look": "tower"},
+		{"at": [480, 130, 220, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [620, 1000], "r": 66, "look": "steam"},
+		{"at": [330, 480], "r": 72, "look": "steam"},
+		{"at": [760, 540], "r": 60, "look": "steam"}
+	],
+	"doors": [[400, 60], [800, 60], [60, 480], [1040, 480], [60, 820], [1040, 820]],
+	"robots": [],
+	"waves": [
+		{"buckler": 2},
+		{"buckler": 1, "mender": 1},
+		{"buckler": 2, "mender": 1}
+	],
+	"attackers": 2,
+	"pace": 0.6
+}

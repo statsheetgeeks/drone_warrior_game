@@ -18,6 +18,24 @@ Version 0.3 added Lockdown, an experiment in the style of early-1980s maze shoot
 
 Version 0.5 added Face-off, the first version of Arena mode: seven small one-screen games against a computer pilot, in the style of late-1970s two-player tank and plane games. It is a prototype to find out which style of play is fun. Its look, name and fields are our own, and it should be checked again for likeness before the game is shared.
 
+Version 0.6 added the story's first 25 levels: five areas of five, each ending with a head-to-head opponent as its boss. They are all fighting levels, made to find out how the story feels.
+
+Version 0.7 made the story's enemies smarter and fairer after the first playtest: they take turns, keep their distance, warn before they fire and pause after it, and break off when they are hurt. Head-to-head is unchanged, and its difficulty is still to be discussed. A quick dash for the player was considered and left out for now.
+
+Version 0.8 sets a steady climb in difficulty, measured with a clumsy stand-in player. It should win about 7 to 8 of 10 tries in area 1, 5 to 6 in area 3, and 3 to 4 at the end of area 5. Enemies no longer glow before they fire, Bucklers push forward, and area 5 has its own drones, Cobra and Boa.
+
+**The next 25 levels** come once the first 25 feel right. Two bosses share each area. Levels 1 to 4 mix the drones of both. In level 5 the second boss joins when the first is at half health, and the first drops a repair when it falls.
+
+| Area | Bosses |
+| --- | --- |
+| 6 Red Mesa | Gnat and Bulwark |
+| 7 The Grid | Mantis and Gnat |
+| 8 Downtown | Longbow and Mantis |
+| 9 Deepwood | Bulwark and Longbow |
+| 10 Maple Street | Viper and a new final boss |
+
+The final boss is the first on land: a quick two-legged walker that turns slowly and only shoots within a quarter circle in front of its face. The levels after that mix land-based enemies with drones.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided
@@ -27,7 +45,8 @@ It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or 
 - The story mixes fighting levels, like Proving Ground, with puzzle levels that you solve with the drone.
 - The drone gets add-ons, such as hooks to move things and different weapons.
 - Head-to-head is in the spirit of the old Atari game Berzerk: arenas with their own layouts, hiding places and ways to win.
-- Proving Ground stays as the one story level while head-to-head is built.
+- The story has five areas with five levels each. Every area is one of the head-to-head arenas, its boss is one of the opponents, and its enemies copy the boss or fill the boss's gaps.
+- Proving Ground stays, as training.
 
 ## The three ways to play
 
@@ -78,7 +97,7 @@ This is the largest decision in the game, because it adds a running cost and a l
 1. **Head-to-head against computer pilots**: five opponents and five arenas. Built in 0.2.
 2. **Feel.** Play it and adjust the flying, the opponents and the difficulty until it's fun.
 3. **Add-ons**, starting with the hook, and a hangar screen to choose drones and weapons.
-4. **Puzzle levels**, with a first one built around the hook.
+4. **Puzzle levels** between the 25 fighting levels, with a first one built around the hook.
 5. **Battle royale against 11 computer pilots.**
 6. **Test with real players**, then decide about going online, starting with head-to-head because it needs only two people.
 

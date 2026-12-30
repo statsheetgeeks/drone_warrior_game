@@ -1,0 +1,94 @@
+extends "res://tests/check_duel_screens.gd"
+## Goes through the story's menus with simulated touches, then plays levels with a stand-in player and takes
+## pictures of them. Without level numbers it plays the last level of each area.
+##   godot --path . --resolution 720x1560 --script res://tests/check_story_screens.gd --fixed-fps 60 -- /folder/for/pictures 1-1 2-3
+
+func _run() -> void:
+	await process_frame
+	RenderingServer.render_loop_enabled = false
+	main = load("res://scenes/main.tscn").instantiate()
+	main.test_cutout = 30.0
+	root.add_child(main)
+	await wait(20)
+	var levels := OS.get_cmdline_user_args().slice(1)
+	if levels.is_empty():
+		levels = PackedStringArray(["1-5", "2-5", "3-5", "4-5", "5-5"])
+		await _menus()
+	for id in levels:
+		await _watch(id)
+	quit()
+
+
+func _menus() -> void:
+	await shot("1-title")
+	await tap(find_button("title", "Story").get_global_rect().get_center())
+	assert(main.state == main.State.STORY)
+	await shot("2-story")
+	await drag(Vector2(180, 650), Vector2(180, 100))
+	assert(main.state == main.State.STORY)
+	await shot("3-story-below")
+	await drag(Vector2(180, 200), Vector2(180, 740))
+	await tap(find_button("story", "1.3").get_global_rect().get_center())
+	assert(main.state == main.State.BRIEF and main.level_id == "1-3")
+	await shot("4-briefing")
+	await tap(find_button("brief", "Fight").get_global_rect().get_center())
+	assert(main.state == main.State.PLAY and main.level.id == "1-3")
+	await wait(30)
+	await shot("5-level-name")
+	await wait(200)
+	main.world.you.safe = 0.0
+	main.world._hurt(main.world.you, 9999, main.world.you.pos)
+	await wait(200)
+	assert(main.state == main.State.FAILED)
+	await shot("6-failed")
+	await tap(find_button("failed", "Try again").get_global_rect().get_center())
+	assert(main.state == main.State.PLAY and main.world.you.hp == 100)
+	main.world._win()
+	await wait(400)
+	assert(main.state == main.State.CLEARED and main.times.has("1-3"))
+	await shot("7-cleared")
+	await tap(find_button("cleared", "Next: 1.4").get_global_rect().get_center())
+	assert(main.state == main.State.BRIEF and main.level_id == "1-4")
+	main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert(main.state == main.State.STORY)
+	main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert(main.state == main.State.TITLE and main.level.is_empty())
+
+
+func _watch(id: String) -> void:
+	main.level_id = id
+	main.start_level()
+	main._fingers = [90, 91]
+	main.world.you.brain = LevelPilot.new(main.world.rng)
+	var took := 0
+	var last := 0
+	var boss := false
+	var lobbed := false
+	var hugged := false
+	for t in 60 * 150:
+		var w: World = main.world
+		if main.state != main.State.PLAY:
+			break
+		await physics_frame
+		if w.boss and not boss:
+			boss = true
+			await wait(30)
+			await shot("%s-boss" % id)
+		if not lobbed and w.lobs.any(func(l): return l.to.distance_to(w.you.pos) < 200.0):
+			lobbed = true
+			await wait(40)
+			await shot("%s-lob" % id)
+		if not hugged and w.crafts.any(func(c): return c.shield > 0.0 and c.pos.distance_to(w.you.pos) < 300.0):
+			hugged = true
+			await wait(10)
+			await shot("%s-shield" % id)
+		var foes := 0
+		for c in w.crafts:
+			foes += int(c != w.you and w.spots(w.you, c) and c.pos.distance_to(w.you.pos) < 330.0)
+		for r in w.robots:
+			foes += int(r.hp > 0 and w.spots_robot(w.you, r) and r.pos.distance_to(w.you.pos) < 330.0)
+		if foes >= mini(2, w.foes_left() + w.robots_left()) and foes > 0 and took < 3 and t - last > 400:
+			took += 1
+			last = t
+			await shot("%s-%d" % [id, took])
+	print(id, ": ", main.State.keys()[main.state], ", wave ", main.world.wave, ", health ", main.world.you.hp)

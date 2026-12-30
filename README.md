@@ -2,7 +2,29 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and the first level of the **story**. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 25 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+
+## Story
+
+Five areas with five levels each, from 1.1 to 5.5. Every fifth level ends with a boss, who is one of the head-to-head opponents. All levels are open from the start, so you can jump to any of them.
+
+| Area | Boss | Its army |
+| --- | --- | --- |
+| 1 Maple Street (suburban) | Gnat | **Midge**, a tiny copy that comes in swarms. **Hive**, a slow carrier that launches Midges. **Runner**, a quick light robot |
+| 2 Downtown (urban) | Bulwark | **Buckler**, whose front plate stops half your bullets. **Mender**, which repairs the others. **Crusher**, a heavy robot with a scatter gun |
+| 3 Deepwood (forest) | Mantis | **Nymph**, a young ambusher. **Sower**, which leaves mines. **Stalker**, a robot that hides under trees |
+| 4 Red Mesa (desert) | Longbow | **Dart**, a light sniper. **Hound**, which flies into you. **Ranger**, a walking sniper |
+| 5 The Grid (maze) | Viper | **Adder**, a young ace. **Cobra**, a heavy drone that lobs slow, wide shots over the walls. **Boa**, which hugs a friend and shields it for a while. **Warden**, the Grid's own robot |
+
+- You have 100 health, as in head-to-head, and cover and radar work the same way.
+- Enemies come in waves. A beaten wave or robot leaves a repair, worth 45 health.
+- Enemies fight in turns. Two or three attack at a time, or only one in the first levels, while the rest keep their distance or wait out of sight. A robot that has you in its sights uses up one of the turns.
+- An enemy fires a burst and then pauses to reload. Hit it during the pause. Darts and Longbow show a red beam while they aim, and a red circle marks where a Cobra's shot will land.
+- Badly hurt enemies break off to hide, or go to a Mender for repairs. From area 3 on, one attacker keeps you busy while the next comes in from the side.
+- Every enemy drone is slower than you when you fly nose first. The bosses have their own numbers here, apart from head-to-head.
+- The levels get harder from area to area. The first level after each boss eases off a little.
+- The boss comes when the waves and the robots are beaten. At half its health it calls for help.
+- **Proving Ground**, the first level that was made, is at the bottom of the story list as training.
 
 ## Head-to-head
 
@@ -89,7 +111,14 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | To change | Open |
 | --- | --- |
 | A drone's speed, hits, guns and rate of fire, or add a new drone | `scripts/drones.gd` |
-| How enemy drones think in the story | `scripts/brain.gd` |
+| Who is in a story level, its waves, layout and boss | its file in `maps/levels`, such as `2-3.json` |
+| The enemies of the story: what the briefing says, how they think, and the robots' numbers | `scripts/troops.gd` |
+| How story enemies take turns, keep their distance and break off | `scripts/raider.gd` |
+| The bosses as they are in the story | `BOSSES` in `scripts/troops.gd` |
+| How many enemies attack at once in a level, and whether they work together | `attackers` and `roles` in its file |
+| How hard a level is | `pace` in its file: above 1, enemies attack more often, and below 1, less often |
+| What Hives, Menders, Sowers and Hounds do | `scripts/crew.gd` |
+| How the red drones of Proving Ground think | `scripts/brain.gd` |
 | The head-to-head opponents: their words on the list, and how they fight | `scripts/rivals.gd` |
 | How head-to-head opponents think | `scripts/duelist.gd` |
 | How many kills win a battle | `KILLS` in `scripts/duel.gd` |
@@ -100,13 +129,14 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | The war robot | the top of `scripts/robot.gd` |
 | Buildings, robot routes, where you start, how often enemies come | `maps/proving_ground.json` |
 
-If you move a building or a block in an arena, repaint the ground too, so that its concrete pad moves with it (see `tools/art-source/render.mjs`).
+If you move a building or a block in an arena or a level, repaint the ground too, so that its concrete pad moves with it (see `tools/art-source/render.mjs`).
 
 ## How it fits together
 
 - `scripts/world.gd` holds the rules. It doesn't draw anything or know about the screen, so the same file could run on an online server later.
 - Every drone, yours or not, is a `Craft` with a team. Thumbs, a `Brain`, or later another player over the internet can work its controls. Bullets hurt anyone on another team.
 - A map with `duel` set is an arena, where drones have health and can hide. `scripts/duel.gd` keeps the score, and each round is a new `World`.
+- A map with `waves` as well is a story level. `world.gd` brings in the waves and the boss, and `scripts/story.gd` lists the areas.
 - `scripts/view.gd` draws the map, `scripts/screens.gd` the menus, and `scripts/sound.gd` plays the sounds.
 - `scripts/main.gd` connects them and handles touch, pausing and saving.
 - `scripts/lockdown` is a game of its own, with its own rules, drawing and touches. It only borrows the menus, sounds and pictures.
@@ -127,6 +157,12 @@ To check the arenas and the duel rules, and that every opponent can be beaten:
 godot --headless --path . --script res://tests/check_duel.gd
 ```
 
+To check the 25 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `runs=40` plays more runs, and `pace=1.5` tries another pace:
+
+```
+godot --headless --path . --script res://tests/check_story.gd
+```
+
 To check Lockdown's rooms and rules, and that a stand-in player gets a fair game:
 
 ```
@@ -144,6 +180,7 @@ To play the real game with simulated thumbs and save pictures of it:
 ```
 godot --path . --resolution 720x1560 --script res://tests/check_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_duel_screens.gd -- /folder/for/pictures
+godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_story_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_lockdown_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_faceoff_screens.gd -- /folder/for/pictures
 ```

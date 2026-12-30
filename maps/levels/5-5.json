@@ -1,0 +1,57 @@
+{
+	"id": "5-5",
+	"duel": true,
+	"area": "maze",
+	"name": "Viper's Den",
+	"size": [1200, 1500],
+	"start": [675, 1425],
+	"about": "The last room. Viper has watched you since Maple Street.",
+	"tip": "No tricks left. Outfly it.",
+	"neon": "ff4a33",
+	"roads": [],
+	"blocks": [
+		{"at": [139, 439, 22, 172], "look": "neon"},
+		{"at": [139, 1039, 22, 172], "look": "neon"},
+		{"at": [289, 739, 22, 172], "look": "neon"},
+		{"at": [739, 1339, 22, 161], "look": "neon"},
+		{"at": [889, 0, 22, 161], "look": "neon"},
+		{"at": [889, 589, 22, 322], "look": "neon"},
+		{"at": [1039, 139, 22, 172], "look": "neon"},
+		{"at": [1039, 739, 22, 172], "look": "neon"},
+		{"at": [139, 139, 172, 22], "look": "neon"},
+		{"at": [439, 139, 172, 22], "look": "neon"},
+		{"at": [1039, 439, 161, 22], "look": "neon"},
+		{"at": [139, 589, 322, 22], "look": "neon"},
+		{"at": [889, 589, 172, 22], "look": "neon"},
+		{"at": [289, 739, 172, 22], "look": "neon"},
+		{"at": [439, 889, 172, 22], "look": "neon"},
+		{"at": [1039, 1039, 161, 22], "look": "neon"},
+		{"at": [139, 1189, 322, 22], "look": "neon"},
+		{"at": [589, 1189, 172, 22], "look": "neon"},
+		{"at": [889, 1189, 172, 22], "look": "neon"},
+		{"at": [1039, 11, 22, 128], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [1061, 1339, 128, 22], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [439, 11, 22, 128], "look": "gate", "gate": [5, 4, 2.25]},
+		{"at": [161, 889, 128, 22], "look": "gate", "gate": [5, 4, 6.75]},
+		{"at": [520, 300, 160, 120], "look": "tower"},
+		{"at": [300, 1020, 120, 54], "look": "container"},
+		{"at": [780, 1020, 120, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [270, 380], "r": 64, "look": "steam"},
+		{"at": [930, 380], "r": 64, "look": "steam"}
+	],
+	"doors": [[75, 75], [1125, 75], [525, 225], [75, 825], [1125, 675]],
+	"robots": [
+		{"kind": "warden", "route": [[75, 675], [75, 975], [1125, 975], [1125, 825], [1125, 975], [75, 975]]}
+	],
+	"waves": [
+		{"adder": 2},
+		{"cobra": 1, "boa": 1}
+	],
+	"boss": "viper",
+	"calls": {"adder": 1},
+	"attackers": 2,
+	"roles": true,
+	"pace": 0.5
+}

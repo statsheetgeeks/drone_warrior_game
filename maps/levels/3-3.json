@@ -1,0 +1,50 @@
+{
+	"id": "3-3",
+	"duel": true,
+	"area": "forest",
+	"name": "River Crossing",
+	"size": [1200, 1440],
+	"start": [600, 1350],
+	"about": "A river cuts the wood in two. A Stalker keeps the crossing from under a tree.",
+	"tip": "Nobody can hide over the water, and neither can you.",
+	"roads": [[0, 700, 1200, 110]],
+	"blocks": [
+		{"at": [140, 1080, 110, 90], "look": "boulder"},
+		{"at": [380, 1140, 190, 34], "look": "log"},
+		{"at": [860, 1060, 110, 90], "look": "boulder"},
+		{"at": [660, 980, 34, 150], "look": "log"},
+		{"at": [300, 900, 90, 80], "look": "boulder"},
+		{"at": [930, 880, 90, 80], "look": "boulder"},
+		{"at": [220, 480, 110, 90], "look": "boulder"},
+		{"at": [470, 420, 190, 34], "look": "log"},
+		{"at": [850, 470, 110, 90], "look": "boulder"},
+		{"at": [720, 240, 34, 150], "look": "log"},
+		{"at": [420, 220, 100, 86], "look": "boulder"},
+		{"at": [1000, 250, 90, 80], "look": "boulder"}
+	],
+	"covers": [
+		{"at": [260, 1010], "r": 86, "look": "tree"},
+		{"at": [500, 980], "r": 84, "look": "tree"},
+		{"at": [800, 950], "r": 90, "look": "tree"},
+		{"at": [1060, 1050], "r": 80, "look": "tree"},
+		{"at": [380, 560], "r": 84, "look": "tree"},
+		{"at": [640, 520], "r": 92, "look": "tree"},
+		{"at": [1000, 560], "r": 84, "look": "tree"},
+		{"at": [130, 380], "r": 80, "look": "tree"},
+		{"at": [560, 300], "r": 80, "look": "tree"},
+		{"at": [870, 330], "r": 86, "look": "tree"},
+		{"at": [260, 170], "r": 74, "look": "tree"}
+	],
+	"doors": [[600, 60], [60, 250], [1140, 400], [60, 740], [1140, 740]],
+	"robots": [
+		{"kind": "stalker", "route": [[640, 520], [380, 560]]}
+	],
+	"waves": [
+		{"nymph": 3},
+		{"nymph": 2, "sower": 1},
+		{"nymph": 4}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.2
+}

@@ -6,7 +6,7 @@ const MAP := "res://maps/proving_ground.json"
 const THUMB := 46.0             ## how far a thumb slides for full speed
 const TICK := 1.0 / 60.0
 
-enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, LOCKDOWN, FACEOFF }
+enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, LOCKDOWN, FACEOFF, STORY, BRIEF, CLEARED, FAILED }
 const COUNTDOWN := 2.4          ## seconds before each round of a duel
 const AFTER := 2.2              ## seconds after a kill before the next round
 
@@ -16,6 +16,9 @@ var map: Dictionary
 var duel: Duel                  ## the head-to-head battle being fought, or null in the story
 var rival := "gnat"             ## the opponent picked last
 var arena := "urban"
+var level_id := ""              ## the story level that was picked last
+var level := {}                 ## the story level being played, or empty
+var times := {}                 ## your best time in each story level that you have beaten
 var records := {}               ## battles won and lost against each opponent
 var _intro := 0.0
 var best := 0.0                 ## your best time in seconds, or 0 for none yet
@@ -28,6 +31,7 @@ var _downed := 0
 var _hits := 0
 var _freeze := 0.0
 var _ending := 0.0
+var _say := 0.0                 ## seconds left of the big words in a level
 var _told := {}
 var lockdown: Node2D = preload("res://scripts/lockdown/mode.gd").new()   ## runs on its own while it is open
 var faceoff: Node2D = preload("res://scripts/faceoff/mode.gd").new()   ## Arena mode, which also runs on its own
@@ -47,6 +51,9 @@ func _ready() -> void:
 		sound_on = cfg.get_value("settings", "sound", true)
 		for r in Rivals.LIST:
 			records[r.id] = cfg.get_value("duels", r.id, [0, 0])
+		for id in Story.ids():
+			if cfg.has_section_key("story", id):
+				times[id] = cfg.get_value("story", id)
 	sound.set_on(sound_on)
 	screens.build(sound_on)
 	screens.play.connect(func() -> void: start())
@@ -57,6 +64,8 @@ func _ready() -> void:
 	screens.over.connect(func() -> void:
 		if duel:
 			start_duel()
+		elif level:
+			start_level()
 		else:
 			start())
 	screens.pick_rival.connect(_pick_rival)
@@ -80,7 +89,12 @@ func _ready() -> void:
 	screens.faceoff.connect(func() -> void:
 		_show(State.FACEOFF)
 		faceoff.open())
+	screens.story.connect(open_story)
+	screens.level_picked.connect(open_brief)
+	screens.fight.connect(func() -> void: start_level())
+	screens.next_level.connect(func() -> void: open_brief(Story.after(level_id)))
 	screens.show_records(records)
+	screens.show_story(times)
 	screens.sound_toggled.connect(func() -> void:
 		sound_on = not sound_on
 		sound.set_on(sound_on)
@@ -107,6 +121,7 @@ func start(broken: Array = []) -> void:
 
 func _make_world(broken: Array) -> void:
 	duel = null
+	level = {}
 	view.setup(map)
 	_enter(World.new(map, broken))
 
@@ -123,9 +138,93 @@ func _enter(w: World) -> void:
 	view.jump()
 
 
+# ---- The levels of the story
+
+func open_story() -> void:
+	if level:
+		_make_world([])
+	screens.show_story(times)
+	_show(State.STORY)
+
+
+func open_brief(id: String) -> void:
+	level_id = id
+	screens.fill_brief(id, Story.load_level(id), times.get(id, 0.0))
+	_show(State.BRIEF)
+
+
+func start_level() -> void:
+	duel = null
+	level = Story.load_level(level_id)
+	view.setup(level)
+	_enter(World.new(level))
+	_intro = COUNTDOWN
+	_say = 0.0
+	_show(State.PLAY)
+
+
+## The name of the level, before anything moves
+func _introduce() -> bool:
+	if _intro <= 0.0:
+		return false
+	_intro -= TICK
+	view.banner = "%s  %s" % [Story.label(level_id), level.name] if _intro > 0.0 else ""
+	view.banner_small = Story.area_of(level_id).name if _intro > 0.0 else ""
+	return _intro > 0.0
+
+
+## Big words that go away after a moment
+func _announce(big: String, small := "") -> void:
+	view.banner = big
+	view.banner_small = small
+	_say = 1.8
+
+
+func _step_level() -> void:
+	if _say > 0.0:
+		_say -= TICK
+		if _say <= 0.0:
+			view.banner = ""
+	if not world.won and not world.lost:
+		_level_hints()
+		return
+	if _ending == 0.0:
+		_say = 0.0
+		view.banner = "Drone down" if world.lost else "%s is down!" % Drones.KINDS[level.boss].name if level.has("boss") else "Level clear!"
+		view.banner_small = ""
+	_ending += TICK
+	if _ending < AFTER:
+		return
+	if world.won:
+		if not times.has(level_id) or world.time < times[level_id]:
+			times[level_id] = world.time
+			_save()
+		screens.fill_cleared(level_id, level, world.time, times[level_id], world.downed)
+		_show(State.CLEARED)
+	else:
+		screens.fill_failed(level, world.wave, world.waves_in_all())
+		_show(State.FAILED)
+
+
+func _level_hints() -> void:
+	if world.time > 0.4:
+		_tell("duel", "Arrow keys fly. Hold Space to aim at the nearest enemy." if not _touch() else "Left thumb flies. Right thumb aims.")
+	if world.foes_left() == 0 and world.robots_left() > 0 and world.wave >= world.waves.size():
+		_tell("find", "Now the robots. Follow a yellow arrow, and shoot the vents at the back.")
+	if world.you.hp < 60 and not world.repairs.is_empty():
+		_tell("repair", "Green arrows point to repairs.")
+	if world.you.covered:
+		_tell("cover", "You're hidden here until you fire. Your guns wait for your right thumb.")
+	if not world.lobs.is_empty():
+		_tell("lob", "A Cobra's shot lands in the red circle. Get out of it.")
+	if not world.mines.is_empty():
+		_tell("mine", "A blinking red light is a mine. Shoot it, or fly around.")
+
+
 # ---- Head-to-head
 
 func start_duel() -> void:
+	level = {}
 	duel = Duel.new(rival, Duel.load_arena(arena))
 	view.setup(duel.arena)
 	_next_round()
@@ -177,7 +276,7 @@ func _pick_rival() -> void:
 
 ## Behind the title is always the story map.
 func _go_home() -> void:
-	if duel:
+	if duel or level:
 		_make_world([])
 	_show(State.TITLE)
 
@@ -186,6 +285,9 @@ func _physics_process(_dt: float) -> void:
 	if state != State.PLAY:
 		return
 	if duel and _count_down():
+		view.step(TICK)
+		return
+	if level and _introduce():
 		view.step(TICK)
 		return
 	if _freeze > 0.0:
@@ -208,6 +310,9 @@ func _physics_process(_dt: float) -> void:
 		_duel_hints()
 		if world.won or world.lost:
 			_end_round()
+		return
+	if level:
+		_step_level()
 		return
 	if world.time > 0.4:
 		_tell("fly", "Arrow keys fly. Hold Space to face the nearest enemy." if not _touch() else "Left thumb flies. Right thumb aims.")
@@ -254,16 +359,25 @@ func _on_event(kind: String, at: Vector2, size: float) -> void:
 		"repair", "won": sound.play("good")
 		"smash": sound.play("boom", far)
 		"gate": sound.play("step", far)
+		"wave":
+			if world.wave > 1:
+				_announce("Wave %d" % world.wave)
+		"boss":
+			sound.play("warn")
+			_announce(world.boss.kind.name, Rivals.find(level.boss).title)
+		"calls": _tell("calls", "%s called for help!" % world.boss.kind.name)
 		"aim": sound.play("warn", far)
+		"rush": sound.play("warn", far)
 	match kind:
 		"hurt":
 			Input.vibrate_handheld(40)
-			if not calm and not duel:
+			if not calm and not world.duel:
 				_freeze = 0.06
 		"aim": _tell("beam", "Red beams mean it's about to fire. Slide sideways, or get behind something.")
+		"hug": _tell("hug", "A Boa is shielding its friend. Shoot the Boa, or wait until the shield fades.")
 		"lock": _tell("lock", "The radar is locked on. Nobody can hide now.")
 		"hit":
-			if world.robots.any(func(r: Robot) -> bool: return r.hp > 0 and r.hp < Robot.HP - 25):
+			if not level and world.robots.any(func(r: Robot) -> bool: return r.hp > 0 and r.hp < Robot.HP - 25):
 				_tell("vents", "Get behind it. The glowing vents take double damage.")
 
 
@@ -332,10 +446,13 @@ func _toward_nearest() -> Vector2:
 	if duel:   # the keys can't find a drone that you couldn't
 		return (world.you.known - world.you.pos).normalized() if world.you.known_age < 1.5 else Vector2.ZERO
 	var way := Vector2.ZERO
-	var spots := world.robots.filter(func(r: Robot) -> bool: return r.hp > 0).map(func(r: Robot) -> Vector2: return r.pos)
+	var spots := world.robots.filter(func(r: Robot) -> bool: return r.hp > 0 and not world.robot_hidden(r)).map(func(r: Robot) -> Vector2: return r.pos)
 	var foe := world.nearest_enemy(world.you.pos, world.you.team)
-	if foe:
+	if foe and not level:
 		spots.append(foe.pos)
+	for c in world.crafts:
+		if level and c != world.you and world.spots(world.you, c):
+			spots.append(c.pos)
 	for at: Vector2 in spots:
 		var to := at - world.you.pos
 		if way == Vector2.ZERO or to.length() < way.length():
@@ -371,7 +488,9 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:   # Android's back button or swipe
 			if state == State.TITLE:
 				get_tree().quit()
-			elif state in [State.LOST, State.WON, State.RIVALS, State.RESULT]:
+			elif state in [State.BRIEF, State.CLEARED, State.FAILED]:
+				open_story()
+			elif state in [State.LOST, State.WON, State.RIVALS, State.RESULT, State.STORY]:
 				_go_home()
 			elif state == State.ARENAS:
 				_show(State.RIVALS)
@@ -398,4 +517,6 @@ func _save() -> void:
 	cfg.set_value("settings", "sound", sound_on)
 	for id: String in records:
 		cfg.set_value("duels", id, records[id])
+	for id: String in times:
+		cfg.set_value("story", id, times[id])
 	cfg.save(SAVE)

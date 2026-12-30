@@ -25,10 +25,10 @@ class ArenaMap extends Control:
 	var world: World
 	var ground: Texture2D
 
-	func _init(map: Dictionary) -> void:
+	func _init(map: Dictionary, wide := 90.0) -> void:
 		world = World.new(map, [], 1)
-		ground = load("res://art/arenas/%s.webp" % map.id)
-		custom_minimum_size = Vector2(90, 90.0 * world.size.y / world.size.x)
+		ground = load("res://art/%s/%s.webp" % ["levels" if world.level else "arenas", map.id])
+		custom_minimum_size = Vector2(wide, wide * world.size.y / world.size.x)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		clip_contents = true
@@ -41,3 +41,21 @@ class ArenaMap extends Control:
 			draw_rect(b.rect.grow(4.0), PAINT[b.look])
 		for c in world.covers:
 			draw_circle(c.pos, c.r, PAINT[c.look])
+
+
+## A drone, or a robot put together from its body and its guns
+class Portrait extends Control:
+	var id := ""
+
+	func _init(what: String, wide := 54.0) -> void:
+		id = what
+		custom_minimum_size = Vector2(wide, wide)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var robot := Troops.ROBOTS.has(id)
+		for part: String in (["hull", "turret"] if robot else [id]):
+			var pic: Texture2D = load("res://art/sprites/%s.png" % part)
+			var n := pic.get_size() * size.x / (330.0 if robot else maxf(pic.get_width(), pic.get_height()))
+			draw_texture_rect(pic, Rect2((size - n) / 2.0, n), false, Troops.ROBOTS[id].tint if robot else Color.WHITE)

@@ -1,0 +1,44 @@
+{
+	"id": "3-2",
+	"duel": true,
+	"area": "forest",
+	"name": "Old Quarry",
+	"size": [1100, 1400],
+	"start": [550, 1310],
+	"about": "Boulders and open ground, where a Sower has been busy.",
+	"tip": "Red lights on the ground are mines. Three bullets clear one.",
+	"roads": [],
+	"blocks": [
+		{"at": [200, 1090, 130, 110], "look": "boulder"},
+		{"at": [480, 1040, 150, 110], "look": "boulder"},
+		{"at": [800, 1100, 130, 110], "look": "boulder"},
+		{"at": [120, 820, 120, 110], "look": "boulder"},
+		{"at": [360, 790, 110, 100], "look": "boulder"},
+		{"at": [690, 800, 140, 110], "look": "boulder"},
+		{"at": [930, 760, 100, 100], "look": "boulder"},
+		{"at": [480, 560, 170, 130], "look": "boulder"},
+		{"at": [200, 520, 110, 100], "look": "boulder"},
+		{"at": [830, 500, 120, 110], "look": "boulder"},
+		{"at": [340, 280, 140, 110], "look": "boulder"},
+		{"at": [660, 260, 130, 110], "look": "boulder"},
+		{"at": [120, 240, 90, 90], "look": "boulder"},
+		{"at": [920, 240, 90, 90], "look": "boulder"}
+	],
+	"covers": [
+		{"at": [380, 960], "r": 72, "look": "tree"},
+		{"at": [930, 980], "r": 72, "look": "tree"},
+		{"at": [280, 680], "r": 74, "look": "tree"},
+		{"at": [760, 660], "r": 74, "look": "tree"},
+		{"at": [550, 420], "r": 80, "look": "tree"}
+	],
+	"doors": [[550, 60], [60, 420], [1040, 420], [60, 1000], [1040, 680]],
+	"robots": [],
+	"waves": [
+		{"nymph": 3},
+		{"sower": 2, "nymph": 1},
+		{"nymph": 4, "sower": 1}
+	],
+	"attackers": 2,
+	"roles": true,
+	"pace": 1.2
+}

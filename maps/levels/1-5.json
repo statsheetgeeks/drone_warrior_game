@@ -1,0 +1,46 @@
+{
+	"id": "1-5",
+	"duel": true,
+	"area": "suburb",
+	"name": "The Nest",
+	"size": [1200, 1500],
+	"start": [600, 1400],
+	"about": "The end of Maple Street, at night. This is where they all come from.",
+	"tip": "Gnat is fast but thin. Fight it where it has no room to circle.",
+	"light": "night",
+	"roads": [[0, 600, 1200, 130]],
+	"blocks": [
+		{"at": [140, 1130, 190, 130], "look": "house"},
+		{"at": [870, 1130, 190, 130], "look": "house"},
+		{"at": [120, 760, 170, 150], "look": "house"},
+		{"at": [910, 760, 170, 150], "look": "house"},
+		{"at": [140, 330, 190, 140], "look": "house"},
+		{"at": [870, 330, 190, 140], "look": "house"},
+		{"at": [420, 1080, 360, 12], "look": "fence", "hp": 20},
+		{"at": [400, 300, 12, 220], "look": "fence", "hp": 20},
+		{"at": [788, 300, 12, 220], "look": "fence", "hp": 20},
+		{"at": [480, 250, 240, 30], "look": "hedge"},
+		{"at": [430, 640, 66, 34], "look": "car", "hp": 26},
+		{"at": [700, 680, 66, 34], "look": "car", "hp": 26},
+		{"at": [570, 860, 34, 62], "look": "car", "hp": 26},
+		{"at": [420, 960, 120, 30], "look": "hedge"},
+		{"at": [660, 960, 120, 30], "look": "hedge"}
+	],
+	"covers": [
+		{"at": [400, 870], "r": 64, "look": "tree"},
+		{"at": [800, 870], "r": 64, "look": "tree"},
+		{"at": [600, 430], "r": 78, "look": "tree"},
+		{"at": [90, 620], "r": 60, "look": "tree"},
+		{"at": [1110, 620], "r": 60, "look": "tree"}
+	],
+	"doors": [[600, 70], [60, 220], [1140, 220], [60, 1030], [1140, 1030]],
+	"robots": [],
+	"waves": [
+		{"midge": 4},
+		{"hive": 1, "midge": 2}
+	],
+	"boss": "gnat",
+	"calls": {"midge": 2},
+	"attackers": 2,
+	"pace": 0.5
+}

@@ -1,6 +1,7 @@
 class_name Robot extends RefCounted
 ## A walking war robot. It patrols a route, stops when it sees an enemy, shows red beams while it takes aim,
 ## then fires a burst. Hits on the glowing vents at its back count double.
+## The constants are the war robot of Proving Ground. The robots of the story levels change some of them (troops.gd).
 
 const HP := 220
 const RADIUS := 34.0
@@ -20,6 +21,12 @@ class Leg:
 	var to := Vector2.ZERO
 	var swing := 1.0           ## 0 to 1 while it steps, 1 when it stands
 
+var kind := {}
+var size := 1.0
+var radius := RADIUS
+var full := HP                 ## its health when it is whole
+var aim_time := AIM_TIME
+var loud := 0.0                ## seconds left during which cover doesn't hide it
 var pos := Vector2.ZERO
 var heading := 0.0             ## 0 is up the map, clockwise
 var guns := 0.0                ## where the guns point
@@ -31,27 +38,36 @@ var next := 1
 var aiming := 0.0              ## seconds of taking aim left
 var volleys := 0               ## volleys left in this burst
 var cool := 1.0
+var busy := false              ## it has an enemy in its sights
 var awake := false             ## it has been attacked, or has seen you
 var legs: Array[Leg] = []
 
 
-func _init(path: Array[Vector2]) -> void:
+func _init(path: Array[Vector2], what := {}) -> void:
+	kind = what
+	size = kind.get("size", 1.0)
+	radius = RADIUS * size
+	full = kind.get("hp", HP)
+	hp = full
+	aim_time = kind.get("aim", AIM_TIME)
 	route = path
 	pos = path[0]
 	heading = (path[1] - pos).angle() + PI / 2.0
 	guns = heading
 	for f in FEET:
 		var l := Leg.new()
-		l.foot = pos + f.rotated(heading)
+		l.foot = pos + f.rotated(heading) * size
 		legs.append(l)
 
 
 func step(world: World, dt: float) -> void:
 	flash = maxf(0.0, flash - dt)
 	cool -= dt
+	loud -= dt
 	var prey := world.nearest_enemy(pos, team)
-	if prey and (prey.pos.distance_to(pos) > RANGE or not world.can_see(pos, prey.pos)):
+	if prey and (prey.pos.distance_to(pos) > kind.get("range", RANGE) or not _sees(world, prey)):
 		prey = null
+	busy = prey != null
 	var walk := true
 	if aiming > 0.0:
 		walk = false
@@ -59,21 +75,24 @@ func step(world: World, dt: float) -> void:
 		if prey and aiming > 0.35:   # the last moment is locked, so that a quick slide gets out of the way
 			_turn_guns(prey.pos, dt * 0.6)
 		if aiming <= 0.0:
-			volleys = VOLLEYS
+			volleys = kind.get("volleys", VOLLEYS)
 			cool = 0.0
 	elif volleys > 0:
 		walk = false
 		if cool <= 0.0:
 			volleys -= 1
-			cool = 0.17 if volleys else REST
+			cool = 0.17 if volleys else kind.get("rest", REST)
+			loud = World.LOUD
 			for side: float in [-14.5, 14.5]:
-				world.shoot(pos + Vector2(side, -40).rotated(guns), guns, BULLET, team, "robot")
+				for fan: float in kind.get("fan", [0.0]):
+					world.shoot(pos + Vector2(side, -40).rotated(guns) * size, guns + fan, kind.get("bullet", BULLET), team, "robot", kind.get("power", 1), kind.get("reach", 0.0))
 			world.event.emit("cannon", pos + Vector2(0, -40).rotated(guns), 1.0)
 	elif prey:
 		if not awake:
 			world.wake(self)
 		if _turn_guns(prey.pos, dt) < 0.12 and cool <= 0.0:
-			aiming = AIM_TIME
+			aiming = aim_time
+			loud = World.LOUD
 			world.event.emit("aim", pos, 1.0)
 	else:
 		guns = rotate_toward(guns, heading, TURRET * 0.5 * dt)
@@ -83,11 +102,17 @@ func step(world: World, dt: float) -> void:
 		var face := to.angle() + PI / 2.0
 		heading = rotate_toward(heading, face, 0.7 * dt)
 		if absf(angle_difference(heading, face)) < 0.3:
-			speed = to.normalized() * PACE
+			speed = to.normalized() * kind.get("pace", PACE)
 			pos += speed * dt
 		if to.length() < 4.0:
 			next = (next + 1) % route.size()
 	_walk(world, speed, dt)
+
+
+func _sees(world: World, prey: World.Craft) -> bool:
+	if not world.level:
+		return world.can_see(pos, prey.pos)
+	return world.open_line(pos, prey.pos) and (not world.hidden(prey) or prey.pos.distance_to(pos) < World.CLOSE)
 
 
 func _turn_guns(at: Vector2, dt: float) -> float:
@@ -100,7 +125,7 @@ func _turn_guns(at: Vector2, dt: float) -> float:
 func _walk(world: World, speed: Vector2, dt: float) -> void:
 	for i in 4:
 		var l := legs[i]
-		var home := pos + FEET[i].rotated(heading)
+		var home := pos + FEET[i].rotated(heading) * size
 		if l.swing < 1.0:
 			l.swing = minf(1.0, l.swing + dt / 0.32)
 			l.foot = l.from.lerp(l.to, smoothstep(0.0, 1.0, l.swing))

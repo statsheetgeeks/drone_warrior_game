@@ -1,0 +1,35 @@
+{
+	"id": "4-1",
+	"duel": true,
+	"area": "desert",
+	"name": "Dry Wash",
+	"size": [1100, 1440],
+	"start": [550, 1350],
+	"about": "An old river bed with rocks on both sides. Red beams reach a long way here.",
+	"tip": "A beam needs a second to fire. Move when it turns bright.",
+	"roads": [],
+	"blocks": [
+		{"at": [170, 1060, 170, 120], "look": "mesa"},
+		{"at": [760, 1040, 170, 130], "look": "mesa"},
+		{"at": [480, 860, 140, 100], "look": "mesa"},
+		{"at": [140, 740, 140, 120], "look": "mesa"},
+		{"at": [820, 700, 140, 120], "look": "mesa"},
+		{"at": [470, 560, 150, 110], "look": "mesa"},
+		{"at": [200, 360, 160, 120], "look": "mesa"},
+		{"at": [740, 340, 160, 120], "look": "mesa"},
+		{"at": [480, 240, 130, 80], "look": "mesa"}
+	],
+	"covers": [
+		{"at": [300, 620], "r": 110, "look": "dust", "path": [[300, 300], [800, 300], [800, 900], [300, 900], [300, 620]], "pace": 38}
+	],
+	"doors": [[550, 60], [60, 300], [1040, 300], [60, 960], [1040, 920]],
+	"robots": [],
+	"waves": [
+		{"dart": 2, "hound": 3},
+		{"hound": 4, "dart": 3},
+		{"dart": 4, "hound": 3}
+	],
+	"attackers": 3,
+	"roles": true,
+	"pace": 1.3
+}

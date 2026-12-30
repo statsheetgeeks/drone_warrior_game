@@ -1,0 +1,69 @@
+class_name Story extends RefCounted
+## The story: five areas with five levels each. The last level of an area ends with its boss, who is one of the
+## head-to-head opponents. Every level is a file in maps/levels, named by its area and its number.
+
+const AREAS: Array[Dictionary] = [
+	{"name": "Maple Street", "kind": "Suburban", "boss": "gnat"},
+	{"name": "Downtown", "kind": "Urban", "boss": "bulwark"},
+	{"name": "Deepwood", "kind": "Forest", "boss": "mantis"},
+	{"name": "Red Mesa", "kind": "Desert", "boss": "longbow"},
+	{"name": "The Grid", "kind": "Maze", "boss": "viper"},
+]
+const LEVELS := 5              ## in each area
+
+
+static func load_level(id: String) -> Dictionary:
+	return World.load_map("res://maps/levels/%s.json" % id)
+
+
+static func ids() -> Array[String]:
+	var out: Array[String] = []
+	for a in AREAS.size():
+		for n in LEVELS:
+			out.append("%d-%d" % [a + 1, n + 1])
+	return out
+
+
+## The level after this one, or "" after the last
+static func after(id: String) -> String:
+	var all := ids()
+	var i := all.find(id) + 1
+	return all[i] if i < all.size() else ""
+
+
+static func area_of(id: String) -> Dictionary:
+	return AREAS[int(id.get_slice("-", 0)) - 1]
+
+
+## How a level is written on the screen: 1.1
+static func label(id: String) -> String:
+	return id.replace("-", ".")
+
+
+## Every kind of enemy in a level, robots first and the boss last
+static func enemies(level: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var add := func(id: String) -> void:
+		if id not in out:
+			out.append(id)
+	for r: Dictionary in level.robots:
+		add.call(r.kind)
+	for w: Dictionary in level.waves:
+		for id: String in w:
+			add.call(id)
+	for id: String in level.get("calls", {}):
+		add.call(id)
+	if level.has("boss"):
+		out.erase(level.boss)
+		out.append(level.boss)
+	return out
+
+
+## Whether a level brings an enemy that no level before it had
+static func is_new(enemy: String, id: String) -> bool:
+	for before in ids():
+		if before == id:
+			return true
+		if enemy in enemies(load_level(before)):
+			return false
+	return true

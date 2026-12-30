@@ -9,9 +9,12 @@ const CYAN := Color("35d3d6")
 const INK := Color("151d24")
 const SHADE := Color(0.13, 0.08, 0.05, 0.32)
 const WALLS: Array[Color] = [Color("8d9aa0"), Color("a56a45"), Color("76878a"), Color("9a8f7c")]
-const NAMES := ["kestrel", "stinger", "hull", "turret", "thigh", "shin", "foot", "wreck", "repair", "gnat", "bulwark", "mantis", "longbow", "viper", "tree"]
+const NAMES := ["kestrel", "stinger", "hull", "turret", "thigh", "shin", "foot", "wreck", "repair", "gnat", "bulwark", "mantis", "longbow", "viper", "tree",
+	"midge", "hive", "buckler", "mender", "nymph", "sower", "dart", "hound", "adder", "cobra", "boa", "mine"]
 const TOWERS: Array[Color] = [Color("7f93a6"), Color("a4785c"), Color("66808a"), Color("8f8896")]
 const ROOFS: Array[Color] = [Color("a8503c"), Color("55708a"), Color("7a5a48"), Color("5f7d5a")]
+## The time of day in a level is a color laid over the whole map.
+const LIGHT := {"dusk": Color(0.85, 0.3, 0.12, 0.17), "night": Color(0.03, 0.05, 0.2, 0.42)}
 const CARS: Array[Color] = [Color("d8443a"), Color("3d7fc4"), Color("e9e4d8"), Color("e0a52c")]
 
 class Fx:
@@ -37,6 +40,7 @@ var cam := Vector2.ZERO        ## the map position of the screen's top left corn
 var fx: Array[Fx] = []
 var _art := {}
 var _ground: Array[Texture2D] = []
+var _neon := CYAN              ## the color of the walls in the Grid
 var _map: Dictionary
 var _shake := 0.0
 var _hint := ""
@@ -53,7 +57,11 @@ func setup(map: Dictionary) -> void:
 		for n: String in NAMES:
 			_art[n] = load("res://art/sprites/%s.png" % n)
 	_ground.clear()
-	if map.get("duel", false):
+	_neon = Color(map.get("neon", "35d3d6"))
+	if map.has("waves"):
+		_ground.append(load("res://art/levels/%s.webp" % map.id))
+		zoom = 0.8
+	elif map.get("duel", false):
 		_ground.append(load("res://art/arenas/%s.webp" % map.id))
 		zoom = 0.8
 	else:
@@ -193,13 +201,16 @@ func _draw() -> void:
 	for g in world.gates:
 		_draw_gate(g)
 	for w in world.wrecks:
-		_put("wreck", w.pos, w.ang)
+		_put("wreck", w.pos, w.ang, Color.WHITE, Vector2.ONE * w.get("size", 1.0))
+	for m in world.mines:
+		_put("mine", m.pos + Vector2(3, 5), 0.0, SHADE)
+		_put("mine", m.pos, 0.0, Color(1, 1, 1, clampf(m.age * 3.0, 0.3, 1.0)))
 	for at in world.repairs:
 		var bob := 1.05 + 0.06 * sin(Time.get_ticks_msec() / 180.0)
 		_put("repair", at + Vector2(7, 11), 0.0, SHADE, Vector2(bob, bob))
 		_put("repair", at, 0.0, Color.WHITE, Vector2(bob, bob))
 	for r in world.robots:
-		if r.hp > 0 and sight.has_point(r.pos):
+		if r.hp > 0 and sight.has_point(r.pos) and _robot_shown(r):
 			_draw_robot(r)
 	if not title:
 		for c in world.crafts:
@@ -210,6 +221,12 @@ func _draw() -> void:
 			if c.hp > 0 and _shown(c):
 				if c.charge > 0.0:
 					_draw_beam(c)
+				if c.rush:
+					_draw_rush(c)
+				if c.mending:
+					_draw_mending(c)
+				if c.shield > 0.0:
+					_draw_shield(c)
 				_draw_craft(c)
 	for i in world.walls.size():
 		if world.walls[i].grow(60.0).intersects(sight):
@@ -218,11 +235,23 @@ func _draw() -> void:
 		if Rect2(v.pos, Vector2.ZERO).grow(v.r * 1.3).intersects(sight):
 			_draw_cover(v, look)
 	_plain()
+	for m in world.mines:   # the lights shine through the leaves, so that no mine is unfair
+		if m.age > World.MINE_ARM and fmod(m.age, 0.7) < 0.35:
+			draw_circle(m.pos, 9.0, Color(RED, 0.35), true, -1, true)
+			draw_circle(m.pos, 3.5, Color("ffb09a"), true, -1, true)
+	for l in world.lobs:
+		_draw_lob(l)
+	if _map.has("light"):
+		draw_rect(Rect2(look, size / zoom), LIGHT[_map.light])
 	for e in fx:
 		_draw_fx(e)
 	for r in world.robots:
-		if r.hp > 0 and r.hp < Robot.HP:
-			_bar(r.pos + Vector2(-32, -64), 64.0, float(r.hp) / Robot.HP)
+		if r.hp > 0 and r.hp < r.full and _robot_shown(r):
+			_bar(r.pos + Vector2(-32, -64 * r.size), 64.0, float(r.hp) / r.full)
+	if world.level and not title:
+		for c in world.crafts:
+			if c != world.you and c != world.boss and c.hp > 0 and c.hp < c.full and _shown(c):
+				_bar(c.pos + Vector2(-20, -c.kind.r - 24.0), 40.0, float(c.hp) / c.full)
 	if title:
 		return
 	# From here on, places are measured on the screen
@@ -230,7 +259,9 @@ func _draw() -> void:
 	if playing:
 		_draw_arrows(look)
 		_draw_thumbs()
-		if world.duel:
+		if world.level:
+			_draw_level_score()
+		elif world.duel:
 			_draw_duel_score()
 		else:
 			_draw_score()
@@ -267,34 +298,42 @@ func _draw_craft(c: World.Craft) -> void:
 			draw_circle(Vector2(side, -c.kind.nose - 3.0), 5.0, Color("fff3b8"))
 
 
+func _robot_shown(r: Robot) -> bool:
+	return title or not world.robot_hidden(r) or world.spots_robot(world.you, r)
+
+
 func _draw_robot(r: Robot) -> void:
+	var big := Vector2.ONE * r.size
+	var paint: Color = r.kind.get("tint", Color.WHITE)
 	# The shadow of the body falls on the ground, away from the feet
-	_put("hull", r.pos + Vector2(20, 32), r.heading, SHADE, Vector2(1.05, 1.05))
+	_put("hull", r.pos + Vector2(20, 32) * r.size, r.heading, SHADE, big * 1.05)
 	for i in 4:
 		var l := r.legs[i]
 		var up := sin(l.swing * PI) if l.swing < 1.0 else 0.0
-		_put("foot", l.foot + Vector2(3, 5) * (1.0 + up * 2.0), r.heading, SHADE)
-		_put("foot", l.foot, r.heading, Color.WHITE, Vector2.ONE * (1.0 + up * 0.12))
+		_put("foot", l.foot + Vector2(3, 5) * (1.0 + up * 2.0), r.heading, SHADE, big)
+		_put("foot", l.foot, r.heading, paint, big * (1.0 + up * 0.12))
 	for i in 4:
 		var foot := r.legs[i].foot
-		var hip := r.pos + Robot.HIPS[i].rotated(r.heading)
+		var hip := r.pos + Robot.HIPS[i].rotated(r.heading) * r.size
 		var out := (foot - r.pos).normalized()
-		var knee := hip.lerp(foot, 0.52) + out * 12.0
-		_limb("shin", foot, knee, 36.0)
-		_limb("thigh", hip, knee, 34.0)
-	var tint := Color(1.7, 1.7, 1.7) if r.flash > 0.0 else Color.WHITE
-	_put("hull", r.pos, r.heading, tint)
+		var knee := hip.lerp(foot, 0.52) + out * 12.0 * r.size
+		_limb("shin", foot, knee, 36.0, r.size, paint)
+		_limb("thigh", hip, knee, 34.0, r.size, paint)
+	var tint := Color(1.7, 1.7, 1.7) if r.flash > 0.0 else paint
+	_put("hull", r.pos, r.heading, tint, big)
 	var heat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 130.0)
-	draw_set_transform((_origin + r.pos) * zoom, r.heading, Vector2.ONE * zoom)
+	draw_set_transform((_origin + r.pos) * zoom, r.heading, big * zoom)
 	draw_circle(Vector2(0, 26), 15.0 + 3.0 * heat, Color(1.0, 0.62, 0.15, 0.16 + 0.12 * heat))
 	if r.aiming > 0.0:
 		_plain()
-		var k := 1.0 - r.aiming / Robot.AIM_TIME
+		var k := 1.0 - r.aiming / r.aim_time
+		var far: float = r.kind.get("reach", 330.0)
 		for side: float in [-14.5, 14.5]:
-			var from := r.pos + Vector2(side, -42).rotated(r.guns)
-			draw_line(from, from + Vector2.UP.rotated(r.guns) * 330.0, Color(RED, 0.25 + 0.6 * k), 1.5 + 3.0 * k, true)
-	_put("turret", r.pos + Vector2(4, 7), r.guns, SHADE)
-	_put("turret", r.pos, r.guns, tint)
+			var from := r.pos + Vector2(side, -42).rotated(r.guns) * r.size
+			var long := _clear_run(from, Vector2.UP.rotated(r.guns), far) if world.level else far
+			draw_line(from, from + Vector2.UP.rotated(r.guns) * long, Color(RED, 0.25 + 0.6 * k), 1.5 + 3.0 * k, true)
+	_put("turret", r.pos + Vector2(4, 7), r.guns, SHADE, big)
+	_put("turret", r.pos, r.guns, tint, big)
 
 
 ## You can't see an opponent that is hiding.
@@ -307,16 +346,63 @@ func _draw_beam(c: World.Craft) -> void:
 	_plain()
 	var on := Vector2.UP.rotated(c.aim)
 	var from: Vector2 = c.pos + on * c.kind.nose
-	var long := 0.0
-	while long < c.kind.reach and not world.walls.any(func(w: Rect2) -> bool: return w.has_point(from + on * long)):
-		long += 14.0
+	var long := _clear_run(from, on, c.kind.reach)
 	var k: float = c.charge / c.kind.charge
 	draw_line(from, from + on * long, Color(RED, 0.25 + 0.65 * k), 1.5 + 3.5 * k, true)
 
 
+## How far something can fly this way before it meets a wall
+func _clear_run(from: Vector2, on: Vector2, most: float) -> float:
+	var long := 0.0
+	while long < most and not world.walls.any(func(w: Rect2) -> bool: return w.has_point(from + on * long)):
+		long += 14.0
+	return long
+
+
+## Where a lobbed shot will land, and the shot on its way: it gets bigger as it rises.
+func _draw_lob(l: World.Lob) -> void:
+	_plain()
+	var k := l.age / l.flight
+	draw_circle(l.to, l.r, Color(RED, 0.1 + 0.16 * k), true, -1, true)
+	draw_arc(l.to, l.r, 0, TAU, 48, Color(RED, 0.85), 2.5, true)
+	draw_circle(l.to, l.r * k, Color(RED, 0.16), true, -1, true)
+	var at := l.from.lerp(l.to, k)
+	var up := sin(k * PI)
+	draw_circle(at + Vector2(14, 22) * (0.3 + up), 8.0, SHADE, true, -1, true)
+	var big := 8.0 + 9.0 * up
+	draw_circle(at, big + 3.0, Color("5a0d0a"), true, -1, true)
+	draw_circle(at, big, RED, true, -1, true)
+	draw_circle(at, big * 0.5, Color("ffe3c0"), true, -1, true)
+
+
+func _draw_shield(c: World.Craft) -> void:
+	_plain()
+	var fade := 1.0 if c.shield > 0.8 or fmod(c.shield, 0.2) < 0.12 else 0.35   # it flickers before it ends
+	var r: float = c.kind.r + 15.0
+	draw_circle(c.pos, r, Color(0.45, 0.8, 1.0, 0.2 * fade), true, -1, true)
+	draw_arc(c.pos, r, 0, TAU, 40, Color(0.6, 0.9, 1.0, 0.9 * fade), 3.0, true)
+
+
+## A Hound on its run leaves fire behind it.
+func _draw_rush(c: World.Craft) -> void:
+	_plain()
+	var back := Vector2.DOWN.rotated(c.aim)
+	for side: float in [-4.4, 4.4]:
+		var from := c.pos + Vector2(side, 17).rotated(c.aim)
+		draw_line(from, from + back * randf_range(14.0, 30.0), Color(1.0, 0.6, 0.15, 0.85), 5.0, true)
+
+
+func _draw_mending(c: World.Craft) -> void:
+	_plain()
+	var glow := 0.55 + 0.25 * sin(Time.get_ticks_msec() / 90.0)
+	draw_line(c.pos, c.mending.pos, Color(0.35, 1.0, 0.6, glow * 0.5), 7.0, true)
+	draw_line(c.pos, c.mending.pos, Color(0.8, 1.0, 0.88, glow), 2.0, true)
+	draw_arc(c.mending.pos, c.mending.kind.r + 8.0, 0, TAU, 32, Color(0.35, 1.0, 0.6, glow), 2.5, true)
+
+
 ## Stretch a leg picture between two joints.
-func _limb(pic: String, a: Vector2, b: Vector2, long: float) -> void:
-	_put(pic, (a + b) / 2.0, (b - a).angle() - PI / 2.0, Color.WHITE, Vector2(1.0, maxf(0.35, a.distance_to(b) / long)))
+func _limb(pic: String, a: Vector2, b: Vector2, long: float, big := 1.0, tint := Color.WHITE) -> void:
+	_put(pic, (a + b) / 2.0, (b - a).angle() - PI / 2.0, tint, Vector2(big, maxf(0.35 * big, a.distance_to(b) / long)))
 
 
 func _draw_shots() -> void:
@@ -350,7 +436,7 @@ func _draw_wall(i: int, look: Vector2) -> void:
 	_plain()
 	var w := world.walls[i]
 	var tower := world.blocks[i].look == "tower"
-	var low := w.get_area() < 7000.0   # small ones are shipping containers and tanks
+	var low := world.blocks[i].look == "container" or w.get_area() < 7000.0   # small ones are shipping containers and tanks
 	var lean := _lean(w.get_center(), look, 0.07 if low else 0.18 if tower else 0.13, 22.0 if low else 60.0 if tower else 44.0)
 	var roof := Rect2(w.position + lean, w.size).grow(1.0 if low else 4.0)
 	var paint: Color = [Color("c8612f"), Color("2f8f93"), Color("d0a33a")][i % 3] if low else TOWERS[i % 4] if tower else WALLS[i % 4]
@@ -453,8 +539,8 @@ func _draw_slab(w: Rect2, look: Vector2, tall: float, side: Color, top_color: Co
 			for l in range(0, int(long), 11):
 				draw_line(at.call(l, 0), at.call(l, wide), side, 2.0)
 		4:   # a glowing edge, like the walls in the oldest arcade games
-			draw_rect(roof.grow(2.0), Color(CYAN, 0.25), false, 5.0)
-			draw_rect(roof, CYAN, false, 2.0)
+			draw_rect(roof.grow(2.0), Color(_neon, 0.25), false, 5.0)
+			draw_rect(roof, _neon, false, 2.0)
 			return
 		5:
 			for l in range(4, int(long), 16):
@@ -623,10 +709,15 @@ func _draw_arrows(look: Vector2) -> void:
 		shape.append(shape[0])
 		draw_polyline(shape, INK, 2.0, true)
 	for r in world.robots:
-		if r.hp > 0:
+		if r.hp > 0 and not world.robot_hidden(r):
 			point.call(r.pos, 22.0, YELLOW)
 	for at in world.repairs:
 		point.call(at, 16.0, Color("6ff0a0"))
+	if world.level:   # where the radar last found each of them
+		for c in world.crafts:
+			if c != world.you and c.hp > 0 and c.seen_age < 3.0:
+				point.call(c.seen, 19.0 if c == world.boss else 12.0, Color(RED, clampf(3.0 - c.seen_age, 0.0, 1.0)))
+		return
 	if world.duel:   # where the radar last found your opponent
 		if world.you.known_age < 3.0:
 			point.call(world.you.known, 17.0, Color(RED, clampf(3.0 - world.you.known_age, 0.0, 1.0)))
@@ -679,10 +770,41 @@ func _draw_duel_score() -> void:
 		draw_rect(Rect2(at + Vector2(0, 20), Vector2(wide, 13)), Color(INK, 0.85))
 		if c.hp > 0:
 			draw_rect(Rect2(at + Vector2(2, 22), Vector2(maxf(3.0, (wide - 4.0) * k), 9)), RED if k <= 0.25 else paint)
+	_draw_banner()
+
+
+## Your health, and either the boss's or what is left of this wave
+func _draw_level_score() -> void:
+	var wide := (size.x - 92.0) / 2.0
+	var bar := func(c: World.Craft, name_: String, at: Vector2, paint: Color) -> void:
+		_text(name_, at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
+		draw_rect(Rect2(at + Vector2(0, 20), Vector2(wide, 13)), Color(INK, 0.85))
+		var k := clampf(float(c.hp) / c.full, 0.0, 1.0)
+		if c.hp > 0:
+			draw_rect(Rect2(at + Vector2(2, 22), Vector2(maxf(3.0, (wide - 4.0) * k), 9)), RED if k <= 0.25 else paint)
+	bar.call(world.you, "YOU", Vector2(14, top + 14), CYAN)
+	var at := Vector2(24.0 + wide, top + 14.0)
+	if world.boss and world.boss.hp > 0:
+		bar.call(world.boss, String(world.boss.kind.name).to_upper(), at, Color("ff6a4d"))
+	else:
+		_text("WAVE %d OF %d" % [maxi(1, world.wave), world.waves_in_all()], at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
+		var left: Array[String] = []
+		if world.foes_left() > 0:
+			left.append("Drones %d" % world.foes_left())
+		if world.robots_left() > 0:
+			left.append("Robots %d" % world.robots_left())
+		_text("   ".join(left), at + Vector2(0, 32), 14, 0.9, HORIZONTAL_ALIGNMENT_LEFT)
+	_draw_banner()
+
+
+func _draw_banner() -> void:
 	if world.hidden(world.you) and not world.won and not world.lost:
 		_text("HIDDEN", (world.you.pos + _origin) * zoom + Vector2(0, 42), 14)
 	if banner != "":
-		_text(banner, Vector2(size.x / 2.0, size.y * 0.33), 46)
+		var big := 46
+		while big > 20 and _font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > size.x - 24.0:
+			big -= 2
+		_text(banner, Vector2(size.x / 2.0, size.y * 0.33), big)
 		_text(banner_small, Vector2(size.x / 2.0, size.y * 0.33 + 32.0), 18)
 
 
