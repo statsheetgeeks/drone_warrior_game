@@ -1,0 +1,31 @@
+{
+	"id": "foundry",
+	"duel": true,
+	"name": "Foundry",
+	"kind": "Factory",
+	"size": [1200, 1500],
+	"start": [600, 1405],
+	"neon": "ff7a1a",
+	"about": "Glowing walls, hot steam and halls that all lead to the middle.",
+	"tip": "The long walls hide you from one side only. Watch the ends.",
+	"roads": [[0, 360, 1200, 28], [0, 1112, 1200, 28]],
+	"blocks": [
+		{"at": [430, 230, 340, 22], "look": "neon"},
+		{"at": [330, 430, 22, 200], "look": "neon"},
+		{"at": [850, 410, 22, 220], "look": "neon"},
+		{"at": [460, 540, 180, 22], "look": "neon"},
+		{"at": [740, 640, 180, 22], "look": "neon"},
+		{"at": [130, 170, 170, 140], "look": "tower"},
+		{"at": [910, 160, 160, 140], "look": "tower"},
+		{"at": [110, 560, 120, 150], "look": "tower"},
+		{"at": [530, 700, 140, 100], "look": "tower"},
+		{"at": [150, 440, 130, 54], "look": "container"},
+		{"at": [960, 470, 130, 54], "look": "container"}
+	],
+	"covers": [
+		{"at": [600, 410], "r": 72, "look": "steam"},
+		{"at": [300, 330], "r": 60, "look": "steam"},
+		{"at": [750, 540], "r": 62, "look": "steam"},
+		{"at": [400, 720], "r": 66, "look": "steam"}
+	]
+}

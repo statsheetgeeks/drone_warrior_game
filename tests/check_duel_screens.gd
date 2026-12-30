@@ -34,6 +34,16 @@ func drag(from: Vector2, to: Vector2) -> void:
 	await wait(60)
 
 
+## Scroll a list until this card is in it
+func reveal(card: Control) -> void:
+	var list := card.get_parent()
+	while not list is ScrollContainer:
+		list = list.get_parent()
+	list.ensure_control_visible(card)
+	await wait(5)
+	assert(root.get_visible_rect().encloses(card.get_global_rect()))
+
+
 func find_button(page: String, text: String) -> Button:
 	for b: Button in main.screens._pages[page].find_children("*", "Button", true, false):
 		if b.text == text:
@@ -58,14 +68,28 @@ func _run() -> void:
 	await shot("2-opponents")
 	# Dragging the list scrolls it and doesn't pick anyone
 	var last_card: Control = cards("rivals")[4]
+	var was := last_card.global_position.y
 	await drag(Vector2(180, 650), Vector2(180, 100))
+	assert(last_card.global_position.y < was - 300.0)
 	assert(main.state == main.State.RIVALS)
-	await drag(Vector2(180, 650), Vector2(180, 100))
+	await reveal(last_card)
 	await shot("3-opponents-below")
 	assert(root.get_visible_rect().encloses(last_card.get_global_rect()))
 	await tap(last_card.get_global_rect().get_center())
 	assert(main.state == main.State.ARENAS and main.rival == "viper")
 	await shot("4-arenas")
+	# The robots and their arenas are at the end of both lists
+	for page: String in ["rivals", "arenas"]:
+		main._show(main.State[page.to_upper()])
+		var all := cards(page)
+		var last: Control = all[-1]
+		for i: int in ([5, 7, 10] if page == "rivals" else [6, 9]):
+			await reveal(all[i])
+			await shot("4-%s-%d" % [page, i])
+		await tap(last.get_global_rect().get_center())
+	assert(main.state == main.State.PLAY and main.rival == "warlord" and main.arena == "citadel")
+	main._show(main.State.ARENAS)
+	await reveal(cards("arenas")[0])
 	await tap(cards("arenas")[0].get_global_rect().get_center())
 	assert(main.state == main.State.PLAY and main.arena == "urban")
 	await wait(20)
@@ -73,36 +97,36 @@ func _run() -> void:
 	main._show(main.State.PAUSED)
 	await shot("6-pause")
 	main._show(main.State.PLAY)
-	var rivals := ["viper", "mantis", "longbow", "bulwark", "gnat"]
-	for i in 5:
+	var rivals := ["viper", "mantis", "longbow", "bulwark", "gnat", "dozer", "broadside", "hailstorm", "assembler", "warlord", "overseer"]
+	for i in rivals.size():
 		main.rival = rivals[i]
-		main.arena = Duel.ARENAS[i]
+		main.arena = Duel.ARENAS[i % 10] if rivals[i] != "overseer" else "suburb"
 		main.start_duel()
 		main._fingers = [90, 91]
 		var took := 0
 		var last := -99
 		var covered := false
-		for t in 60 * 40:
+		for t in 60 * 25:
 			var w: World = main.world
 			if main.state != main.State.PLAY:
 				break
 			if w.you.brain == null and w.time > 0.0:   # a stand-in player with the same thumbs
-				w.you.brain = Duelist.new(w.rng, {"range": 190.0, "weave": 0.8, "wits": 0.3, "miss": 0.12, "lead": 0.6, "dodge": 0.4, "flinch": 30})
+				w.you.brain = LevelPilot.new(w.rng, {"range": 190.0, "weave": 0.8, "wits": 0.3, "miss": 0.12, "lead": 0.6, "dodge": 0.4, "flinch": 30})
 			await physics_frame
-			var near: bool = w.you.pos.distance_to(main.duel.foe.pos) < 330.0 and w.shots.size() > 3
+			var near: bool = w.you.pos.distance_to(main.duel.foe.pos) < 330.0 and w.shots.size() + w.lobs.size() * 2 > 3
 			if not covered and w.hidden(w.you) and w.time > 1.0:
 				covered = true
 				await shot("%s-hidden" % main.arena)
 			if near and took < 2 and t - last > 150:
 				took += 1
 				last = t
-				await shot("%s-%d" % [main.arena, took])
+				await shot("%s-%s-%d" % [main.arena, main.rival, took])
 		print(main.arena, ": ", main.duel.yours, " to ", main.duel.theirs, ", state ", main.State.keys()[main.state])
 	for t in 60 * 120:
 		if main.state == main.State.RESULT:
 			break
 		if main.world.you.brain == null:
-			main.world.you.brain = Duelist.new(main.world.rng, Rivals.find("viper"))
+			main.world.you.brain = LevelPilot.new(main.world.rng, Rivals.find("viper"))
 		await physics_frame
 	assert(main.state == main.State.RESULT)
 	await shot("7-result")

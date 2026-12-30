@@ -25,9 +25,11 @@ class ArenaMap extends Control:
 	}
 	var world: World
 	var ground: Texture2D
+	var neon: Color
 
 	func _init(map: Dictionary, wide := 90.0) -> void:
 		world = World.new(map, [], 1)
+		neon = Color(map.get("neon", "35d3d6"))
 		ground = load("res://art/%s/%s.webp" % ["levels" if world.level else "arenas", map.id])
 		custom_minimum_size = Vector2(wide, wide * world.size.y / world.size.x)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -39,7 +41,7 @@ class ArenaMap extends Control:
 		draw_texture_rect(ground, Rect2(Vector2.ZERO, custom_minimum_size), false)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
 		for b in world.blocks + world.gates:
-			draw_rect(b.rect.grow(4.0), PAINT[b.look])
+			draw_rect(b.rect.grow(4.0), neon if b.look == "neon" else PAINT[b.look])
 		for c in world.covers:
 			draw_circle(c.pos, c.r, PAINT[c.look])
 

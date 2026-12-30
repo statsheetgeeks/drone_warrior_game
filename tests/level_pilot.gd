@@ -18,7 +18,8 @@ func _init(rng: RandomNumberGenerator, how := PLAYER) -> void:
 
 func think(world: World, me: World.Craft, dt: float) -> void:
 	super(world, me, dt)
-	nav = world.nav
+	if world.nav:
+		nav = world.nav
 	nav.update(world)
 	var foe := world.nearest_enemy(me.pos, me.team)
 	if foe == null:                    # a duelist does nothing at all without an enemy
@@ -34,7 +35,7 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 		_go(world, me, world.repairs[0])
 	elif goal and not foe_near and (foe == null or goal.pos.distance_to(me.pos) < 300.0):
 		var back := goal.pos - Vector2.UP.rotated(goal.heading) * 150.0
-		if goal is Machine and style == NEWCOMER:     # someone new knows it's best behind a robot, but isn't always there
+		if (goal is Machine or (goal is Walker and not world.level)) and style == NEWCOMER:     # someone new knows it's best behind a robot, but isn't always there
 			_astray_age += dt
 			if _astray_age > 2.5:
 				_astray_age = 0.0

@@ -1,0 +1,32 @@
+{
+	"id": "snow",
+	"duel": true,
+	"name": "Frostline",
+	"kind": "Snow",
+	"size": [1200, 1500],
+	"start": [600, 1400],
+	"about": "Blocks of ice, fallen logs and snowy pines that you can hide under.",
+	"tip": "Ice stops bullets, but not shells. Keep moving, and never wait in the open.",
+	"roads": [],
+	"pools": [[250, 700], [950, 800]],
+	"blocks": [
+		{"at": [510, 210, 170, 110], "look": "ice"},
+		{"at": [170, 200, 140, 130], "look": "ice"},
+		{"at": [890, 230, 150, 120], "look": "ice"},
+		{"at": [110, 480, 150, 120], "look": "ice"},
+		{"at": [400, 460, 130, 120], "look": "ice"},
+		{"at": [960, 500, 120, 130], "look": "ice"},
+		{"at": [525, 700, 150, 100], "look": "ice"},
+		{"at": [740, 440, 120, 100], "look": "ice"},
+		{"at": [330, 660, 34, 170], "look": "log"}
+	],
+	"covers": [
+		{"at": [390, 360], "r": 84, "look": "pine"},
+		{"at": [780, 340], "r": 82, "look": "pine"},
+		{"at": [320, 560], "r": 72, "look": "pine"},
+		{"at": [620, 540], "r": 84, "look": "pine"},
+		{"at": [860, 660], "r": 86, "look": "pine"},
+		{"at": [120, 370], "r": 64, "look": "pine"},
+		{"at": [720, 170], "r": 60, "look": "pine"}
+	]
+}
