@@ -1,0 +1,32 @@
+{
+	"id": "citadel",
+	"duel": true,
+	"name": "Citadel",
+	"kind": "Fortress",
+	"size": [1120, 1440],
+	"start": [560, 1360],
+	"neon": "ff2a3a",
+	"about": "Black halls and red gates around a guarded middle.",
+	"tip": "Walls stop every beam. Know the way to the next corner before you need it.",
+	"roads": [[480, 0, 160, 1440]],
+	"blocks": [
+		{"at": [389, 149, 342, 22], "look": "neon"},
+		{"at": [149, 149, 22, 262], "look": "neon"},
+		{"at": [949, 149, 22, 182], "look": "neon"},
+		{"at": [357, 309, 134, 22], "look": "neon"},
+		{"at": [629, 309, 182, 22], "look": "neon"},
+		{"at": [0, 549, 171, 22], "look": "neon"},
+		{"at": [309, 469, 22, 182], "look": "neon"},
+		{"at": [789, 469, 22, 182], "look": "neon"},
+		{"at": [949, 469, 171, 22], "look": "neon"},
+		{"at": [160, 149, 239, 22], "look": "gate", "gate": [5, 4, 0]},
+		{"at": [789, 320, 22, 159], "look": "gate", "gate": [5, 4, 4.5]},
+		{"at": [490, 660, 140, 120], "look": "tower"},
+		{"at": [470, 430, 110, 90], "look": "tower"}
+	],
+	"covers": [
+		{"at": [240, 480], "r": 62, "look": "steam"},
+		{"at": [880, 560], "r": 64, "look": "steam"},
+		{"at": [420, 600], "r": 56, "look": "steam"}
+	]
+}

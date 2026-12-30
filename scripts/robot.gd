@@ -110,7 +110,7 @@ func step(world: World, dt: float) -> void:
 
 
 func _sees(world: World, prey: World.Craft) -> bool:
-	if not world.level:
+	if not world.duel:
 		return world.can_see(pos, prey.pos)
 	return world.open_line(pos, prey.pos) and (not world.hidden(prey) or prey.pos.distance_to(pos) < World.CLOSE)
 

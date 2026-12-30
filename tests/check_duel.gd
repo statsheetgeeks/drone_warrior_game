@@ -2,21 +2,27 @@ extends SceneTree
 ## Checks the head-to-head battles without drawing anything: the arenas are fair, the rules hold, and a
 ## stand-in player meets every opponent in every arena.
 ##   godot --headless --path . --script res://tests/check_duel.gd
-## Add  -- gnat  to play only that opponent, or  -- rules  to skip the battles.
+## Add  -- gnat  to play only that opponent, or  -- rules  to skip the battles. Add  newcomer  at the end for a
+## slow, clumsy player who is closer to a person on a phone. That only prints how often they win.
 
 const TICK := 1.0 / 60.0
 ## Flies your drone like a fair player: a bit slow to react, and its aim wanders.
 const PLAYER := {"range": 200.0, "weave": 0.8, "wits": 0.3, "miss": 0.16, "lead": 0.6, "dodge": 0.35, "flinch": 45}
 const ROUNDS := 6
 var bad := 0
+var newcomer := false
 
 
 func _init() -> void:
-	var only := OS.get_cmdline_user_args()
+	var only := Array(OS.get_cmdline_user_args())
+	newcomer = "newcomer" in only
+	only.erase("newcomer")
 	if only.is_empty() or only[0] == "rules":
 		for id: String in Duel.ARENAS:
 			_check_arena(id)
+			_check_room(id)
 		_check_rules()
+		_check_robots()
 	if only.is_empty() or only[0] != "rules":
 		for r in Rivals.LIST:
 			if only.is_empty() or r.id in only:
@@ -56,6 +62,23 @@ func _check_arena(id: String) -> void:
 				shut_in += int(not nav.grid.is_point_solid(Vector2i(x, y)) and not been.has(Vector2i(x, y)))
 	ok(across, "%s: there is always a way across" % id)
 	ok(shut_in == 0, "%s: no place is ever walled off (%d)" % [id, shut_in])
+
+
+## The biggest robots need more room. They must get from one end to the other, whichever gates are shut.
+func _check_room(id: String) -> void:
+	var duel := Duel.new("warlord", Duel.load_arena(id))
+	var w := duel.next_round(1)
+	ok(w.clear_of(w.you.pos, 46.0) == w.you.pos and w.clear_of(duel.foe.pos, 46.0) == duel.foe.pos, "%s: a robot fits at both ends" % id)
+	var across := true
+	var part := 1.0
+	for t in (18 if w.gates.size() else 1):
+		w.time = t * 0.5 + 0.25
+		w._step_gates(0.0)
+		var small := _flood(w.nav_for(Nav.ROOM, false), w.you.pos)
+		var been := _flood(w.nav_for(44.0, true), w.you.pos)
+		across = across and been.has(w.nav_for(44.0, true).cell(duel.foe.pos))
+		part = minf(part, float(been.size()) / small.size())
+	ok(across, "%s: the biggest robot can always get across (it reaches %d%%)" % [id, part * 100])
 
 
 func _flood(nav: Nav, from: Vector2) -> Dictionary:
@@ -164,6 +187,36 @@ func _check_rules() -> void:
 	ok(duel.over() and duel.yours == 2 and duel.theirs == 1, "Two kills win the battle")
 
 
+## Robots as opponents
+func _check_robots() -> void:
+	for r in Rivals.LIST:
+		if not r.has("robot"):
+			continue
+		var duel := Duel.new(r.id, Duel.load_arena("scrap"))
+		var w := duel.next_round(1)
+		ok(duel.foe is Robot and duel.foe.hp == Rivals.robot(r).hp and w.crafts.size() == 1, "%s: a robot is your only opponent" % r.id)
+		w.you.trigger = false
+		w.you.hp = 100000
+		_run(w, 30.0)
+		ok(w.you.hp < 100000 and not w.lost, "%s: it finds you and attacks" % r.id)
+		w._hurt_robot(duel.foe, 9999)
+		ok(w.won and w.robots_left() == 0 and w.lobs.is_empty() and w.repairs.is_empty(), "%s: beating it wins the round, and nothing that it built is left" % r.id)
+		_run(w, 2.0)
+		duel.score()
+		duel.next_round(2)
+		ok(duel.yours == 1 and duel.world.robots.size() == 1 and duel.foe.hp == duel.foe.full and duel.foe.pos.y > duel.world.you.pos.y, "%s: the next round starts fresh, with the ends swapped" % r.id)
+	var w := _yard()
+	w.crafts.pop_back()
+	var foe := w.add_rival_robot(Troops.ROBOTS.warlord, Vector2(500, 300))
+	w.you.trigger = false
+	_run(w, 0.5)
+	foe.hp = 1
+	var mite := Machine.new([Vector2(100, 100), Vector2(500, 500)] as Array[Vector2], Troops.ROBOTS.mite)
+	w.robots.append(mite)
+	w._hurt_robot(mite, 99)
+	ok(not w.won, "Beating a Mite doesn't win the round")
+
+
 func _battles(id: String) -> void:
 	var won := 0
 	var played := 0
@@ -176,12 +229,15 @@ func _battles(id: String) -> void:
 		var total := 0.0
 		for n in ROUNDS:
 			var w := duel.next_round(n * 31 + 7)
-			w.you.brain = Duelist.new(w.rng, PLAYER)
+			var how := LevelPilot.NEWCOMER if newcomer else PLAYER
+			w.you.brain = LevelPilot.new(w.rng, how) if duel.foe is Robot or newcomer else Duelist.new(w.rng, how)
 			while not w.won and not w.lost and w.time < 180.0:
 				w.step(TICK)
 				if roundi(w.time * 60.0) % 10 == 0:
-					for c in w.crafts:
-						inside = inside or w.clear_of(c.pos, 15.0).distance_to(c.pos) > 0.5
+					for c: Object in w.crafts + w.robots:
+						inside = inside or w.clear_of(c.pos, c.radius - 2.0 if c is Robot else 15.0).distance_to(c.pos) > 0.5
+			if w.time >= 180.0:
+				print("      no end: %s in %s, health %d to %d, at %s and %s" % [id, arena, w.you.hp, duel.foe.hp, w.you.pos, duel.foe.pos])
 			wins += int(w.won)
 			total += w.time
 			longest = maxf(longest, w.time)
@@ -189,6 +245,14 @@ func _battles(id: String) -> void:
 		played += ROUNDS
 		line += "  %s %d/%d in %ds" % [arena, wins, ROUNDS, total / ROUNDS]
 	print("      %s:%s" % [id, line])
+	if newcomer:
+		print("      %s: a newcomer wins %d of %d" % [id, won, played])
+		if Rivals.find(id).has("robot"):
+			ok(won >= played * 0.2 and won <= played * 0.95, "%s: a newcomer can win, but not every time" % id)
+		return
 	ok(not inside, "%s: no drone gets inside a wall" % id)
 	ok(longest < 180.0, "%s: every round ends (longest %d s)" % [id, longest])
+	if Rivals.find(id).has("robot"):   # this player always knows the way to a robot's back, which a person has to learn
+		ok(won >= played * 0.5, "%s: can be beaten (you won %d of %d)" % [id, won, played])
+		return
 	ok(won >= played * 0.2 and won < played, "%s: can be beaten, but not every time (you won %d of %d)" % [id, won, played])

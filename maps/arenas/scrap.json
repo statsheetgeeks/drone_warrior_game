@@ -1,0 +1,32 @@
+{
+	"id": "scrap",
+	"duel": true,
+	"name": "Scrapyard",
+	"kind": "Wasteland",
+	"size": [1200, 1500],
+	"start": [600, 1400],
+	"light": "dusk",
+	"about": "Piles of old machines with wide lanes between them. The parked cars break.",
+	"tip": "Something that charges at you can't stop. Put a pile behind you, then step aside.",
+	"roads": [],
+	"blocks": [
+		{"at": [500, 205, 200, 110], "look": "scrap"},
+		{"at": [180, 240, 150, 150], "look": "scrap"},
+		{"at": [880, 180, 150, 130], "look": "scrap"},
+		{"at": [90, 540, 160, 130], "look": "scrap"},
+		{"at": [390, 470, 130, 140], "look": "scrap"},
+		{"at": [720, 430, 150, 120], "look": "scrap"},
+		{"at": [960, 520, 130, 170], "look": "scrap"},
+		{"at": [530, 690, 140, 120], "look": "scrap"},
+		{"at": [250, 740, 54, 150], "look": "container"},
+		{"at": [380, 350, 66, 34], "look": "car", "hp": 26},
+		{"at": [790, 340, 34, 62], "look": "car", "hp": 26},
+		{"at": [700, 630, 66, 34], "look": "car", "hp": 26},
+		{"at": [330, 650, 34, 62], "look": "car", "hp": 26}
+	],
+	"covers": [
+		{"at": [330, 450], "r": 66, "look": "steam"},
+		{"at": [850, 640], "r": 68, "look": "steam"},
+		{"at": [450, 170], "r": 56, "look": "steam"}
+	]
+}

@@ -32,6 +32,8 @@ Version 1.0 adds levels 51 to 75: areas 11 to 15, in five new places that belong
 
 Version 1.1 fixes how the new robots move after the first playtest: legs no longer stretch, Scuttlers and Mites walk in any direction and look where they are going, a Scuttler's gun swivels, and Mites get attack turns of their own.
 
+Version 1.2 adds the six robot bosses and five new arenas (Scrapyard, Harbor, Frostline, Foundry and Citadel) to head-to-head. The clumsy stand-in player should win about 8 of 10 rounds against Overseer and Dozer, 5 to 7 against Hailstorm, Assembler and Broadside, and 3 against Warlord. The five drones are unchanged, and their difficulty is still to be discussed.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided
@@ -59,7 +61,7 @@ A quest is also the natural place to win a new drone, because you've just seen w
 
 ### 2. Head-to-head battles
 
-**Built in 0.2**, against computer pilots. You pick one of five opponents, each with its own strengths, then one of five arenas (urban, forest, desert, suburban, maze), and the first to two kills wins. See the [README](README.md#head-to-head).
+**Built in 0.2**, against computer pilots. You pick an opponent, each with its own strengths, then an arena, and the first to two kills wins. See the [README](README.md#head-to-head).
 
 *Suggestions for later:* flying a drone other than Kestrel, and a neutral war robot in the middle of an arena.
 

@@ -219,6 +219,13 @@ func _level_hints() -> void:
 		_tell("lob", "A shot lands in the red circle. Get out of it.")
 	if not world.mines.is_empty():
 		_tell("mine", "A blinking red light is a mine. Shoot it, or fly around.")
+	_robot_hints()
+
+
+## What to know about each robot, the first time you meet it
+func _robot_hints() -> void:
+	if world.duel and not level and duel.foe is Walker:
+		_tell("walker", "It only fires forward, and it turns slowly. Get behind it.")
 	for r in world.robots:
 		if r is Machine and r.hp > 0 and r.pos.distance_to(world.you.pos) < 330.0:
 			if r.dazed > 0.0:
@@ -343,6 +350,9 @@ func _duel_hints() -> void:
 		_tell("radar", "The radar finds your opponent every few seconds. Follow the red arrow.")
 	if world.you.covered:
 		_tell("cover", "You're hidden here until you fire. Your guns wait for your right thumb.")
+	if not world.lobs.is_empty():
+		_tell("lob", "A shot lands in the red circle. Get out of it.")
+	_robot_hints()
 
 
 func _finish() -> void:

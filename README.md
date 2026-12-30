@@ -2,7 +2,7 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-It has four ways to play so far: **head-to-head battles** against five computer opponents in five arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 75 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has four ways to play so far: **head-to-head battles** against eleven computer opponents in ten arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 75 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
 
 ## Story
 
@@ -48,7 +48,7 @@ From area 11 on you are in the robots' own land. Robots no longer just patrol: t
 
 ## Head-to-head
 
-Pick an opponent, pick an arena, and the first to two kills wins. The arena is whole again and both drones are repaired for each round, and the two sides swap ends.
+Pick an opponent, pick an arena, and the first to two kills wins. The arena is whole again and both sides are repaired for each round, and the two sides swap ends.
 
 | Opponent | Level | Strong | Weak |
 | --- | --- | --- | --- |
@@ -58,6 +58,17 @@ Pick an opponent, pick an arena, and the first to two kills wins. The arena is w
 | Longbow, the sniper | Medium | Hits from across the arena | Helpless when you get close |
 | Viper, the ace | Hard | Good at everything | No tricks: outfly it |
 
+The bosses of the robots can be picked too, with their own health and pace here:
+
+| Robot | Level | Strong | Weak |
+| --- | --- | --- | --- |
+| Overseer, the walker | Easy | The fastest robot | Turns slowly and only fires forward |
+| Dozer, the breaker | Easy | Can't be hurt from the front | Its back, while it's dazed |
+| Hailstorm, the big gun | Medium | Walls don't stop its shells | Helpless when you get close |
+| Assembler, the factory | Medium | Never fights alone | Slow, with hot vents at its back |
+| Broadside, the crab | Medium | A wall of bullets to its left and right | No guns in front or behind |
+| Warlord, the machine king | Hard | Every weapon the robots have | Walls stop its beam, and its back is weak |
+
 | Arena | What is different |
 | --- | --- |
 | Downtown (urban) | Towers, long streets, cars that break, and steam to hide in |
@@ -65,9 +76,16 @@ Pick an opponent, pick an arena, and the first to two kills wins. The arena is w
 | Red Mesa (desert) | Open sand, tall rocks, and two dust storms that move and hide you |
 | Maple Street (suburban) | Houses and yards, with fences and cars that break |
 | The Grid (maze) | Narrow halls, and gates that open and shut |
+| Scrapyard (wasteland) | Piles with wide lanes between them, and cars that break |
+| Harbor (docks) | Long lanes between rows of containers |
+| Frostline (snow) | Blocks of ice, logs, and pines to hide under |
+| Foundry (factory) | Glowing walls, towers and hot steam |
+| Citadel (fortress) | Black halls, red gates and a guarded middle |
+
+Any opponent can be fought in any arena. The levels of the drones are as they were in 0.2.
 
 - **Hiding:** under trees, steam or dust a drone can't be seen from farther than about three drone lengths, until it fires. Your guns fire on their own, except while you're hidden: then they wait for your right thumb.
-- **Radar:** every 5 seconds, a red arrow shows where your opponent is, unless it's hidden. After 45 seconds nobody can hide.
+- **Radar:** every 5 seconds, a red arrow shows where your opponent is, unless it's hidden. After 45 seconds nobody can hide. The robots are too big to hide.
 - Opponents play fair: they only know what they can see and what the radar shows them.
 
 ## Lockdown
@@ -142,7 +160,7 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | How hard a level is | `pace` in its file: above 1, enemies attack more often, and below 1, less often |
 | What Hives, Menders, Sowers and Hounds do | `scripts/crew.gd` |
 | How the red drones of Proving Ground think | `scripts/brain.gd` |
-| The head-to-head opponents: their words on the list, and how they fight | `scripts/rivals.gd` |
+| The head-to-head opponents: their words on the list, and how they fight. For a robot, what is different from its story numbers | `scripts/rivals.gd` |
 | How head-to-head opponents think | `scripts/duelist.gd` |
 | How many kills win a battle | `KILLS` in `scripts/duel.gd` |
 | An arena | its file in `maps/arenas`. Write one half, and the other half is the same turned around |
@@ -179,6 +197,8 @@ To check the arenas and the duel rules, and that every opponent can be beaten:
 ```
 godot --headless --path . --script res://tests/check_duel.gd
 ```
+
+Add `-- rules` to skip the battles, `-- gnat` for one opponent, and `newcomer` at the end for a slow, clumsy player.
 
 To check the 75 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `runs=40` plays more runs, and `pace=1.5` tries another pace:
 

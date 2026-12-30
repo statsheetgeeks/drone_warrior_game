@@ -834,7 +834,8 @@ func _draw_arrows(look: Vector2) -> void:
 		draw_polyline(shape, INK, 2.0, true)
 	for r in world.robots:
 		if r.hp > 0 and not world.robot_hidden(r):
-			point.call(r.pos, 22.0, YELLOW)
+			if world.level or not world.duel:
+				point.call(r.pos, 22.0, YELLOW)
 	for at in world.repairs:
 		point.call(at, 16.0, Color("6ff0a0"))
 	if world.level:   # where the radar last found each of them
@@ -880,9 +881,9 @@ func _draw_duel_score() -> void:
 	var foe := duel.foe
 	var wide := (size.x - 92.0) / 2.0
 	for i in 2:
-		var c: World.Craft = [world.you, foe][i]
+		var c: Object = [world.you, foe][i]
 		var at := Vector2(14.0 + i * (wide + 10.0), top + 14.0)
-		var k := clampf(float(c.hp) / c.kind.armor, 0.0, 1.0)
+		var k := clampf(float(c.hp) / c.full, 0.0, 1.0)
 		var paint := CYAN if i == 0 else Color("ff6a4d")
 		_text("YOU" if i == 0 else String(foe.kind.name).to_upper(), at + Vector2(0, 13), 15, 1.0, HORIZONTAL_ALIGNMENT_LEFT)
 		for n in Duel.KILLS:

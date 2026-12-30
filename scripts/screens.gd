@@ -380,20 +380,20 @@ func _line(box: Control, text: String, size: int, col := Color.WHITE, font: Font
 
 func _rivals() -> void:
 	var cards := _list("rivals", "Pick your opponent", func() -> void: home.emit())
+	var robots := false
 	for r in Rivals.LIST:
+		if r.id == Rivals.LIST[0].id:
+			_line(cards, "Drones", 20, ORANGE, BOLD)
+		elif r.has("robot") and not robots:
+			robots = true
+			_line(cards, "Robots", 20, ORANGE, BOLD)
 		var sides := _card(cards, func() -> void: rival_picked.emit(r.id))
-		var pic := TextureRect.new()
-		pic.texture = load("res://art/sprites/%s.png" % r.id)
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.custom_minimum_size = Vector2(90, 90)
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sides[0].add_child(pic)
+		sides[0].add_child(Pictures.Portrait.new(r.id, 90.0))
 		var level := _line(sides[0], r.level, 15, {"Easy": Color("6ff0a0"), "Medium": Color("ffd257"), "Hard": Color("ff6a4d")}[r.level], BOLD)
 		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_records[r.id] = _line(sides[0], "", 13, Color(1, 1, 1, 0.75))
 		_records[r.id].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_line(sides[1], "%s, %s" % [Drones.KINDS[r.id].name, r.title.to_lower()], 19, Color.WHITE, BOLD)
+		_line(sides[1], "%s, %s" % [Troops.about(r.id).name, r.title.to_lower()], 19, Color.WHITE, BOLD)
 		_line(sides[1], r.about, 14, Color(1, 1, 1, 0.85))
 		_line(sides[1], "+ " + r.strong, 14, Color("6ff0a0"))
 		_line(sides[1], "– " + r.weak, 14, Color("ff9a80"))
@@ -429,7 +429,7 @@ func show_records(records: Dictionary) -> void:
 
 
 func fill_result(duel: Duel) -> void:
-	var name_: String = Drones.KINDS[duel.rival.id].name
+	var name_: String = Troops.about(duel.rival.id).name
 	_result_title.text = "You beat %s!" % name_ if duel.yours > duel.theirs else "%s wins" % name_
 	_result_score.text = "%d – %d" % [duel.yours, duel.theirs]
 	_result.text = "%s\nTime in the air: %s" % [duel.arena.name, clock(duel.time)]

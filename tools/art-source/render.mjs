@@ -1,7 +1,7 @@
 // Redraws every picture and sound. Only needed when you change the files in this folder.
 //   npm install three playwright && npx playwright install chromium && node render.mjs
 // Add  models, ground, arenas, levels  or  sounds  to redraw only those, or the name of one picture or level, such
-// as  gnat  or  2-3.
+// as  gnat,  2-3  or  harbor.
 // Set THREE_DIR to three's folder if it is installed somewhere else.
 import { createRequire } from 'module'; import { createServer } from 'http'; import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'fs'; import { join, dirname } from 'path'; import { fileURLToPath } from 'url';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../..'), three = process.env.THREE_DIR || join(here, 'node_modules/three');
@@ -22,7 +22,7 @@ if (!only || only === 'models') {
   save('art/icon/background.png', await comp(432, 'bg')); save('art/icon/launcher.png', await comp(192, 'round')); save('art/icon/icon.png', await comp(256, 'round'));
 }
 if (!only || only === 'ground') { const m = JSON.parse(readFileSync(join(root, 'maps/proving_ground.json'))); (await p.evaluate(m => ground(m.size, 1.6, m), m)).forEach((d, i) => save(`art/ground/${String(i).padStart(2, '0')}.webp`, d)); }
-if (!only || only === 'arenas') for (const id of ['urban', 'forest', 'desert', 'suburb', 'maze']) save(`art/arenas/${id}.webp`, await p.evaluate(m => arena(m, 1.6), JSON.parse(readFileSync(join(root, `maps/arenas/${id}.json`)))));
+for (const id of ['urban', 'forest', 'desert', 'suburb', 'maze', 'scrap', 'harbor', 'snow', 'foundry', 'citadel']) if (!only || only === 'arenas' || only === id) save(`art/arenas/${id}.webp`, await p.evaluate(m => arena(m, 1.6), JSON.parse(readFileSync(join(root, `maps/arenas/${id}.json`)))));
 const levels = readdirSync(join(root, 'maps/levels')).map(f => f.replace('.json', '')); mkdirSync(join(root, 'art/levels'), { recursive: true });
 for (const id of levels) if (!only || only === 'levels' || only === id) save(`art/levels/${id}.webp`, await p.evaluate(m => arena(m, 1.25), JSON.parse(readFileSync(join(root, `maps/levels/${id}.json`)))));
 if (!only || only === 'sounds') for (const n of await p.evaluate(() => SOUNDS.names)) save(`audio/${n}.wav`, await p.evaluate(n => SOUNDS.render(n), n));
