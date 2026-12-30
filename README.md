@@ -56,7 +56,7 @@ Area 21, The Last Stand, is levels 101 to 106. In the first five, the small enem
 | 21.4 | Viper and Assembler | The Assembler's Mites keep you busy while Viper lines up |
 | 21.5 | Mantis and Warlord | You have to watch the Warlord, so Mantis can ambush you |
 
-**21.6, The Base,** is the last level. Four gun posts shield the walls, and when one falls, a robot climbs out and takes its place. With all four down, the walls can be hurt: point at one and break it. Inside are five workers without guns. When they are gone, Warlord and Viper come out together. All that time the enemy sends small groups of earlier drones and robots. Each stage leaves a repair, and so does each robot that took a gun post's place.
+**21.6, The Base,** is the last level. Four gun posts shield the walls. When one falls, a robot climbs out to defend the place, and a worker rebuilds the gun post, one at a time. Shoot the worker to stop it, or be quick. With all four down at once nobody rebuilds them, and the walls can be hurt: point at one and break it. Inside are five workers. When they are gone, Warlord and Viper come out together. Earlier drones and robots keep coming the whole time. There are only two repairs before the bosses, one for the gun posts and one for the workers, and one more for the first boss.
 
 - You have 100 health, as in head-to-head, and cover and radar work the same way.
 - Enemies come in waves. A beaten wave or robot leaves a repair, worth 45 health.

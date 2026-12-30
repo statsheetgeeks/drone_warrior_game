@@ -522,8 +522,7 @@ func _hurt_robot(r: Robot, n: int) -> void:
 		downed += 1
 		if hunter:
 			end_robot_turn(r)
-			# The Overseers of the last armies leave one, and so do the robots that take a turret's place
-			if (r is Walker and _info.get("together", false)) or (r is Guard and r.kind.art != "gunpost"):
+			if r is Walker and _info.get("together", false):   # the biggest of the last armies
 				_drop_repair(r.pos)
 			return
 		if r in bosses:
@@ -1001,8 +1000,9 @@ func _ways_in() -> Array[Vector2]:
 	return far
 
 
-func _bring(who: Dictionary) -> void:
-	var ways := _ways_in()
+func _bring(who: Dictionary, ways: Array[Vector2] = []) -> void:
+	if ways.is_empty():
+		ways = _ways_in()
 	var n := 0
 	for type: String in who:
 		for i: int in int(who[type]):

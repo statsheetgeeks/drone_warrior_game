@@ -96,6 +96,9 @@ func _watch(id: String) -> void:
 		if w.siege and w.siege.stage == Siege.Stage.WALLS and not acts.has("wall") and w.siege._sections(w).any(func(b): return b.hp < b.full / 2):
 			acts["wall"] = true
 			await shot("%s-wall" % id)
+		if w.siege and w.siege.builder and w.siege.builder.done > 0.6 and not acts.has("rebuild") and w.siege.builder.pos.distance_to(w.you.pos) < 230.0:
+			acts["rebuild"] = true
+			await shot("%s-rebuild" % id)
 		if w.boss and not boss:
 			boss = true
 			await wait(30)

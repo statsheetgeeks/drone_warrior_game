@@ -185,14 +185,14 @@ const ROBOTS := {
 	# The robots of the base in the last level (siege.gd)
 	"gunpost": {
 		"art": "gunpost",
-		"gun": "gunpost_gun", "name": "Gun Post", "about": "A turret in front of the wall. Together they protect it. When one falls, a robot climbs out and takes its place.",
-		"size": 0.75, "hp": 60, "pace": 0.0, "turn": 0.0, "range": 350, "near": 350, "hold": 350, "wits": 0.45, "rest": 2.8,
-		"attacks": ["guns"], "wide": PI, "volleys": 4, "gap": 0.2, "bullet": 210.0, "power": 4, "reach": 440.0,
+		"gun": "gunpost_gun", "name": "Gun Post", "about": "A turret in front of the wall. Together they protect it. When one falls, a robot climbs out to defend it.",
+		"size": 0.75, "hp": 50, "pace": 0.0, "turn": 0.0, "range": 340, "near": 340, "hold": 340, "wits": 0.45, "rest": 2.8,
+		"attacks": ["guns"], "wide": PI, "volleys": 4, "gap": 0.2, "bullet": 210.0, "power": 3, "reach": 440.0,
 		"barrels": [-7.0, 7.0], "legs": 0, "body": 24.0, "tint": Color.WHITE,
 	},
 	"worker": {
 		"art": "worker",
-		"name": "Worker", "about": "Keeps the base running. It has no gun, and it runs away from you.",
+		"name": "Worker", "about": "Rebuilds the turrets, one at a time. It has no gun, and inside the base it runs from you.",
 		"size": 0.5, "hp": 22, "pace": 96.0, "turn": 4.0, "range": 230.0, "near": 0.0, "hold": 0.0, "wits": 0.4, "rest": 1.0,
 		"attacks": [], "legs": 4, "body": 15.0, "tint": Color.WHITE,
 	},

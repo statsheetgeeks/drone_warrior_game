@@ -38,6 +38,8 @@ Version 1.3 adds levels 76 to 100: areas 16 to 20, which return to the robots' p
 
 Version 1.4 adds the end of the story, levels 101 to 106: area 21. Five levels each pair a drone boss with a robot boss, both at the same time, and the last one is an attack on the robots' base. The clumsy stand-in player should win 3 to 5 of 10 tries on the first five and 1 to 2 on the base.
 
+Version 1.5 reworks the base after the first playtest: only two repairs before the bosses, workers that rebuild the turrets, and defenders that never stop coming.
+
 Version 1.6 adds six comic pages that tell the story, before levels 1.1, 6.1, 11.1, 16.1, 21.1 and 21.6.
 
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
