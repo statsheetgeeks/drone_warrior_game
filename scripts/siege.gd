@@ -12,6 +12,7 @@ class_name Siege extends RefCounted
 ##   exits    where the bosses come out
 ##   sends    the groups that come to help, one after the other
 ##   every    seconds between them               most    how many helpers there may be at once
+##   more     the posts, crew and workers that harder difficulties add (story.gd)
 ##   rebuild  seconds a worker needs             rest    seconds before the next worker comes out
 
 enum Stage {TURRETS, WALLS, WORKERS, BOSSES}
@@ -45,7 +46,7 @@ func _init(world: World, base: Dictionary) -> void:
 	world.wave = 1
 	for p: Array in base.posts:
 		var at := Vector2(p[0], p[1])
-		var t := Guard.new(at, at, Troops.ROBOTS.gunpost)
+		var t := Guard.new(at, at, world.robot_kind("gunpost"))
 		t._climb = Guard.CLIMB
 		t.cool = 2.0
 		turrets.append(t)
@@ -53,7 +54,7 @@ func _init(world: World, base: Dictionary) -> void:
 	_free = base.rest
 	_yard = Rect2(base.yard[0], base.yard[1], base.yard[2], base.yard[3])
 	for p: Array in base.workers:
-		var w := Worker.new(Vector2(p[0], p[1]), _yard)
+		var w := Worker.new(Vector2(p[0], p[1]), _yard, world.robot_kind("worker"))
 		workers.append(w)
 		world.robots.append(w)
 	_walls = _sections(world).size()
@@ -105,10 +106,10 @@ func _replace(world: World, dt: float) -> void:
 		d[1] -= dt
 		if d[1] <= 0.0:
 			var post := turrets[d[0]].post
-			if guards.any(func(o: Guard) -> bool: return absf(o.post.x - post.x) < BESIDE * 1.5):
-				continue                   # each place has one defender
 			var at := post + Vector2(-_inward(world, post) * BESIDE, 0)
-			var g := Guard.new(at, at - Vector2(0, INSIDE), Troops.ROBOTS[_base.crew[d[0]]])
+			if guards.any(func(o: Guard) -> bool: return o.post == at):
+				continue                   # each place has one defender
+			var g := Guard.new(at, at - Vector2(0, INSIDE), world.robot_kind(_base.crew[d[0]]))
 			guards.append(g)
 			world.robots.append(g)
 
@@ -142,7 +143,7 @@ func _rebuild(world: World, dt: float) -> void:
 	for d: Array in _due:              # the one that fell first
 		if d[1] <= 0.0:
 			var post := turrets[d[0]].post
-			builder = Builder.new(post + Vector2(_inward(world, post) * 46.0, 8), post - Vector2(0, INSIDE), d[0], _base.rebuild)
+			builder = Builder.new(post + Vector2(_inward(world, post) * 46.0, 8), post - Vector2(0, INSIDE), d[0], _base.rebuild, world.robot_kind("worker"))
 			world.robots.append(builder)
 			for w in workers:          # one fewer inside for now
 				if w.hp > 0:
@@ -158,14 +159,14 @@ func _recruit(world: World) -> void:
 	if stage == Stage.BOSSES:
 		return
 	var at: Array = _base.exits[world.rng.randi() % _base.exits.size()]
-	var w := Worker.new(Vector2(at[0], at[1]), _yard)
+	var w := Worker.new(Vector2(at[0], at[1]), _yard, world.robot_kind("worker"))
 	workers.append(w)
 	world.robots.append(w)
 
 
 func _renew(world: World, i: int) -> void:
 	var at := turrets[i].post
-	var t := Guard.new(at, at, Troops.ROBOTS.gunpost)
+	var t := Guard.new(at, at, world.robot_kind("gunpost"))
 	t._climb = Guard.CLIMB
 	t.cool = 1.5
 	turrets[i] = t

@@ -18,7 +18,10 @@ var rival := "gnat"             ## the opponent picked last
 var arena := "urban"
 var level_id := ""              ## the story level that was picked last
 var level := {}                 ## the story level being played, or empty
-var times := {}                 ## your best time in each story level that you have beaten
+var difficulty := 0             ## how hard the story is: a place in Story.DIFFICULTIES
+var all_times: Array[Dictionary] = [{}, {}, {}]   ## for each difficulty, your best time in each story level that you have beaten there
+var times: Dictionary:          ## the ones for the difficulty that is chosen
+	get: return all_times[difficulty]
 var pages_read := {}            ## the levels whose comic page you have read
 var _closing := false           ## the comic page on show is the closing one
 var records := {}               ## battles won and lost against each opponent
@@ -54,8 +57,10 @@ func _ready() -> void:
 		for r in Rivals.LIST:
 			records[r.id] = cfg.get_value("duels", r.id, [0, 0])
 		for id in Story.ids():
-			if cfg.has_section_key("story", id):
-				times[id] = cfg.get_value("story", id)
+			for d in all_times.size():
+				if cfg.has_section_key(_story_key(d), id):
+					all_times[d][id] = cfg.get_value(_story_key(d), id)
+		difficulty = clampi(cfg.get_value("settings", "difficulty", 0), 0, Story.DIFFICULTIES.size() - 1)
 		for id: String in cfg.get_value("comics", "read", []):
 			pages_read[id] = true
 	sound.set_on(sound_on)
@@ -95,6 +100,7 @@ func _ready() -> void:
 		faceoff.open())
 	screens.story.connect(open_story)
 	screens.level_picked.connect(open_level)
+	screens.difficulty_picked.connect(set_difficulty)
 	screens.comic_done.connect(func() -> void:
 		if _closing:
 			if level and world.won:
@@ -113,7 +119,7 @@ func _ready() -> void:
 	screens.fight.connect(func() -> void: start_level())
 	screens.next_level.connect(func() -> void: open_level(Story.after(level_id)))
 	screens.show_records(records)
-	screens.show_story(times)
+	screens.show_story(times, difficulty)
 	screens.sound_toggled.connect(func() -> void:
 		sound_on = not sound_on
 		sound.set_on(sound_on)
@@ -162,8 +168,15 @@ func _enter(w: World) -> void:
 func open_story() -> void:
 	if level:
 		_make_world([])
-	screens.show_story(times)
+	screens.show_story(times, difficulty)
 	_show(State.STORY)
+
+
+## The tabs at the top of the Story page. Each difficulty has its own record of the levels that you have beaten.
+func set_difficulty(d: int) -> void:
+	difficulty = d
+	_save()
+	screens.show_story(times, difficulty)
 
 
 ## Some levels have a comic page before them, which opens by itself the first time.
@@ -190,27 +203,34 @@ func open_closing() -> void:
 
 ## What the button on the closing page says, and what it does
 func harder_label() -> String:
-	return "Play again on a higher difficulty"
+	return "Play again on a higher difficulty" if difficulty < Story.DIFFICULTIES.size() - 1 else "Play %s again" % Story.DIFFICULTIES[difficulty].name
 
 
 func play_harder() -> void:
+	set_difficulty(mini(difficulty + 1, Story.DIFFICULTIES.size() - 1))
 	open_story()
+	screens.story_top()
 
 
 func open_brief(id: String) -> void:
 	level_id = id
-	screens.fill_brief(id, Story.load_level(id), times.get(id, 0.0))
+	screens.fill_brief(id, Story.load_level(id, difficulty), times.get(id, 0.0), difficulty)
 	_show(State.BRIEF)
 
 
 func start_level() -> void:
 	duel = null
-	level = Story.load_level(level_id)
+	level = Story.load_level(level_id, difficulty)
 	view.setup(level)
 	_enter(World.new(level))
 	_intro = COUNTDOWN
 	_say = 0.0
 	_show(State.PLAY)
+
+
+## ", Difficult", or nothing on Normal
+func _on_difficulty() -> String:
+	return ", " + Story.DIFFICULTIES[difficulty].name if difficulty > 0 else ""
 
 
 ## The name of the level, before anything moves
@@ -219,7 +239,7 @@ func _introduce() -> bool:
 		return false
 	_intro -= TICK
 	view.banner = "%s  %s" % [Story.label(level_id), level.name] if _intro > 0.0 else ""
-	view.banner_small = Story.area_of(level_id).name if _intro > 0.0 else ""
+	view.banner_small = Story.area_of(level_id).name + _on_difficulty() if _intro > 0.0 else ""
 	return _intro > 0.0
 
 
@@ -261,7 +281,7 @@ func _step_level() -> void:
 
 func _level_hints() -> void:
 	if world.siege and world.siege.stage == Siege.Stage.TURRETS and world.time > 0.4:
-		_tell("siege", "Take out all four turrets. Workers rebuild them one at a time, so be quick.")
+		_tell("siege", "Take out all %s turrets. Workers rebuild them one at a time, so be quick." % ["four", "five", "six"][difficulty])
 	if world.time > 0.4:
 		_tell("duel", "Arrow keys fly. Hold Space to aim at the nearest enemy." if not _touch() else "Left thumb flies. Right thumb aims.")
 	if world.siege == null and world.foes_left() == 0 and world.hunters_left() == 0 and world.boss == null and world.robots_left() > 0 and world.wave == world.waves.size():
@@ -604,13 +624,20 @@ func _fit() -> void:
 	screens.fit(top)
 
 
+## Where the best times of a difficulty are kept. Normal's place is older than the others.
+func _story_key(d: int) -> String:
+	return "story" if d == 0 else "story_" + String(Story.DIFFICULTIES[d].name).to_lower()
+
+
 func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("best", "proving_ground", best)
 	cfg.set_value("settings", "sound", sound_on)
 	for id: String in records:
 		cfg.set_value("duels", id, records[id])
-	for id: String in times:
-		cfg.set_value("story", id, times[id])
+	cfg.set_value("settings", "difficulty", difficulty)
+	for d in all_times.size():
+		for id: String in all_times[d]:
+			cfg.set_value(_story_key(d), id, all_times[d][id])
 	cfg.set_value("comics", "read", pages_read.keys())
 	cfg.save(SAVE)

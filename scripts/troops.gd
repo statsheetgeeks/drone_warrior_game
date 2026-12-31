@@ -214,12 +214,46 @@ static func about(id: String) -> Dictionary:
 	return {"name": Drones.KINDS[id].name, "about": Rivals.find(id).about, "title": Rivals.find(id).title}
 
 
-## The numbers of a drone in the story
-static func kind(type: String) -> Dictionary:
-	if not BOSSES.has(type):
+## How much shorter the pauses between attacks get. Every warning stays as long as it is, so that you can still get out
+## of the way, and the pauses have to make up for that. Measured with one enemy at a time, most then fire as much
+## faster as they should. The ones with a long warning have an extra "hurry", or a shorter rest.
+static func hurry(harder: float) -> float:
+	return pow(harder, 1.25)
+
+
+## The numbers of a drone in the story. harder: how much more health it has and how much faster it fires.
+## world.gd shortens the pauses between its attacks with pace.
+static func kind(type: String, harder := 1.0) -> Dictionary:
+	if not BOSSES.has(type) and harder == 1.0:
 		return Drones.KINDS[type]
 	var out: Dictionary = Drones.KINDS[type].duplicate()
-	out.merge(BOSSES[type].kind, true)
+	if BOSSES.has(type):
+		out.merge(BOSSES[type].kind, true)
+	if harder != 1.0:
+		out.armor = roundi(out.armor * harder)
+		out.reload /= harder
+		if out.has("gap"):
+			out.gap /= harder
+		if out.has("charge"):
+			out.hurry = harder
+		if out.has("every") and not out.has("shield"):   # crew.gd uses pace for the Boa
+			out.every /= harder
+	return out
+
+
+## The same for a robot
+static func robot(type: String, harder := 1.0) -> Dictionary:
+	if harder == 1.0:
+		return ROBOTS[type]
+	var out: Dictionary = ROBOTS[type].duplicate()
+	out.hp = roundi(out.hp * harder)
+	out.gap = out.get("gap", Robot.GAP) / harder
+	if not out.has("attacks") and type != "overseer":   # the ones that patrol don't know about pace
+		out.rest /= hurry(harder) * harder
+	elif "beam" in out.get("attacks", []):
+		out.rest /= harder
+	if out.has("most"):
+		out.most = roundi(out.most * harder)
 	return out
 
 

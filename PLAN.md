@@ -42,6 +42,8 @@ Version 1.5 reworks the base after the first playtest: only two repairs before t
 
 Version 1.6 adds six comic pages that tell the story, before levels 1.1, 6.1, 11.1, 16.1, 21.1 and 21.6.
 
+Version 1.7 adds the closing comic after the base, and two harder difficulties for the whole story: Difficult (25% more enemies, health and firing rate) and Impossible (50%). The numbers are the owner's and aren't tuned level by level.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

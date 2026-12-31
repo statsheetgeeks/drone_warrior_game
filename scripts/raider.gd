@@ -175,7 +175,7 @@ func _strike(world: World, me: World.Craft, prey: World.Craft) -> void:
 		_turn_left = TURN
 		_count = me.fired
 		return
-	_rest = style.rest / world.pace * _rng.randf_range(0.85, 1.2)
+	_rest = style.rest / world.pace / me.kind.get("hurry", 1.0) * _rng.randf_range(0.85, 1.2)
 	_leave(world, me)
 
 

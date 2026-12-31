@@ -147,6 +147,7 @@ var nav: Nav                       ## one map of the ways around the walls, shar
 var attackers := 2                 ## how many enemies may attack at the same time
 var roles := false                 ## attackers work together: one in front, the next from the side
 var pace := 1.0                    ## how often enemies attack: 2 is twice as often
+var harder := 1.0                  ## how much more health enemies have, and how much faster they fire (story.gd)
 var _turn_wait := 0.0              ## seconds until the next turn can start
 var _light_wait := 0.0             ## the same for the smallest robots
 var siege: Siege                   ## the base in the last level, or null
@@ -170,6 +171,7 @@ func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 	_info = map
 	size = Vector2(map.size[0], map.size[1]) if map.size is Array else Vector2(map.size, map.size)
 	start = Vector2(map.start[0], map.start[1])
+	harder = map.get("harder", 1.0)
 	_wander = map.get("wander", {})
 	for w: Array in map.get("walls", []):
 		_add_block(Rect2(w[0], w[1], w[2], w[3]))
@@ -189,7 +191,7 @@ func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 		var path: Array[Vector2] = []
 		for p: Array in (routes[i].route if level else routes[i]):
 			path.append(Vector2(p[0], p[1]))
-		var r := Robot.new(path, Troops.ROBOTS[routes[i].kind] if level else {})
+		var r := Robot.new(path, robot_kind(routes[i].kind) if level else {})
 		if i in broken:
 			r.hp = 0
 			wrecks.append({"pos": r.pos, "ang": r.heading})
@@ -204,7 +206,7 @@ func _init(map: Dictionary, broken: Array = [], random_seed := 0) -> void:
 		waves = map.waves
 		attackers = map.get("attackers", 2)
 		roles = map.get("roles", false)
-		pace = map.get("pace", 1.0)
+		pace = map.get("pace", 1.0) * Troops.hurry(harder)
 		if map.has("base"):
 			siege = Siege.new(self, map.base)
 
@@ -245,7 +247,7 @@ static func load_map(file: String) -> Dictionary:
 func add_craft(type: String, team: int, at: Vector2, brain: Brain = null) -> Craft:
 	var c := Craft.new()
 	c.type = type
-	c.kind = Troops.kind(type) if level and team != 1 else Drones.KINDS[type]
+	c.kind = Troops.kind(type, harder) if level and team != 1 else Drones.KINDS[type]
 	c.team = team
 	c.brain = brain
 	c.pos = at
@@ -255,6 +257,11 @@ func add_craft(type: String, team: int, at: Vector2, brain: Brain = null) -> Cra
 		c.cool = 1.4
 	crafts.append(c)
 	return c
+
+
+## The numbers of a robot in this level
+func robot_kind(type: String) -> Dictionary:
+	return Troops.robot(type, harder)
 
 
 ## A robot as your opponent in a head-to-head battle
@@ -809,7 +816,7 @@ func _step_turns(dt: float) -> void:
 	if _turn_wait > 0.0:
 		return
 	var busy := robots.filter(func(r: Robot) -> bool: return r.hp > 0 and r.busy).size()
-	if attackers_now() >= maxi(1, attackers - busy):
+	if attackers_now() >= maxi(1, _at_once(attackers) - busy):
 		return
 	var next: Craft = null
 	for c in crafts:
@@ -818,6 +825,13 @@ func _step_turns(dt: float) -> void:
 	if next:
 		next.attacking = true
 		_turn_wait = 0.6 / pace
+
+
+## How many may attack at the same time. More enemies would only wait longer for their turns, so a harder level
+## gives more turns as well. Half a turn more means one more, half of the time.
+func _at_once(n: int) -> int:
+	var many := n * harder
+	return int(many) + int(fmod(time, 8.0) < 8.0 * (many - int(many)))
 
 
 func attackers_now() -> int:
@@ -839,9 +853,9 @@ func may_attack(r: Machine) -> bool:
 	var light: bool = r.kind.has("light")
 	var on := robots.filter(func(o: Robot) -> bool: return o.hp > 0 and o.busy and o.kind.has("light") == light).size()
 	if light:
-		if on >= SMALL or _light_wait > 0.0:
+		if on >= _at_once(SMALL) or _light_wait > 0.0:
 			return false
-	elif on + attackers_now() >= attackers or _turn_wait > 0.0:
+	elif on + attackers_now() >= _at_once(attackers) or _turn_wait > 0.0:
 		return false
 	for o in robots:   # the one that has waited longest goes first
 		if o is Machine and o != r and o.hp > 0 and is_hunter(o) and o.wants and not o.attacking and o.kind.has("light") == light and o.last_turn < r.last_turn:
@@ -1012,7 +1026,7 @@ func _bring(who: Dictionary, ways: Array[Vector2] = []) -> void:
 
 func _arrive(type: String, at: Vector2) -> void:
 	if Troops.ROBOTS.has(type):
-		var what: Dictionary = Troops.ROBOTS[type]
+		var what := robot_kind(type)
 		var r: Robot
 		if what.has("attacks"):
 			r = Machine.new([clear_of(at + Vector2.from_angle(rng.randf() * TAU) * 10.0, what.body), you.pos], what)

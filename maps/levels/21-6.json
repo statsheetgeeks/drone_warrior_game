@@ -6,7 +6,7 @@
 	"size": [1400, 1900],
 	"start": [700, 1800],
 	"about": "This is where all of them come from. Take the turrets, break the wall, stop the workers. Then the last two come out.",
-	"tip": "Workers rebuild the turrets one at a time. Get all four down, then go for the walls.",
+	"tip": "Workers rebuild the turrets one at a time. Get them all down, then go for the walls.",
 	"light": "dusk",
 	"neon": "ff3b30",
 	"roads": [[0, 0, 1400, 480], [540, 570, 320, 1330]],
@@ -56,5 +56,5 @@
 	"boss2": "viper",
 	"boss_hp": 0.34,
 	"drone_hp": 0.5,
-	"base": {"posts": [[190, 612], [495, 612], [905, 612], [1210, 612]], "crew": ["thumper", "lancer", "scuttler", "lancer"], "yard": [50, 60, 1300, 400], "workers": [[250, 120], [520, 350], [700, 350], [880, 350], [1150, 120]], "exits": [[120, 120], [1280, 120]], "sends": [{"midge": 2}, {"tusk": 1}, {"mite": 2}, {"adder": 1}, {"scuttler": 1}, {"buckler": 1}, {"hound": 2}, {"thumper": 1}, {"dart": 1, "midge": 1}, {"overseer": 1}], "every": 10, "most": 3, "rebuild": 14, "rest": 6}
+	"base": {"posts": [[190, 612], [495, 612], [905, 612], [1210, 612]], "crew": ["thumper", "lancer", "scuttler", "lancer"], "yard": [50, 60, 1300, 400], "workers": [[250, 120], [520, 350], [700, 350], [880, 350], [1150, 120]], "exits": [[120, 120], [1280, 120]], "sends": [{"midge": 2}, {"tusk": 1}, {"mite": 2}, {"adder": 1}, {"scuttler": 1}, {"buckler": 1}, {"hound": 2}, {"thumper": 1}, {"dart": 1, "midge": 1}, {"overseer": 1}], "more": [{"posts": [[700, 612]], "crew": ["scuttler"], "workers": [[700, 120]]}, {"posts": [[345, 612], [1055, 612]], "crew": ["scuttler", "thumper"], "workers": [[520, 120], [880, 120], [700, 380]]}], "every": 10, "most": 3, "rebuild": 14, "rest": 6}
 }

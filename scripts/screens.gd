@@ -17,6 +17,7 @@ signal lockdown
 signal faceoff
 signal story                   ## show the areas and their levels
 signal level_picked(id: String)
+signal difficulty_picked(d: int)
 signal fight                   ## start the level in the briefing
 signal next_level
 signal comic_done               ## leave the comic page for the level behind it
@@ -45,6 +46,7 @@ var _result_score: Label
 var _result: Label
 var _story_levels := {}        ## the button of each level
 var _story_done: Label
+var _tabs: Array[Button] = []  ## one for each difficulty
 var _brief: VBoxContainer
 var _brief_title: Label
 var _cleared: VBoxContainer
@@ -157,6 +159,20 @@ func _title() -> void:
 
 func _story() -> void:
 	var cards := _list("story", "Story", func() -> void: home.emit())
+	var head_row := _heads[-1].get_child(0)
+	head_row.add_theme_constant_override("separation", 8)
+	head_row.get_child(1).size_flags_stretch_ratio = 0.01     # the tabs get all the room that the title leaves
+	head_row.get_child(1).autowrap_mode = TextServer.AUTOWRAP_OFF
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 3)
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head_row.add_child(tabs)
+	for d in Story.DIFFICULTIES.size():
+		var tab := _button(Story.DIFFICULTIES[d].name, func() -> void: difficulty_picked.emit(d), false)
+		tab.add_theme_font_size_override("font_size", 13)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(tab)
+		_tabs.append(tab)
 	_story_done = _line(cards, "", 14, Color(1, 1, 1, 0.8))
 	for a in Story.AREAS.size():
 		var area := Story.AREAS[a]
@@ -273,13 +289,27 @@ func fill_comic(page: Dictionary, again := "", leave := "") -> void:
 	comic.open(page)
 
 
-## times: your best time for each level that you have beaten
-func show_story(times: Dictionary) -> void:
+## times: your best time for each level that you have beaten on this difficulty
+func show_story(times: Dictionary, difficulty: int) -> void:
+	for d in _tabs.size():
+		var on := d == difficulty
+		for look: String in ["normal", "hover", "pressed"]:
+			var s := _face(ORANGE if on else Color("2b3842"))
+			s.content_margin_left = 3
+			s.content_margin_right = 3
+			_tabs[d].add_theme_stylebox_override(look, s)
+			_tabs[d].add_theme_color_override("font_color" if look == "normal" else "font_%s_color" % look, INK if on else Color.WHITE)
 	for id: String in _story_levels:
 		var b: Button = _story_levels[id]
 		b.add_theme_color_override("font_color", Color("6ff0a0") if times.has(id) else Color.WHITE)
 		b.add_theme_stylebox_override("normal", _face(Color("1f5a4a") if times.has(id) else Color("a5442c") if id.ends_with("5") or id.begins_with("21") else Color("3a4b58")))
-	_story_done.text = "%d of %d levels beaten. Every level is open, so start anywhere." % [times.size(), Story.ids().size()]
+	var more := roundi((float(Story.DIFFICULTIES[difficulty].harder) - 1.0) * 100.0)
+	_story_done.text = "%d of %d levels beaten. Every level is open, so start anywhere." % [times.size(), Story.ids().size()] if more == 0 \
+		else "%d%% more enemies and health, %d%% faster fire.\n%d of %d levels beaten on %s." % [more, more, times.size(), Story.ids().size(), Story.DIFFICULTIES[difficulty].name]
+
+
+func story_top() -> void:
+	(_pages.story.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer).scroll_vertical = 0
 
 
 func _face(col: Color) -> StyleBoxFlat:
@@ -290,7 +320,7 @@ func _face(col: Color) -> StyleBoxFlat:
 
 
 ## What waits in this level, and what to do about it
-func fill_brief(id: String, level: Dictionary, best: float) -> void:
+func fill_brief(id: String, level: Dictionary, best: float, difficulty := 0) -> void:
 	_brief_title.text = "%s  %s" % [Story.label(id), level.name]
 	for old in _brief.get_children():
 		_brief.remove_child(old)
@@ -304,7 +334,7 @@ func fill_brief(id: String, level: Dictionary, best: float) -> void:
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(words)
-	_line(words, Story.area_of(id).name, 14, ORANGE, BOLD)
+	_line(words, Story.area_of(id).name + (", " + Story.DIFFICULTIES[difficulty].name if difficulty > 0 else ""), 14, ORANGE, BOLD)
 	_line(words, level.about, 15, Color(1, 1, 1, 0.9))
 	_line(words, level.tip, 14, Color("ffd257"))
 	if best > 0.0:
