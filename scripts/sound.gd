@@ -1,9 +1,10 @@
 extends Node
-## Plays the sounds. Each one is a WAV file in /audio.
+## Plays the sounds, and makes the phone vibrate. Each sound is a WAV file in /audio.
 
 ## The shortest time allowed between two plays of the same sound, so that busy moments don't get harsh
 const GAP := {"gun": 0.1, "hit": 0.05, "weak": 0.06, "cannon": 0.1, "step": 0.12, "boom": 0.04, "bigboom": 0.04, "hurt": 0.1, "good": 0.1, "warn": 0.3}
 
+var buzz_on := true
 var _players := {}
 var _last := {}
 
@@ -44,3 +45,9 @@ func rotor(on: bool, speed := 0.0) -> void:
 
 func set_on(on: bool) -> void:
 	AudioServer.set_bus_mute(0, not on)
+
+
+## Vibrate for this many milliseconds, unless it is switched off in the settings.
+func buzz(ms: int) -> void:
+	if buzz_on:
+		Input.vibrate_handheld(ms)

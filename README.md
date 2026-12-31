@@ -2,7 +2,7 @@
 
 A drone shooter for phones, made with [Godot](https://godotengine.org) 4.8. You fly in every direction over an open map and fight other drones and walking war robots. Android comes first.
 
-It has four ways to play so far: **head-to-head battles** against eleven computer opponents in ten arenas, **Face-off**, the first version of Arena mode, **Lockdown**, a room-by-room maze shooter, and a **story** of 106 levels. Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
+It has two ways to play: a **story** of 106 levels, and **head-to-head battles** against eleven computer opponents in ten arenas. Two more, Lockdown and Face-off, are set aside in [shelf](shelf/README.md). Where it goes next (puzzle levels, drone add-ons, battle royales, collecting and upgrading drones) is in [PLAN.md](PLAN.md).
 
 ## Story
 
@@ -115,45 +115,6 @@ The level is a promise about whole matches, the same for drones and robots: you 
 - **Radar:** every 5 seconds, a red arrow shows where your opponent is, unless it's hidden. After 45 seconds nobody can hide. The robots are too big to hide.
 - Opponents play fair: they only know what they can see and what the radar shows them.
 
-## Lockdown
-
-An experiment in the style of early-1980s maze shooters. You fly through a robot base, one screen at a time.
-
-- **The walls burn.** One touch of a wall, a sentry or a bullet costs a drone. You start with 3, and get another for every 5,000 points.
-- **You fly like in the other modes**, in any direction and with the same speeds, so the drone takes a moment to stop. The left thumb flies, and the right thumb aims and fires in any direction, also while you fly.
-- **Sentries aren't clever.** They only walk and fire in eight directions, walk into walls and each other, and shoot each other. All of it counts for you: 100 points each, and more when a room is swept.
-- **Three doors are open** in every room, and the one you came through is shut. You can leave without clearing the room.
-- **The Warden** comes when you stay too long. It goes through walls and can't be destroyed, and it gets faster as the sentries run out.
-- Later rooms have more and faster sentries, which fire more. In the first room they don't fire.
-
-On a computer: arrow keys or WASD fly, and **Space** fires at the nearest sentry in sight.
-
-**To take it out of the game:** delete `scripts/lockdown`, `tests/lockdown_pilot.gd` and `tests/check_lockdown*`, then every line with `lockdown` in it, in any case, from `scripts/main.gd` and `scripts/screens.gd` (in `main.gd`, only the word `LOCKDOWN` from the `State` list), and this section. Nothing else uses it.
-
-## Arena: Face-off
-
-An experiment in the style of late-1970s two-player tank and plane games, against a computer pilot. The whole field is on one screen, a game lasts two minutes, and the most hits wins.
-
-- **You shoot where the nose points**, and have one shell in the air at a time. The left thumb flies in any direction, and the drone has to turn before it gets going. A small push turns it without moving. The right thumb fires.
-- **A hit doesn't destroy anything.** It scores a point and sends the other drone spinning. Nobody can fire until the spin ends.
-- **Walls don't hurt.** You slide along them.
-
-| Game | What is different |
-| --- | --- |
-| Straight shot | Shells fly straight and stop at walls |
-| Steered shot | Your shell turns when you turn |
-| Ricochet | Shells bounce off walls |
-| Bank shot | A shell only counts after a bounce |
-| Ghosts | Nobody can be seen until they fire, get hit or bump into something |
-| Dogfight | Open sky: nobody can stop, and the edges lead to the other side |
-| Wingmen | Dogfight with two drones flying in step on each side |
-
-The first five are played on an open field, one with blocks, or a maze. The last two are played in a clear sky, or one with clouds to hide in. The computer pilot has three levels: Rookie, Regular and Ace. It flies the same drone as you, at the same speed, and can't see ghosts or into clouds either.
-
-On a computer: arrow keys or WASD fly, **Space** fires, and **Shift** with a direction turns without moving.
-
-**To take it out of the game:** delete `scripts/faceoff` and `tests/check_faceoff*`, then every line with `faceoff` in it, in any case, from `scripts/main.gd` and `scripts/screens.gd` (in `main.gd`, only the word `FACEOFF` from the `State` list), and this section. Nothing else uses it.
-
 ## The story level
 
 - **Left thumb** flies. You're fastest nose first, slower sideways and slowest backward.
@@ -196,9 +157,6 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | How many kills win a battle | `KILLS` in `scripts/duel.gd` |
 | An arena | its file in `maps/arenas`. Write one half, and the other half is the same turned around |
 | How hard Difficult and Impossible are | `DIFFICULTIES` in `scripts/story.gd`. One number sets all of it |
-| Lockdown's speeds, scores, doors and how hard each room is | the top of `scripts/lockdown/rules.gd` |
-| Face-off's games, fields, speeds and clock | the top of `scripts/faceoff/rules.gd` |
-| How good each Face-off pilot is | `LEVELS` in `scripts/faceoff/pilot.gd` |
 | The war robot | the top of `scripts/robot.gd` |
 | Buildings, robot routes, where you start, how often enemies come | `maps/proving_ground.json` |
 
@@ -211,10 +169,9 @@ If you move a building or a block in an arena or a level, repaint the ground too
 - A map with `duel` set is an arena, where drones have health and can hide. `scripts/duel.gd` keeps the score, and each round is a new `World`.
 - A map with `waves` as well is a story level. `world.gd` brings in the waves and the boss, and `scripts/story.gd` lists the areas.
 - `scripts/comic_page.gd` shows a comic page. The pictures in `art/comics` have no words in them; the game writes those on top.
+- The Settings page has switches for sound and vibration, and the credits and licenses. It's in `scripts/screens.gd`.
 - `scripts/view.gd` draws the map, `scripts/screens.gd` the menus, and `scripts/sound.gd` plays the sounds.
 - `scripts/main.gd` connects them and handles touch, pausing and saving.
-- `scripts/lockdown` is a game of its own, with its own rules, drawing and touches. It only borrows the menus, sounds and pictures.
-- `scripts/faceoff` is another game of its own, built the same way, with its computer pilot in `pilot.gd`.
 - `tools/art-source` has the 3D models and the code that draws every picture and sound. It is only needed to redraw them.
 
 The flying numbers are the ones from US Air's Open Sky mission.
@@ -245,33 +202,26 @@ To check the 106 story levels and their rules, and that a stand-in player can wi
 godot --headless --path . --script res://tests/check_story.gd
 ```
 
-To check Lockdown's rooms and rules, and that a stand-in player gets a fair game:
-
-```
-godot --headless --path . --script res://tests/check_lockdown.gd
-```
-
-To check Face-off's fields and rules, and that its better pilots win (add `-- rules` to skip the games, which take a minute or two):
-
-```
-godot --headless --path . --script res://tests/check_faceoff.gd
-```
-
 To play the real game with simulated thumbs and save pictures of it:
 
 ```
 godot --path . --resolution 720x1560 --script res://tests/check_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_duel_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_story_screens.gd -- /folder/for/pictures
+godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_settings.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_comic_screens.gd -- /folder/for/pictures
-godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_lockdown_screens.gd -- /folder/for/pictures
-godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_faceoff_screens.gd -- /folder/for/pictures
 ```
 
 ## Android
 
 - The app's ID is `com.statsheetgeeks.dronewarrior`, so it installs beside US Air. It can't be changed after the first release in a store.
 - To build the app without opening Godot, you need Godot's export templates, a Java kit and Android build-tools 36.1.0, with their folders and the key below set in Godot's editor settings. Then run `godot --headless --path . --export-debug Android build/drone-warrior.apk`.
-- `debug.keystore` signs test copies (user `androiddebugkey`, password `android`). Phones only update an app signed with the same key, so keep using this one or uninstall the old copy first. It is not in git, because `.gitignore` skips key files, so keep a copy. **Never use it for a store release**, which needs a new private key.
+- `debug.keystore` signs test copies (user `androiddebugkey`, password `android`). Phones only update an app signed with the same key, so keep using this one or uninstall the old copy first. It is not in git, because `.gitignore` skips key files, so keep a copy. **Never use it for a store release.**
+- Google Play takes an app bundle (`.aab`) instead. The preset "Google Play" makes one:
+  1. In Godot, choose **Project > Install Android Build Template** once.
+  2. Set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` to the upload key, its name and its password.
+  3. Run `godot --headless --path . --export-release "Google Play" build/drone-warrior.aab`.
+- The upload key and its password are private and never go in the repository.
+- Raise `version/code` in both presets for every upload.
 
 Fonts: Chakra Petch, and Bangers and Comic Neue on the comic pages, all under the SIL Open Font License (in `fonts`).

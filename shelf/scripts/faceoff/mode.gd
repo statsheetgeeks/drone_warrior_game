@@ -282,7 +282,7 @@ func _on_event(kind: String, at: Vector2) -> void:
 			if not _view.calm:
 				_shake = 5.0 if kind == "scored" else 9.0
 			if kind == "struck":
-				Input.vibrate_handheld(80)
+				_sound.buzz(80)
 
 
 func _burst(at: Vector2, n: int, speed: float, life: float) -> void:

@@ -13,8 +13,9 @@ signal rival_picked(id: String)
 signal arena_picked(id: String)
 signal rematch
 signal pick_arena
-signal lockdown
-signal faceoff
+signal buzz_toggled
+signal settings                ## the page with the switches and the credits
+signal licenses
 signal story                   ## show the areas and their levels
 signal level_picked(id: String)
 signal difficulty_picked(d: int)
@@ -33,7 +34,8 @@ const PLAIN := preload("res://fonts/ChakraPetch-SemiBold.ttf")
 
 var _pages := {}
 var _pause: Button
-var _sound: Button
+var _switches := {"sound": [], "buzz": []}   ## the buttons that show each switch: on the pause page and in the settings
+var _licenses: VBoxContainer
 var _won: Label
 var _won_title: Label
 var _lost: Label
@@ -62,7 +64,7 @@ var _harder := ""              ## what the button on the closing page says, or n
 var _failed_text: Label
 
 
-func build(sound_on: bool) -> void:
+func build(sound_on: bool, buzz_on: bool) -> void:
 	_pause = _button("II", func() -> void: pause.emit(), false)
 	_pause.custom_minimum_size = Vector2(48, 48)
 	_pause.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -71,8 +73,7 @@ func build(sound_on: bool) -> void:
 	var box := _page("paused")
 	box.add_child(_label("Paused", 34))
 	box.add_child(_button("Resume", func() -> void: resume.emit()))
-	_sound = _button("", func() -> void: sound_toggled.emit(), false)
-	box.add_child(_sound)
+	_add_switches(box)
 	box.add_child(_button("Start over", func() -> void: over.emit(), false))
 	box.add_child(_button("Quit to title", func() -> void: home.emit(), false))
 	box = _page("lost")
@@ -105,7 +106,8 @@ func build(sound_on: bool) -> void:
 	_comic()
 	_rivals()
 	_arenas()
-	show_sound(sound_on)
+	_settings()
+	show_switches(sound_on, buzz_on)
 
 
 func _title() -> void:
@@ -150,8 +152,7 @@ func _title() -> void:
 	low.add_theme_constant_override("separation", 10)
 	low.add_child(_button("Story", func() -> void: story.emit()))
 	low.add_child(_button("Head-to-head", func() -> void: pick_rival.emit(), false))
-	low.add_child(_button("Arena: Face-off", func() -> void: faceoff.emit(), false))
-	low.add_child(_button("Lockdown", func() -> void: lockdown.emit(), false))
+	low.add_child(_button("Settings", func() -> void: settings.emit(), false))
 	page.add_child(low)
 
 
@@ -607,8 +608,54 @@ func fit(top: float) -> void:
 		h.add_theme_constant_override("margin_top", int(top) + 12)
 
 
-func show_sound(on: bool) -> void:
-	_sound.text = "Sound: on" if on else "Sound: off"
+func show_switches(sound_on: bool, buzz_on: bool) -> void:
+	for b: Button in _switches.sound:
+		b.text = "Sound: on" if sound_on else "Sound: off"
+	for b: Button in _switches.buzz:
+		b.text = "Vibration: on" if buzz_on else "Vibration: off"
+
+
+func _add_switches(box: VBoxContainer) -> void:
+	_switches.sound.append(_button("", func() -> void: sound_toggled.emit(), false))
+	_switches.buzz.append(_button("", func() -> void: buzz_toggled.emit(), false))
+	box.add_child(_switches.sound[-1])
+	box.add_child(_switches.buzz[-1])
+
+
+# ---- Settings and credits
+
+func _settings() -> void:
+	var cards := _list("settings", "Settings", func() -> void: home.emit())
+	_add_switches(cards)
+	_line(cards, "Credits", 18, ORANGE, BOLD)
+	_line(cards, "Drone Warrior %s" % ProjectSettings.get_setting("application/config/version"), 15)
+	_line(cards, "Made with Godot Engine, which is free under the MIT license (godotengine.org/license).", 15, Color(1, 1, 1, 0.85))
+	_line(cards, "Fonts: Chakra Petch, Bangers and Comic Neue, under the SIL Open Font License.", 15, Color(1, 1, 1, 0.85))
+	cards.add_child(_button("Licenses", func() -> void: licenses.emit(), false))
+	_licenses = _list("licenses", "Licenses", func() -> void: settings.emit())
+
+
+## The notices that Godot, the parts it is made of, and the fonts ask every game to pass on. They are long, so they
+## are only put on the page when somebody opens it.
+func fill_licenses() -> void:
+	if _licenses.get_child_count() > 0:
+		return
+	_notice("Godot Engine", Engine.get_license_text())
+	for font: String in ["ChakraPetch", "Bangers", "ComicNeue"]:
+		_notice("Font: " + font.capitalize(), FileAccess.get_file_as_string("res://fonts/%s-OFL.txt" % font))
+	var parts := PackedStringArray()
+	for part: Dictionary in Engine.get_copyright_info():
+		for p: Dictionary in part.parts:
+			parts.append("%s\n© %s\nLicense: %s" % [part.name, "\n© ".join(p.copyright), p.license])
+	_notice("Parts of Godot Engine", "\n\n".join(parts))
+	var texts := Engine.get_license_info()
+	for id: String in texts:
+		_notice(id, texts[id])
+
+
+func _notice(title: String, text: String) -> void:
+	_line(_licenses, title, 16, ORANGE, BOLD)
+	_line(_licenses, text.strip_edges(), 11, Color(1, 1, 1, 0.8))
 
 
 func fill_lost(left: int, all: int) -> void:
