@@ -8,8 +8,8 @@ var going := false             ## it is on its way back
 var _long := 1.0
 
 
-func _init(at: Vector2, out_of: Vector2, turret: int, seconds: float) -> void:
-	super(at, out_of, Troops.ROBOTS.worker)
+func _init(at: Vector2, out_of: Vector2, turret: int, seconds: float, what: Dictionary) -> void:
+	super(at, out_of, what)
 	which = turret
 	_long = seconds
 

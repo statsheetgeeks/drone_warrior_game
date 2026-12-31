@@ -11,6 +11,8 @@ var bad := 0
 var runs := 10
 var pace := 0.0               ## tries another pace than the one in the level
 var how := LevelPilot.PLAYER
+var difficulty := 0
+var expert := false
 
 
 func _init() -> void:
@@ -22,9 +24,15 @@ func _init() -> void:
 		elif arg.begins_with("pace="):
 			pace = float(arg.get_slice("=", 1))
 			only.erase(arg)
+		elif arg.begins_with("difficulty="):
+			difficulty = int(arg.get_slice("=", 1))
+			only.erase(arg)
 	if "newcomer" in only:
 		only.erase("newcomer")
 		how = LevelPilot.NEWCOMER
+	if "expert" in only:          # the best stand-in there is, to see whether a level can be won at all
+		only.erase("expert")
+		expert = true
 	if only.is_empty() or only[0] == "rules":
 		ok(Story.ids().size() == 106, "There are 106 levels")
 		for id in Story.ids():
@@ -37,6 +45,7 @@ func _init() -> void:
 		_check_machines()
 		_check_together()
 		_check_siege()
+		_check_harder()
 	if only.is_empty() or only[0] != "rules":
 		var rates := {}
 		for id in Story.ids():
@@ -725,9 +734,61 @@ func _check_siege() -> void:
 	ok(w.won and w.robots_left() == 0 and w.enemy_drones() == 0, "The base falls with both of them")
 
 
+## The harder difficulties: more enemies, more health, faster fire, and the same number of bosses
+func _check_harder() -> void:
+	for d in [1, 2]:
+		var name_: String = Story.DIFFICULTIES[d].name
+		var h: float = Story.DIFFICULTIES[d].harder
+		var wrong := []
+		for id in Story.ids():
+			var was := Story.load_level(id)
+			var now := Story.load_level(id, d)
+			var most := 0
+			for i in was.waves.size():
+				for type: String in was.waves[i]:
+					most = maxi(most, int(now.waves[i][type]) - 2 * int(was.waves[i][type]))
+			if Story.how_many(now) != roundi(Story.how_many(was) * h) or Story.bosses(now) != Story.bosses(was) or most > 0:
+				wrong.append("%s: %d and %d" % [id, Story.how_many(was), Story.how_many(now)])
+		ok(wrong.is_empty(), "%s: every level has %d%% more enemies and the same bosses %s" % [name_, roundi((h - 1.0) * 100.0), wrong])
+		wrong = []
+		for type: String in Troops.DRONES.keys() + Troops.BOSSES.keys():
+			if Troops.kind(type, h).armor != roundi(Troops.kind(type).armor * h):
+				wrong.append(type)
+		for type: String in Troops.ROBOTS:
+			if Troops.robot(type, h).hp != roundi(Troops.ROBOTS[type].hp * h):
+				wrong.append(type)
+		ok(wrong.is_empty(), "%s: they all have more health %s" % [name_, wrong])
+		for type: String in ["midge", "dart", "adder", "scuttler", "lancer", "warlord"]:
+			var more := _attacks({type: 1}, h, 1) / _attacks({type: 1}, 1.0, 1)
+			ok(absf(more - h) < 0.17, "%s: %s fires %.2f times as fast" % [name_, type, more])
+		var crowd := _attacks({"midge": roundi(6 * h)}, h, 2) / _attacks({"midge": 6}, 1.0, 2)
+		ok(crowd > h, "%s: a bigger wave really puts more on you, and doesn't just wait (%.2f times the fire)" % [name_, crowd])
+	var w := World.new(Story.load_level("21-6", 2), [], 3)
+	w.you.safe = 9999.0
+	w.you.trigger = false
+	ok(w.siege.turrets.size() == 6 and w.siege.workers.size() == 8 and w.siege.turrets[0].hp == 75, "Impossible: six turrets protect the base")
+	for t in w.siege.turrets:
+		w._hurt_robot(t, 9999)
+	_run(w, 4.0)
+	ok(w.siege.guards.size() == 6 and w.siege.stage == Siege.Stage.WALLS, "Impossible: each of them gets a defender")
+
+
+## How many times a minute these enemies fire at you while you fly in a small circle
+func _attacks(who: Dictionary, h: float, attackers: int) -> float:
+	var shots := [0]
+	for n in 3:
+		var w := _field([who], {"harder": h, "attackers": attackers})
+		w.event.connect(func(kind: String, _at: Vector2, _size: float) -> void: shots[0] += int(kind in ["cannon", "shot", "gun"]))
+		w.rng.seed = n + 1
+		for i in 60 * 80:
+			w.you.pos = Vector2(500, 750) + Vector2.from_angle(i * TICK * 0.5) * 60.0
+			w.step(TICK)
+	return shots[0] / 4.0
+
+
 ## Returns how many of the runs the stand-in player won.
 func _play(id: String) -> float:
-	var map := Story.load_level(id)
+	var map := Story.load_level(id, difficulty)
 	var wins := 0
 	var total := 0.0
 	var health := 0
@@ -736,10 +797,10 @@ func _play(id: String) -> float:
 	var reached := {}
 	for n in runs:
 		var w := World.new(map, [], n * 31 + 7)
-		w.you.brain = LevelPilot.new(w.rng, how)
+		w.you.brain = load("res://tests/expert_pilot.gd").new(w.rng) if expert else LevelPilot.new(w.rng, how)
 		if pace > 0.0:
-			w.pace = pace
-		while not w.won and not w.lost and w.time < LONGEST:
+			w.pace *= pace / float(map.get("pace", 1.0))
+		while not w.won and not w.lost and w.time < (LONGEST * 2.0 if expert else LONGEST):
 			w.step(TICK)
 			if roundi(w.time * 60.0) % 15 == 0:
 				for c in w.crafts:
@@ -758,7 +819,7 @@ func _play(id: String) -> float:
 		ok(false, "%s: a run never ended" % id)
 	if inside:
 		ok(false, "%s: a drone got inside a wall" % id)
-	ok(wins >= 2, "%s: can be won" % id)
+	ok(wins >= (2 if difficulty == 0 else 1), "%s: can be won" % id)
 	return float(wins) / runs
 
 

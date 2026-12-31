@@ -10,6 +10,7 @@ const RANGE := 340.0           ## how far it can see
 const TURRET := 1.7            ## how fast its guns turn, in radians per second
 const AIM_TIME := 0.95         ## seconds of red beams before it fires
 const VOLLEYS := 5
+const GAP := 0.17             ## seconds between the shots of a burst
 const REST := 2.2              ## seconds between bursts
 const BULLET := 165.0
 const HIPS: Array[Vector2] = [Vector2(-25, -19), Vector2(25, 19), Vector2(25, -19), Vector2(-25, 19)]
@@ -81,7 +82,7 @@ func step(world: World, dt: float) -> void:
 		walk = false
 		if cool <= 0.0:
 			volleys -= 1
-			cool = 0.17 if volleys else kind.get("rest", REST)
+			cool = kind.get("gap", GAP) if volleys else kind.get("rest", REST)
 			loud = World.LOUD
 			for side: float in [-14.5, 14.5]:
 				for fan: float in kind.get("fan", [0.0]):

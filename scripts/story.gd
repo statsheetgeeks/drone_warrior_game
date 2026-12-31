@@ -25,11 +25,51 @@ const AREAS: Array[Dictionary] = [
 	{"name": "Citadel", "kind": "Fortress", "boss": "warlord", "boss2": "dozer"},
 	{"name": "The Last Stand", "kind": "Finale", "boss": "warlord", "boss2": "viper", "levels": 6, "note": "Every level: two bosses at once"},
 ]
+## How hard the story is. Everything about the harder ones comes from this one number: how many enemies there are,
+## how much health they have and how fast they fire, compared with Normal. Bosses don't come in greater numbers.
+const DIFFICULTIES: Array[Dictionary] = [
+	{"name": "Normal", "harder": 1.0},
+	{"name": "Difficult", "harder": 1.25},
+	{"name": "Impossible", "harder": 1.5},
+]
 const LEVELS := 5              ## in each area that doesn't say otherwise
 
 
-static func load_level(id: String) -> Dictionary:
-	return World.load_map("res://maps/levels/%s.json" % id)
+static func load_level(id: String, difficulty := 0) -> Dictionary:
+	var level := World.load_map("res://maps/levels/%s.json" % id)
+	if difficulty > 0:
+		_harden(level, difficulty)
+	return level
+
+
+## Adds the extra enemies. The world does the rest, from "harder". Waves are small, so the extra ones are spread
+## evenly over the whole level: its total is right, but one wave may get more of them than another. Robots that patrol
+## have no room for a second one on their route, so the extra ones for them join the waves.
+static func _harden(level: Dictionary, difficulty: int) -> void:
+	var harder: float = DIFFICULTIES[difficulty].harder
+	level.harder = harder
+	var groups: Array = level.waves + ([level.calls] if level.has("calls") else [])
+	_add_more(groups, harder, level.robots.size())
+	if level.has("base"):
+		var base: Dictionary = level.base
+		_add_more(base.sends, harder, 0)
+		base.most = roundi(base.most * harder)
+		for key: String in ["posts", "crew", "workers"]:
+			base[key].append_array(base.more[difficulty - 1][key])
+
+
+## before: how many enemies there are already that these groups have to make up for
+static func _add_more(groups: Array, harder: float, before: int) -> void:
+	var was := before          # how many there are on Normal up to here, and how many there are now
+	var now := before
+	for g: Dictionary in groups:
+		for id: String in g:
+			var many := 0
+			for i: int in int(g[id]):
+				was += 1
+				many += clampi(roundi(was * harder) - now - many, 1, 2)
+			g[id] = many
+			now += many
 
 
 static func ids() -> Array[String]:
@@ -67,6 +107,15 @@ static func bosses(what: Dictionary) -> Array[String]:
 ## "Gnat", or "Gnat and Bulwark"
 static func boss_names(what: Dictionary) -> String:
 	return " and ".join(bosses(what).map(func(id: String) -> String: return Troops.about(id).name))
+
+
+## How many enemies a level brings, without its bosses and what they build. In the base, one round of its helpers.
+static func how_many(level: Dictionary) -> int:
+	var n: int = level.robots.size()
+	for g: Dictionary in level.waves + [level.get("calls", {})] + (level.base.sends if level.has("base") else []):
+		for id: String in g:
+			n += int(g[id])
+	return n
 
 
 ## How a level is written on the screen: 1.1

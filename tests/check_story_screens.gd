@@ -24,7 +24,11 @@ func _menus() -> void:
 	await shot("1-title")
 	await tap(find_button("title", "Story").get_global_rect().get_center())
 	assert(main.state == main.State.STORY)
+	main.set_difficulty(0)
+	main.all_times = [{}, {}, {}] as Array[Dictionary]
+	main.open_story()
 	await shot("2-story")
+	await _tabs()
 	await drag(Vector2(180, 650), Vector2(180, 100))
 	assert(main.state == main.State.STORY)
 	await shot("3-story-below")
@@ -57,6 +61,35 @@ func _menus() -> void:
 	assert(main.state == main.State.STORY)
 	main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert(main.state == main.State.TITLE and main.level.is_empty())
+
+
+## Each difficulty has its own tab, its own enemies and its own record of beaten levels.
+func _tabs() -> void:
+	for d in [1, 2]:
+		var name_: String = Story.DIFFICULTIES[d].name
+		await tap(find_button("story", name_).get_global_rect().get_center())
+		assert(main.difficulty == d and main.state == main.State.STORY and main.times.is_empty())
+		await tap(find_button("story", "1.1").get_global_rect().get_center())
+		if main.state == main.State.COMIC:
+			main.open_brief("1-1")
+		assert(main.state == main.State.BRIEF)
+		await shot("2-brief-" + name_.to_lower())
+		await tap(find_button("brief", "Fight").get_global_rect().get_center())
+		assert(main.world.harder == Story.DIFFICULTIES[d].harder)
+		await wait(40)
+		await shot("2-name-" + name_.to_lower())
+		await wait(200)
+		main.world._win()
+		await wait(400)
+		assert(main.state == main.State.CLEARED and main.times.has("1-1") and not main.all_times[0].has("1-1"))
+		await tap(find_button("cleared", "All levels").get_global_rect().get_center())
+		await shot("2-story-" + name_.to_lower())
+	var saved := ConfigFile.new()
+	saved.load(main.SAVE)
+	assert(saved.has_section_key("story_difficult", "1-1") and saved.has_section_key("story_impossible", "1-1") and not saved.has_section_key("story", "1-1"))
+	assert(saved.get_value("settings", "difficulty") == 2)
+	await tap(find_button("story", "Normal").get_global_rect().get_center())
+	assert(main.difficulty == 0)
 
 
 ## The briefing of the last level, with both bosses

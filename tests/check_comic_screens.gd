@@ -53,6 +53,7 @@ func _run() -> void:
 
 ## Win the last level, read the closing page, and leave it both ways
 func _closing() -> void:
+	main.set_difficulty(0)
 	for way in 2:
 		main.level_id = "21-6"
 		main.start_level()
@@ -71,7 +72,13 @@ func _closing() -> void:
 			await shot("comic-result")
 		else:
 			await tap(find_button("comic", main.harder_label()).get_global_rect().get_center())
-			assert(main.state == main.State.STORY)
+			assert(main.state == main.State.STORY and main.difficulty == 1, "It opens the next difficulty")
+			await shot("comic-harder")
+	main.set_difficulty(2)
+	assert(main.harder_label() == "Play Impossible again")
+	main.play_harder()
+	assert(main.state == main.State.STORY and main.difficulty == 2, "Nothing is harder than Impossible")
+	main.set_difficulty(0)
 	main.open_brief("21-6")
 	await wait(5)
 	await tap(find_button("brief", "Read the closing page").get_global_rect().get_center())

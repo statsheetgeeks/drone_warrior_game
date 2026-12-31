@@ -8,6 +8,8 @@ It has four ways to play so far: **head-to-head battles** against eleven compute
 
 Twenty areas with five levels each, from 1.1 to 20.5, and a last area with six, 21.1 to 21.6. Every fifth level ends with a boss. In areas 1 to 10 the bosses are the head-to-head opponents, and from area 6 on two of them share an area. From area 11 on every boss is a robot, and from area 16 on there are two again. All levels are open from the start, so you can jump to any of them.
 
+The Story page has a tab for each difficulty. Normal is the story as it was made. **Difficult** has 25% more enemies with 25% more health that fire 25% faster, and **Impossible** has 50% more of each. Bosses get the health and the faster fire, but there are never more of them. Each difficulty remembers which levels you have beaten on it. In the base, Difficult has five gun posts and Impossible has six.
+
 | Area | Boss | Its army |
 | --- | --- | --- |
 | 1 Maple Street (suburban) | Gnat | **Midge**, a tiny copy that comes in swarms. **Hive**, a slow carrier that launches Midges. **Runner**, a quick light robot |
@@ -191,6 +193,7 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | How head-to-head opponents think | `scripts/duelist.gd` |
 | How many kills win a battle | `KILLS` in `scripts/duel.gd` |
 | An arena | its file in `maps/arenas`. Write one half, and the other half is the same turned around |
+| How hard Difficult and Impossible are | `DIFFICULTIES` in `scripts/story.gd`. One number sets all of it |
 | Lockdown's speeds, scores, doors and how hard each room is | the top of `scripts/lockdown/rules.gd` |
 | Face-off's games, fields, speeds and clock | the top of `scripts/faceoff/rules.gd` |
 | How good each Face-off pilot is | `LEVELS` in `scripts/faceoff/pilot.gd` |
@@ -228,7 +231,7 @@ godot --headless --path . --script res://tests/check_duel.gd
 
 Add `-- rules` to skip the battles, `-- gnat` for one opponent, and `newcomer` at the end for a slow, clumsy player.
 
-To check the 106 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `runs=40` plays more runs, and `pace=1.5` tries another pace:
+To check the 106 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `difficulty=1` plays Difficult and `difficulty=2` Impossible, `expert` plays as the best stand-in there is, to see whether a hard level can be won at all, `runs=40` plays more runs, and `pace=1.5` tries another pace:
 
 ```
 godot --headless --path . --script res://tests/check_story.gd

@@ -358,7 +358,7 @@ func _beam(world: World, prey: World.Craft, sees: bool, dt: float) -> float:
 
 
 func _brood(world: World) -> int:
-	return world.robots.filter(func(r: Robot) -> bool: return r.hp > 0 and r.kind == Troops.ROBOTS[kind.brood]).size()
+	return world.robots.filter(func(r: Robot) -> bool: return r.hp > 0 and r.kind.get("art", "") == kind.brood).size()
 
 
 func _build(world: World, _prey: World.Craft, _sees_you: bool, _dt: float) -> float:

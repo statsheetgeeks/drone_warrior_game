@@ -6,9 +6,9 @@ var _to := Vector2.INF
 var _stay := 0.0
 
 
-func _init(at: Vector2, inside: Rect2) -> void:
+func _init(at: Vector2, inside: Rect2, what: Dictionary) -> void:
 	var path: Array[Vector2] = [at, at + Vector2.DOWN]
-	super(path, Troops.ROBOTS.worker)
+	super(path, what)
 	yard = inside
 	_to = at
 
