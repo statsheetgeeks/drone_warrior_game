@@ -25,7 +25,8 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 	if foe == null:                    # a duelist does nothing at all without an enemy
 		_path_age += dt
 		_drift += dt
-	var foe_near := foe != null and world.spots(me, foe) and foe.pos.distance_to(me.pos) < 330.0
+	# In the base help never stops coming, so only what is really close keeps it from what it came for
+	var foe_near := foe != null and world.spots(me, foe) and foe.pos.distance_to(me.pos) < (190.0 if world.siege else 330.0)
 	var goal: Robot = null
 	for r in world.robots:
 		if r.hp > 0 and (goal == null or r.pos.distance_to(me.pos) < goal.pos.distance_to(me.pos)):
@@ -35,7 +36,7 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 	var hurt := me.hp < me.full * 0.6
 	if hurt and not world.repairs.is_empty() and not foe_near:
 		_go(world, me, world.repairs[0])
-	elif goal and not foe_near and (foe == null or goal.pos.distance_to(me.pos) < 300.0):
+	elif goal and not foe_near and (foe == null or world.siege or goal.pos.distance_to(me.pos) < 300.0):
 		var back := goal.pos - Vector2.UP.rotated(goal.heading) * 150.0
 		if goal is Guard:                # there is a wall behind it
 			back = goal.pos + Vector2(170.0 * sin(_drift * 0.5), 175.0)
@@ -77,8 +78,12 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 ## What to go for in the base: whoever is close and in sight, or else what this stage asks for
 func _siege_goal(world: World, me: World.Craft) -> Robot:
 	var best: Robot = null
+	if world.siege.stage == Siege.Stage.TURRETS:
+		for t in world.siege.turrets:
+			if t.hp > 0 and t.pos.distance_to(me.pos) < 270.0 and world.open_line(me.pos, t.pos):
+				return t
 	for r in world.robots:
-		if r.hp > 0 and r.pos.distance_to(me.pos) < 270.0 and world.open_line(me.pos, r.pos) and (best == null or r.pos.distance_to(me.pos) < best.pos.distance_to(me.pos)):
+		if r.hp > 0 and r.pos.distance_to(me.pos) < (270.0 if world.siege.stage == Siege.Stage.BOSSES else 200.0) and world.open_line(me.pos, r.pos) and (best == null or r.pos.distance_to(me.pos) < best.pos.distance_to(me.pos)):
 			best = r
 	if best and not (best is Worker and world.siege.stage != Siege.Stage.WORKERS):
 		return best

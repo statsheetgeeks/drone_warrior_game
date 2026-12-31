@@ -207,6 +207,8 @@ func _step_level() -> void:
 
 
 func _level_hints() -> void:
+	if world.siege and world.siege.stage == Siege.Stage.TURRETS and world.time > 0.4:
+		_tell("siege", "Take out all four turrets. Workers rebuild them one at a time, so be quick.")
 	if world.time > 0.4:
 		_tell("duel", "Arrow keys fly. Hold Space to aim at the nearest enemy." if not _touch() else "Left thumb flies. Right thumb aims.")
 	if world.siege == null and world.foes_left() == 0 and world.hunters_left() == 0 and world.boss == null and world.robots_left() > 0 and world.wave == world.waves.size():
@@ -397,6 +399,10 @@ func _on_event(kind: String, at: Vector2, size: float) -> void:
 		"stage":
 			sound.play("warn")
 			_announce(world.siege.title(), world.siege.how_to())
+		"rebuild": _tell("rebuild", "A worker is rebuilding a turret. Shoot it to stop it.")
+		"rebuilt":
+			sound.play("warn", far)
+			_announce("Turret rebuilt", "Take it out again")
 		"calls": _tell("calls", "%s called for help!" % world.boss.kind.name)
 		"aim": sound.play("warn", far)
 		"rush": sound.play("warn", far)

@@ -655,21 +655,46 @@ func _check_siege() -> void:
 	w.you.safe = 9999.0
 	w.you.trigger = false
 	var s := w.siege
+	var most_gap := 0
+	var many := 0
 	var walls := s._sections(w)
 	var count := walls.size()
 	w._hurt_block(w.blocks.find(walls[0]), 9999)
 	ok(s._sections(w).size() == count, "The turrets protect the walls")
 	w._hurt_robot(s.turrets[0], 9999)
 	_run(w, 4.0)
-	ok(s.guards.size() == 1 and s.guards[0].pos == s.turrets[0].post, "A robot from inside takes the place of a turret")
+	ok(s.guards.size() == 1 and s.guards[0].pos.distance_to(s.turrets[0].post) < 70.0, "A robot from inside defends the place of a turret")
+	_run(w, s._base.rest + 3.0)
+	ok(s.builder != null and s.workers.size() == 4 and s.turrets[0].hp <= 0, "Then a worker comes out")
+	w._hurt_robot(s.builder, 9999)
+	_run(w, 1.0)
+	ok(s.builder == null and s.workers.size() == 5 and s.turrets[0].hp <= 0, "Beating it stops the work")
+	var took := 0.0
+	while s.turrets[0].hp <= 0 and took < 90.0:
+		_run(w, 0.5)
+		took += 0.5
+	ok(s.turrets[0].hp > 0 and took >= 15.0 and took < 60.0, "If you let one work, the turret is back after %d s" % took)
+	w._hurt_robot(s.turrets[0], 9999)
 	ok(s.stage == Siege.Stage.TURRETS, "Every turret has to fall")
 	for t in s.turrets:
 		if t.hp > 0:
 			w._hurt_robot(t, 9999)
 	_run(w, 3.0)
-	ok(s.stage == Siege.Stage.WALLS and s.guards.size() == 4 and w.repairs.size() == 2, "Then the walls can be hurt, and you have had two repairs")
-	_run(w, 30.0)
-	ok(s.helpers(w) >= 3 and s.helpers(w) <= w._info.base.most, "The enemy keeps sending help, %d at once" % s.helpers(w))
+	ok(s.stage == Siege.Stage.WALLS and s.guards.size() >= 4 and w.repairs.size() == 1, "Then the walls can be hurt, and you get the first repair")
+	var none := 0
+	for i in 60 * 40:
+		w.step(TICK)
+		none = none + 1 if s.helpers(w) == 0 else 0
+		many = maxi(many, s.helpers(w))
+		if i % 1200 == 0:          # you beat all of them now and then
+			_beat(w)
+			for r in w.robots:
+				if not r is Guard and not r is Worker:
+					w._hurt_robot(r, 9999)
+		most_gap = maxi(most_gap, none)
+	ok(most_gap < 60 * 2, "Help is never gone for longer than %.1f s" % (most_gap / 60.0))
+	ok(s._up(s.turrets) == 0 and s.builder == null, "Nobody rebuilds the turrets any more")
+	ok(many >= 2 and many <= w._info.base.most, "The enemy keeps sending help, up to %d at once" % many)
 	ok(s._sections(w).size() == count and walls.all(func(b: World.Block) -> bool: return b.hp == b.full), "The enemy can't hurt its own walls")
 	var b := walls[0]
 	w.you.pos = b.rect.get_center() + Vector2(0, 200)
@@ -688,6 +713,7 @@ func _check_siege() -> void:
 	for r in s.workers:
 		w._hurt_robot(r, 9999)
 	_run(w, 1.0)
+	ok(w.repairs.size() == 2, "And the second repair, the last before the bosses")
 	ok(w.bosses.is_empty(), "You get a moment before the bosses")
 	_run(w, 3.0)
 	ok(w.bosses.size() == 2 and w.bosses[0] is Machine and w.bosses[1] is World.Craft, "Then Warlord and Viper come out together")
