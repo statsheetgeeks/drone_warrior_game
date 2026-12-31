@@ -7,6 +7,8 @@ const NEWCOMER := {"range": 230.0, "weave": 0.35, "wits": 0.55, "miss": 0.3, "le
 const PLAYER := {"range": 200.0, "weave": 0.8, "wits": 0.3, "miss": 0.16, "lead": 0.6, "dodge": 0.35, "flinch": 45}
 
 
+var stray := 2.2               ## how far from a robot's back a newcomer may end up, in radians
+var clumsy := false            ## it flies like a newcomer
 var thumb := Vector2.ZERO      ## a newcomer's left thumb takes a moment to follow
 var _astray := 0.0             ## how far from a robot's back a newcomer goes
 var _astray_age := 9.0
@@ -14,6 +16,7 @@ var _astray_age := 9.0
 
 func _init(rng: RandomNumberGenerator, how := PLAYER) -> void:
 	super(rng, how)
+	clumsy = how == NEWCOMER
 
 
 func think(world: World, me: World.Craft, dt: float) -> void:
@@ -27,10 +30,7 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 		_drift += dt
 	# In the base help never stops coming, so only what is really close keeps it from what it came for
 	var foe_near := foe != null and world.spots(me, foe) and foe.pos.distance_to(me.pos) < (190.0 if world.siege else 330.0)
-	var goal: Robot = null
-	for r in world.robots:
-		if r.hp > 0 and (goal == null or r.pos.distance_to(me.pos) < goal.pos.distance_to(me.pos)):
-			goal = r
+	var goal := _nearest_robot(world, me)
 	if world.siege:
 		goal = _siege_goal(world, me)
 	var hurt := me.hp < me.full * 0.6
@@ -42,11 +42,11 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 			back = goal.pos + Vector2(170.0 * sin(_drift * 0.5), 175.0)
 		elif goal is Worker:
 			back = goal.pos
-		elif (goal is Machine or (goal is Walker and not world.level)) and style == NEWCOMER:     # someone new knows it's best behind a robot, but isn't always there
+		elif (goal is Machine or (goal is Walker and not world.level)) and clumsy:     # someone new knows it's best behind a robot, but isn't always there
 			_astray_age += dt
 			if _astray_age > 2.5:
 				_astray_age = 0.0
-				_astray = world.rng.randf_range(-2.2, 2.2)
+				_astray = world.rng.randf_range(-stray, stray)
 			back = (goal.pos - Vector2.UP.rotated(goal.heading + _astray) * 170.0).clamp(Vector2(50, 50), world.size - Vector2(50, 50))
 		if me.pos.distance_to(back) > 30.0:
 			_go(world, me, nav.near(back))
@@ -70,9 +70,17 @@ func think(world: World, me: World.Craft, dt: float) -> void:
 			me.turn = -off.normalized()
 			me.trigger = true
 	me.move = me.move.limit_length(1.0)
-	if style == NEWCOMER:
+	if clumsy:
 		thumb = thumb.lerp(me.move, 1.0 - exp(-dt / 0.3))
 		me.move = thumb
+
+
+func _nearest_robot(world: World, me: World.Craft) -> Robot:
+	var goal: Robot = null
+	for r in world.robots:
+		if r.hp > 0 and (goal == null or r.pos.distance_to(me.pos) < goal.pos.distance_to(me.pos)):
+			goal = r
+	return goal
 
 
 ## What to go for in the base: whoever is close and in sight, or else what this stage asks for

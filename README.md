@@ -77,7 +77,7 @@ Pick an opponent, pick an arena, and the first to two kills wins. The arena is w
 
 | Opponent | Level | Strong | Weak |
 | --- | --- | --- | --- |
-| Gnat, the pest | Easy | The fastest drone there is | Thin armor and a short range |
+| Gnat, the pest | Easy | Always moving, so it's hard to hit | Thin armor, and it pauses to reload |
 | Bulwark, the wall | Easy | Heavy armor, deadly up close | Slow to move and slow to turn |
 | Mantis, the ambusher | Medium | Hides under cover and behind corners | Long pause between bursts |
 | Longbow, the sniper | Medium | Hits from across the arena | Helpless when you get close |
@@ -107,7 +107,9 @@ The bosses of the robots can be picked too, with their own health and pace here:
 | Foundry (factory) | Glowing walls, towers and hot steam |
 | Citadel (fortress) | Black halls, red gates and a guarded middle |
 
-Any opponent can be fought in any arena. The levels of the drones are as they were in 0.2.
+Any opponent can be fought in any arena, though some arenas suit an opponent better than others.
+
+The level is a promise about whole matches, the same for drones and robots: you should win 5 or 6 of 10 against an easy opponent, 3 or 4 against a medium one, and about 2 against a hard one. It is measured with a clumsy stand-in player over all ten arenas.
 
 - **Hiding:** under trees, steam or dust a drone can't be seen from farther than about three drone lengths, until it fires. Your guns fire on their own, except while you're hidden: then they wait for your right thumb.
 - **Radar:** every 5 seconds, a red arrow shows where your opponent is, unless it's hidden. After 45 seconds nobody can hide. The robots are too big to hide.
@@ -229,7 +231,13 @@ To check the arenas and the duel rules, and that every opponent can be beaten:
 godot --headless --path . --script res://tests/check_duel.gd
 ```
 
-Add `-- rules` to skip the battles, `-- gnat` for one opponent, and `newcomer` at the end for a slow, clumsy player.
+Add `-- rules` to skip the battles, or `-- gnat` for one opponent.
+
+To check that every opponent is as hard as its level says, with a clumsy player who is close to a person on a phone (add `-- gnat` for one opponent, `20` for that many matches in every arena, or `reload=1.5` to try another number):
+
+```
+godot --headless --path . --script res://tests/check_balance.gd
+```
 
 To check the 106 story levels and their rules, and that a stand-in player can win each one (add `-- rules` to skip the playing, `-- 3` for one area or `-- 2-3` for one level). Add `newcomer` at the end, such as `-- 1-5 newcomer`, for a slow, clumsy player who is closer to a person on a phone. `difficulty=1` plays Difficult and `difficulty=2` Impossible, `expert` plays as the best stand-in there is, to see whether a hard level can be won at all, `runs=40` plays more runs, and `pace=1.5` tries another pace:
 

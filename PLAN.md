@@ -32,7 +32,7 @@ Version 1.0 adds levels 51 to 75: areas 11 to 15, in five new places that belong
 
 Version 1.1 fixes how the new robots move after the first playtest: legs no longer stretch, Scuttlers and Mites walk in any direction and look where they are going, a Scuttler's gun swivels, and Mites get attack turns of their own.
 
-Version 1.2 adds the six robot bosses and five new arenas (Scrapyard, Harbor, Frostline, Foundry and Citadel) to head-to-head. The clumsy stand-in player should win about 8 of 10 rounds against Overseer and Dozer, 5 to 7 against Hailstorm, Assembler and Broadside, and 3 against Warlord. The five drones are unchanged, and their difficulty is still to be discussed.
+Version 1.2 adds the six robot bosses and five new arenas (Scrapyard, Harbor, Frostline, Foundry and Citadel) to head-to-head. The clumsy stand-in player should win about 8 of 10 rounds against Overseer and Dozer, 5 to 7 against Hailstorm, Assembler and Broadside, and 3 against Warlord. The five drones are unchanged.
 
 Version 1.3 adds levels 76 to 100: areas 16 to 20, which return to the robots' places with two robot bosses each. The Overseer is a guest in eleven of the levels before the bosses. The clumsy stand-in player should win about 6 of 10 tries in area 16, and 4 to 6 in area 20.
 
@@ -43,6 +43,8 @@ Version 1.5 reworks the base after the first playtest: only two repairs before t
 Version 1.6 adds six comic pages that tell the story, before levels 1.1, 6.1, 11.1, 16.1, 21.1 and 21.6.
 
 Version 1.7 adds the closing comic after the base, and two harder difficulties for the whole story: Difficult (25% more enemies, health and firing rate) and Impossible (50%). The numbers are the owner's and aren't tuned level by level.
+
+Version 1.8 balances head-to-head after a playtest in which every drone was too hard and the robots were too easy. The levels are now a promise about whole matches, for drones and robots alike: the clumsy stand-in player wins 5 or 6 of 10 against an easy opponent, 3 or 4 against a medium one, and about 2 against a hard one. The drones fire in bursts and pause to reload, and the robots turn and attack faster. The stand-in player for this is its own (`tests/phone_pilot.gd`), because the one from the story beat drones that a person couldn't.
 
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 

@@ -244,10 +244,11 @@ static func load_map(file: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(file))
 
 
-func add_craft(type: String, team: int, at: Vector2, brain: Brain = null) -> Craft:
+## what is its numbers, if they aren't the usual ones
+func add_craft(type: String, team: int, at: Vector2, brain: Brain = null, what := {}) -> Craft:
 	var c := Craft.new()
 	c.type = type
-	c.kind = Troops.kind(type, harder) if level and team != 1 else Drones.KINDS[type]
+	c.kind = what if not what.is_empty() else Troops.kind(type, harder) if level and team != 1 else Drones.KINDS[type]
 	c.team = team
 	c.brain = brain
 	c.pos = at
@@ -891,6 +892,7 @@ func nav_for(room: float, tramples: bool) -> Nav:
 		_navs[key] = Nav.new()
 		_navs[key].room = room
 		_navs[key].tramples = tramples
+		_navs[key].exact = not level        # the story was balanced without it
 	_navs[key].update(self)
 	return _navs[key]
 

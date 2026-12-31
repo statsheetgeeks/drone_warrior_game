@@ -8,6 +8,7 @@ var grid := AStarGrid2D.new()
 var _layout := -1
 var room := ROOM
 var tramples := false        ## it walks right through anything that breaks
+var exact := false           ## near() looks for the very nearest place, so that a big robot at a corner doesn't turn back and forth
 
 
 ## Look at the walls again if one has broken or a gate has moved.
@@ -45,11 +46,18 @@ func near(at: Vector2) -> Vector2:
 	if not grid.is_point_solid(c):
 		return grid.get_point_position(c)
 	for r in range(1, 8):
+		var best := Vector2.INF
 		for x in range(-r, r + 1):
 			for y in range(-r, r + 1):
 				var n := c + Vector2i(x, y)
 				if maxi(absi(x), absi(y)) == r and grid.region.has_point(n) and not grid.is_point_solid(n):
-					return grid.get_point_position(n)
+					var place := grid.get_point_position(n)
+					if not exact:
+						return place
+					if at.distance_squared_to(place) < at.distance_squared_to(best):
+						best = place
+		if best != Vector2.INF:
+			return best
 	return at
 
 
