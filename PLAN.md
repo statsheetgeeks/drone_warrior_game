@@ -46,6 +46,8 @@ Version 1.7 adds the closing comic after the base, and two harder difficulties f
 
 Version 1.8 balances head-to-head after a playtest in which every drone was too hard and the robots were too easy. The levels are now a promise about whole matches, for drones and robots alike: the clumsy stand-in player wins 5 or 6 of 10 against an easy opponent, 3 or 4 against a medium one, and about 2 against a hard one. The drones fire in bursts and pause to reload, and the robots turn and attack faster. The stand-in player for this is its own (`tests/phone_pilot.gd`), because the one from the story beat drones that a person couldn't.
 
+Version 1.9 sets Lockdown and Face-off aside before the first release. They are kept in [shelf](shelf/README.md), with the steps to bring them back. It also adds a settings page with switches for sound and vibration, and the credits.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

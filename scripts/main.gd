@@ -6,7 +6,7 @@ const MAP := "res://maps/proving_ground.json"
 const THUMB := 46.0             ## how far a thumb slides for full speed
 const TICK := 1.0 / 60.0
 
-enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, LOCKDOWN, FACEOFF, STORY, BRIEF, CLEARED, FAILED, COMIC }
+enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, STORY, BRIEF, CLEARED, FAILED, COMIC, SETTINGS, LICENSES }
 const COUNTDOWN := 2.4          ## seconds before each round of a duel
 const AFTER := 2.2              ## seconds after a kill before the next round
 
@@ -28,6 +28,7 @@ var records := {}               ## battles won and lost against each opponent
 var _intro := 0.0
 var best := 0.0                 ## your best time in seconds, or 0 for none yet
 var sound_on := true
+var buzz_on := true             ## the phone vibrates when you are hit
 var calm := false               ## the phone asks for less motion
 var test_cutout := 0.0          ## tests set this to stand in for a phone's camera cutout
 var _fingers := [-1, -1]        ## the finger that moves the drone, and the one that turns it
@@ -38,8 +39,6 @@ var _freeze := 0.0
 var _ending := 0.0
 var _say := 0.0                 ## seconds left of the big words in a level
 var _told := {}
-var lockdown: Node2D = preload("res://scripts/lockdown/mode.gd").new()   ## runs on its own while it is open
-var faceoff: Node2D = preload("res://scripts/faceoff/mode.gd").new()   ## Arena mode, which also runs on its own
 
 @onready var view: Node2D = $View
 @onready var screens: CanvasLayer = $Screens
@@ -54,6 +53,7 @@ func _ready() -> void:
 	if cfg.load(SAVE) == OK:
 		best = cfg.get_value("best", "proving_ground", 0.0)
 		sound_on = cfg.get_value("settings", "sound", true)
+		buzz_on = cfg.get_value("settings", "vibration", true)
 		for r in Rivals.LIST:
 			records[r.id] = cfg.get_value("duels", r.id, [0, 0])
 		for id in Story.ids():
@@ -64,7 +64,8 @@ func _ready() -> void:
 		for id: String in cfg.get_value("comics", "read", []):
 			pages_read[id] = true
 	sound.set_on(sound_on)
-	screens.build(sound_on)
+	sound.buzz_on = buzz_on
+	screens.build(sound_on, buzz_on)
 	screens.play.connect(func() -> void: start())
 	screens.again.connect(func() -> void: start(world.broken()))
 	screens.resume.connect(func() -> void: _show(State.PLAY))
@@ -86,18 +87,6 @@ func _ready() -> void:
 		arena = id
 		start_duel())
 	screens.rematch.connect(func() -> void: start_duel())
-	add_child(lockdown)
-	lockdown.setup(screens, sound, view)
-	lockdown.closed.connect(func() -> void: _show(State.TITLE))
-	screens.lockdown.connect(func() -> void:
-		_show(State.LOCKDOWN)
-		lockdown.open())
-	add_child(faceoff)
-	faceoff.setup(screens, sound, view)
-	faceoff.closed.connect(func() -> void: _show(State.TITLE))
-	screens.faceoff.connect(func() -> void:
-		_show(State.FACEOFF)
-		faceoff.open())
 	screens.story.connect(open_story)
 	screens.level_picked.connect(open_level)
 	screens.difficulty_picked.connect(set_difficulty)
@@ -123,8 +112,18 @@ func _ready() -> void:
 	screens.sound_toggled.connect(func() -> void:
 		sound_on = not sound_on
 		sound.set_on(sound_on)
-		screens.show_sound(sound_on)
+		screens.show_switches(sound_on, buzz_on)
 		_save())
+	screens.buzz_toggled.connect(func() -> void:
+		buzz_on = not buzz_on
+		sound.buzz_on = buzz_on
+		sound.buzz(80)   # so that you feel what you switched on
+		screens.show_switches(sound_on, buzz_on)
+		_save())
+	screens.settings.connect(func() -> void: _show(State.SETTINGS))
+	screens.licenses.connect(func() -> void:
+		screens.fill_licenses()
+		_show(State.LICENSES))
 	get_viewport().size_changed.connect(_fit)
 	_make_world([])
 	_show(State.TITLE)
@@ -481,7 +480,7 @@ func _on_event(kind: String, at: Vector2, size: float) -> void:
 		"rush": sound.play("warn", far)
 	match kind:
 		"hurt":
-			Input.vibrate_handheld(40)
+			sound.buzz(40)
 			if not calm and not world.duel:
 				_freeze = 0.06
 		"aim": _tell("beam", "Red beams mean it's about to fire. Slide sideways, or get behind something.")
@@ -603,10 +602,12 @@ func _notification(what: int) -> void:
 				get_tree().quit()
 			elif state in [State.BRIEF, State.COMIC, State.CLEARED, State.FAILED]:
 				open_story()
-			elif state in [State.LOST, State.WON, State.RIVALS, State.RESULT, State.STORY]:
+			elif state in [State.LOST, State.WON, State.RIVALS, State.RESULT, State.STORY, State.SETTINGS]:
 				_go_home()
 			elif state == State.ARENAS:
 				_show(State.RIVALS)
+			elif state == State.LICENSES:
+				_show(State.SETTINGS)
 			else:
 				_toggle_pause()
 
@@ -633,6 +634,7 @@ func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("best", "proving_ground", best)
 	cfg.set_value("settings", "sound", sound_on)
+	cfg.set_value("settings", "vibration", buzz_on)
 	for id: String in records:
 		cfg.set_value("duels", id, records[id])
 	cfg.set_value("settings", "difficulty", difficulty)

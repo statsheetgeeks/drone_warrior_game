@@ -188,7 +188,7 @@ func _on_event(kind: String, at: Vector2) -> void:
 			_sound.play("bigboom")
 			_burst(at, 30, 190.0, 0.8)
 			_jolt(9.0)
-			Input.vibrate_handheld(80)
+			_sound.buzz(80)
 		"swept":
 			_sound.play("good")
 			_say("Room swept  +%d" % (Rules.SWEEP * rules.room.total))
