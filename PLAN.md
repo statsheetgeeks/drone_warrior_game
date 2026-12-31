@@ -50,6 +50,8 @@ Version 1.9 sets Lockdown and Face-off aside before the first release. They are 
 
 Version 1.10 adds ads: a full-screen one after every area, and one that you may watch to be revived in a level, once per try. The game is for ages 13 and up.
 
+Version 1.11 has the real AdMob IDs.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

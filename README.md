@@ -219,9 +219,9 @@ godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_a
 
 ## Ads
 
-`ads.cfg` is the only place for the AdMob IDs: the app ID, and one ad unit each for the area break ("Interstitial") and the revive ("Rewarded"). An empty one means Google's test ads. Before a release with real ads:
+`ads.cfg` is the only place for the AdMob IDs: the app ID, and one ad unit each for the area break ("Interstitial") and the revive ("Rewarded"). An empty one means Google's test ads, and the export of the "Google Play" preset warns about it. For real ads:
 
-1. Fill in the three IDs. The export of the "Google Play" preset warns when one is missing.
+1. The three IDs have to be filled in. They are, since version 1.11.
 2. In AdMob, publish a message for European regulations under **Privacy & messaging**. Until Google can tell the app whether a player has to be asked, a release build shows no ads to that player.
 3. Add your own phone as a [test device](https://support.google.com/admob/answer/9691433) in AdMob. Never tap real ads in your own game, because that can get the account closed.
 

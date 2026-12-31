@@ -137,6 +137,12 @@ func _run() -> void:
 	assert(range(1, 21).all(func(a: int) -> bool: return Story.ends_area("%d-5" % a)))
 	assert(Story.ids().filter(Story.ends_area).size() == 20)
 
+	# A release uses our own IDs, and a test build never does
+	var ours: Array = ["app_id", "area_break", "revive"].map(func(key: String) -> String: return Ads._id(key, false))
+	assert(ours[0].count("~") == 1 and ours[1].count("/") == 1 and ours[2].count("/") == 1 and ours[1] != ours[2])
+	assert(ours.all(func(id: String) -> bool: return id.begins_with(ours[0].get_slice("~", 0))) and not Ads.is_practice(false))
+	assert(Ads._id("revive", true) == Ads.TEST_IDS.revive)
+
 	# With ads: a break after an area and nowhere else
 	await _restart()
 	assert(mobile.config.max_ad_content_rating == "T" and mobile.config.tag_for_child_directed_treatment == 0)
