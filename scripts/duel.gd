@@ -36,7 +36,7 @@ func next_round(random_seed := 0) -> World:
 		foe = world.add_rival_robot(Rivals.robot(rival), far)
 		world.pace = rival.pace
 	else:
-		foe = world.add_craft(rival.id, 2, far, Duelist.new(world.rng, rival))
+		foe = world.add_craft(rival.id, 2, far, Duelist.new(world.rng, rival), Rivals.drone(rival))
 		foe.known = world.you.pos
 		foe.known_age = 0.0
 	world.you.known = foe.pos

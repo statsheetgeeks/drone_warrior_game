@@ -2,21 +2,28 @@ extends SceneTree
 ## Checks the head-to-head battles without drawing anything: the arenas are fair, the rules hold, and a
 ## stand-in player meets every opponent in every arena.
 ##   godot --headless --path . --script res://tests/check_duel.gd
-## Add  -- gnat  to play only that opponent, or  -- rules  to skip the battles. Add  newcomer  at the end for a
-## slow, clumsy player who is closer to a person on a phone. That only prints how often they win.
+## Add  -- gnat  to play only that opponent, or  -- rules  to skip the battles. How hard they are for a person is
+## in check_balance.gd.
 
 const TICK := 1.0 / 60.0
 ## Flies your drone like a fair player: a bit slow to react, and its aim wanders.
 const PLAYER := {"range": 200.0, "weave": 0.8, "wits": 0.3, "miss": 0.16, "lead": 0.6, "dodge": 0.35, "flinch": 45}
 const ROUNDS := 6
 var bad := 0
-var newcomer := false
+
+
+
+## The same against a robot. It steps out of the marks on the ground too.
+class Fair extends LevelPilot:
+	func think(world: World, me: World.Craft, dt: float) -> void:
+		super(world, me, dt)
+		var out := PhonePilot.marks(world, me)
+		if out != Vector2.ZERO:
+			me.move = out
 
 
 func _init() -> void:
 	var only := Array(OS.get_cmdline_user_args())
-	newcomer = "newcomer" in only
-	only.erase("newcomer")
 	if only.is_empty() or only[0] == "rules":
 		for id: String in Duel.ARENAS:
 			_check_arena(id)
@@ -205,6 +212,18 @@ func _check_robots() -> void:
 		duel.score()
 		duel.next_round(2)
 		ok(duel.yours == 1 and duel.world.robots.size() == 1 and duel.foe.hp == duel.foe.full and duel.foe.pos.y > duel.world.you.pos.y, "%s: the next round starts fresh, with the ends swapped" % r.id)
+		var slowest := 0.0
+		for arena: String in Duel.ARENAS:
+			if arena == "maze":     # its gates can send a slow robot back and forth, until you move
+				continue
+			duel = Duel.new(r.id, Duel.load_arena(arena))
+			for end in 2:
+				w = duel.next_round(end + 1)
+				w.you.trigger = false
+				while w.you.hp == 100 and w.time < 60.0:
+					w.step(TICK)
+				slowest = maxf(slowest, w.time)
+		ok(slowest < 45.0, "%s: it never gets stuck on its way to you (%d s at most)" % [r.id, slowest])
 	var w := _yard()
 	w.crafts.pop_back()
 	var foe := w.add_rival_robot(Troops.ROBOTS.warlord, Vector2(500, 300))
@@ -229,8 +248,7 @@ func _battles(id: String) -> void:
 		var total := 0.0
 		for n in ROUNDS:
 			var w := duel.next_round(n * 31 + 7)
-			var how := LevelPilot.NEWCOMER if newcomer else PLAYER
-			w.you.brain = LevelPilot.new(w.rng, how) if duel.foe is Robot or newcomer else Duelist.new(w.rng, how)
+			w.you.brain = Fair.new(w.rng, PLAYER) if duel.foe is Robot else Duelist.new(w.rng, PLAYER)
 			while not w.won and not w.lost and w.time < 180.0:
 				w.step(TICK)
 				if roundi(w.time * 60.0) % 10 == 0:
@@ -245,14 +263,6 @@ func _battles(id: String) -> void:
 		played += ROUNDS
 		line += "  %s %d/%d in %ds" % [arena, wins, ROUNDS, total / ROUNDS]
 	print("      %s:%s" % [id, line])
-	if newcomer:
-		print("      %s: a newcomer wins %d of %d" % [id, won, played])
-		if Rivals.find(id).has("robot"):
-			ok(won >= played * 0.2 and won <= played * 0.95, "%s: a newcomer can win, but not every time" % id)
-		return
 	ok(not inside, "%s: no drone gets inside a wall" % id)
 	ok(longest < 180.0, "%s: every round ends (longest %d s)" % [id, longest])
-	if Rivals.find(id).has("robot"):   # this player always knows the way to a robot's back, which a person has to learn
-		ok(won >= played * 0.5, "%s: can be beaten (you won %d of %d)" % [id, won, played])
-		return
-	ok(won >= played * 0.2 and won < played, "%s: can be beaten, but not every time (you won %d of %d)" % [id, won, played])
+	ok(won >= played * 0.5, "%s: can be beaten (you won %d of %d)" % [id, won, played])   # by a player this good
