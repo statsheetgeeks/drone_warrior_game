@@ -40,6 +40,8 @@ Version 1.4 adds the end of the story, levels 101 to 106: area 21. Five levels e
 
 Version 1.5 reworks the base after the first playtest: only two repairs before the bosses, workers that rebuild the turrets, and defenders that never stop coming.
 
+Version 1.6 adds six comic pages that tell the story, before levels 1.1, 6.1, 11.1, 16.1, 21.1 and 21.6.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

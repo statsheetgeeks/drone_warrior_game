@@ -31,9 +31,7 @@ func _menus() -> void:
 	for i in 3:
 		await drag(Vector2(180, 650), Vector2(180, 60))
 	await shot("3-story-end")
-	for i in 3:
-		await drag(Vector2(180, 100), Vector2(180, 760))
-	await drag(Vector2(180, 200), Vector2(180, 740))
+	await reveal(find_button("story", "1.3"))
 	await tap(find_button("story", "1.3").get_global_rect().get_center())
 	assert(main.state == main.State.BRIEF and main.level_id == "1-3")
 	await shot("4-briefing")

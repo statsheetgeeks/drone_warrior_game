@@ -6,7 +6,7 @@ const MAP := "res://maps/proving_ground.json"
 const THUMB := 46.0             ## how far a thumb slides for full speed
 const TICK := 1.0 / 60.0
 
-enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, LOCKDOWN, FACEOFF, STORY, BRIEF, CLEARED, FAILED }
+enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, LOCKDOWN, FACEOFF, STORY, BRIEF, CLEARED, FAILED, COMIC }
 const COUNTDOWN := 2.4          ## seconds before each round of a duel
 const AFTER := 2.2              ## seconds after a kill before the next round
 
@@ -19,6 +19,8 @@ var arena := "urban"
 var level_id := ""              ## the story level that was picked last
 var level := {}                 ## the story level being played, or empty
 var times := {}                 ## your best time in each story level that you have beaten
+var pages_read := {}            ## the levels whose comic page you have read
+var _closing := false           ## the comic page on show is the closing one
 var records := {}               ## battles won and lost against each opponent
 var _intro := 0.0
 var best := 0.0                 ## your best time in seconds, or 0 for none yet
@@ -54,6 +56,8 @@ func _ready() -> void:
 		for id in Story.ids():
 			if cfg.has_section_key("story", id):
 				times[id] = cfg.get_value("story", id)
+		for id: String in cfg.get_value("comics", "read", []):
+			pages_read[id] = true
 	sound.set_on(sound_on)
 	screens.build(sound_on)
 	screens.play.connect(func() -> void: start())
@@ -90,9 +94,24 @@ func _ready() -> void:
 		_show(State.FACEOFF)
 		faceoff.open())
 	screens.story.connect(open_story)
-	screens.level_picked.connect(open_brief)
+	screens.level_picked.connect(open_level)
+	screens.comic_done.connect(func() -> void:
+		if _closing:
+			if level and world.won:
+				_show(State.CLEARED)
+			else:
+				open_brief(level_id)
+			return
+		pages_read[level_id] = true
+		_save()
+		open_brief(level_id))
+	screens.comic_again.connect(func() -> void: open_comic(level_id))
+	screens.closing_again.connect(open_closing)
+	screens.harder.connect(play_harder)
+	screens.comic.calm = calm
+	screens.comic.noise.connect(func(kind: String) -> void: sound.play(kind, 0.35))
 	screens.fight.connect(func() -> void: start_level())
-	screens.next_level.connect(func() -> void: open_brief(Story.after(level_id)))
+	screens.next_level.connect(func() -> void: open_level(Story.after(level_id)))
 	screens.show_records(records)
 	screens.show_story(times)
 	screens.sound_toggled.connect(func() -> void:
@@ -145,6 +164,37 @@ func open_story() -> void:
 		_make_world([])
 	screens.show_story(times)
 	_show(State.STORY)
+
+
+## Some levels have a comic page before them, which opens by itself the first time.
+func open_level(id: String) -> void:
+	if Comics.before(id) >= 0 and not pages_read.has(id):
+		open_comic(id)
+	else:
+		open_brief(id)
+
+
+func open_comic(id: String) -> void:
+	level_id = id
+	_closing = false
+	screens.fill_comic(Comics.PAGES[Comics.before(id)])
+	_show(State.COMIC)
+
+
+## The end of the story, after the last level is won
+func open_closing() -> void:
+	_closing = true
+	screens.fill_comic(Comics.CLOSING, harder_label(), "See your result" if level and world.won else "Back")
+	_show(State.COMIC)
+
+
+## What the button on the closing page says, and what it does
+func harder_label() -> String:
+	return "Play again on a higher difficulty"
+
+
+func play_harder() -> void:
+	open_story()
 
 
 func open_brief(id: String) -> void:
@@ -200,7 +250,10 @@ func _step_level() -> void:
 			times[level_id] = world.time
 			_save()
 		screens.fill_cleared(level_id, level, world.time, times[level_id], world.downed)
-		_show(State.CLEARED)
+		if Story.after(level_id) == "":
+			open_closing()
+		else:
+			_show(State.CLEARED)
 	else:
 		screens.fill_failed(level, world.wave, world.waves_in_all(), world.siege)
 		_show(State.FAILED)
@@ -528,7 +581,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:   # Android's back button or swipe
 			if state == State.TITLE:
 				get_tree().quit()
-			elif state in [State.BRIEF, State.CLEARED, State.FAILED]:
+			elif state in [State.BRIEF, State.COMIC, State.CLEARED, State.FAILED]:
 				open_story()
 			elif state in [State.LOST, State.WON, State.RIVALS, State.RESULT, State.STORY]:
 				_go_home()
@@ -559,4 +612,5 @@ func _save() -> void:
 		cfg.set_value("duels", id, records[id])
 	for id: String in times:
 		cfg.set_value("story", id, times[id])
+	cfg.set_value("comics", "read", pages_read.keys())
 	cfg.save(SAVE)
