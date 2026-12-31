@@ -48,11 +48,13 @@ Version 1.8 balances head-to-head after a playtest in which every drone was too 
 
 Version 1.9 sets Lockdown and Face-off aside before the first release. They are kept in [shelf](shelf/README.md), with the steps to bring them back. It also adds a settings page with switches for sound and vibration, and the credits.
 
+Version 1.10 adds ads: a full-screen one after every area, and one that you may watch to be revived in a level, once per try. The game is for ages 13 and up.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided
 
-- The game is for everyone.
+- The game is for ages 13 and up.
 - The story is people using drones to fight back against robot oppressors.
 - The story mixes fighting levels, like Proving Ground, with puzzle levels that you solve with the drone.
 - The drone gets add-ons, such as hooks to move things and different weapons.

@@ -23,6 +23,7 @@ const SMALL := 2           ## how many of the smallest robots may attack at once
 const LULL := 1.6          ## seconds between a wave that is beaten and the next one
 const REPAIR := 45         ## health that a repair gives back in a level
 const MINE_REACH := 46.0   ## how close you can get to a mine
+const REVIVE_SAFE := 3.0   ## seconds after a revive during which nothing can hurt you
 const MINE_ARM := 0.9      ## seconds before a new mine works
 
 class Craft:
@@ -728,6 +729,22 @@ func open_line(a: Vector2, b: Vector2, low_too := false) -> bool:
 
 func in_cover(at: Vector2) -> bool:
 	return covers.any(func(v: Cover) -> bool: return v.pos.distance_to(at) < v.r)
+
+
+## You were shot down, and get to go on from the same place: whole again, and safe for a moment.
+func revive() -> void:
+	lost = false
+	you.hp = you.full
+	you.safe = REVIVE_SAFE
+	you.vel = Vector2.ZERO
+	you.move = Vector2.ZERO
+	you.turn = Vector2.ZERO
+	if you not in crafts:
+		crafts.push_front(you)
+	shots = shots.filter(func(s: Shot) -> bool: return s.team == you.team)
+	lobs.clear()
+	mines = mines.filter(func(m: Mine) -> bool: return m.pos.distance_to(you.pos) > MINE_REACH * 2.0)
+	event.emit("repair", you.pos, 1.0)
 
 
 func _hurt_block(i: int, n: int) -> void:

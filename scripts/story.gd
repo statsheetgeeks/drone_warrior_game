@@ -91,6 +91,12 @@ static func after(id: String) -> String:
 	return all[i] if i < all.size() else ""
 
 
+## Whether this is the last level of an area, with another area after it
+static func ends_area(id: String) -> bool:
+	var next := after(id)
+	return next != "" and next.get_slice("-", 0) != id.get_slice("-", 0)
+
+
 static func area_of(id: String) -> Dictionary:
 	return AREAS[int(id.get_slice("-", 0)) - 1]
 
