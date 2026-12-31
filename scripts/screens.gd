@@ -16,6 +16,8 @@ signal pick_arena
 signal buzz_toggled
 signal settings                ## the page with the switches and the credits
 signal licenses
+signal revive                  ## watch an ad to go on with the level
+signal privacy                 ## change what you allow the ads to use
 signal story                   ## show the areas and their levels
 signal level_picked(id: String)
 signal difficulty_picked(d: int)
@@ -62,6 +64,10 @@ var _comic_on: Button
 var _comic_off: Button         ## only on the closing page: leave without playing again
 var _harder := ""              ## what the button on the closing page says, or nothing on the other pages
 var _failed_text: Label
+var _revive: Button
+var _ad_title: Label
+var _ad_text: Label
+var _privacy: Button
 
 
 func build(sound_on: bool, buzz_on: bool) -> void:
@@ -233,8 +239,16 @@ func _story() -> void:
 	box.add_child(_failed_title)
 	_failed_text = _label("", 17, PLAIN)
 	box.add_child(_failed_text)
+	_revive = _button("Watch an ad to revive", func() -> void: revive.emit())
+	_revive.add_theme_font_size_override("font_size", 20)
+	box.add_child(_revive)
 	box.add_child(_button("Try again", func() -> void: fight.emit()))
 	box.add_child(_button("All levels", func() -> void: story.emit(), false))
+	box = _page("ad")
+	_ad_title = _label("", 32)
+	box.add_child(_ad_title)
+	_ad_text = _label("", 17, PLAIN)
+	box.add_child(_ad_text)
 
 
 func _comic() -> void:
@@ -380,10 +394,23 @@ func fill_cleared(id: String, level: Dictionary, time: float, best: float, downe
 	_next.text = "Next: " + Story.label(after)
 
 
-func fill_failed(level: Dictionary, wave: int, waves: int, siege: Siege = null) -> void:
+func fill_failed(level: Dictionary, wave: int, waves: int, siege: Siege = null, can_revive := false, note := "") -> void:
 	_failed_title.text = "Drone down"
 	_failed_text.text = siege.how_far() + "\n" if siege else "You reached the boss%s.\n" % ("es" if level.has("together") else "") if level.has("boss") and wave == waves else "You reached wave %d of %d.\n" % [maxi(1, wave), waves]
-	_failed_text.text += level.tip
+	_failed_text.text += level.tip if note == "" else note
+	if can_revive:
+		_failed_text.text += "\n\nWatch an ad to the end, and you go on from here with full health. Once per try."
+	_revive.visible = can_revive
+
+
+## What the screen says while an ad opens, and behind it
+func fill_ad(title: String, text: String) -> void:
+	_ad_title.text = title
+	_ad_text.text = text
+
+
+func show_privacy(on: bool) -> void:
+	_privacy.visible = on
 
 
 # ---- Picking an opponent and an arena
@@ -627,6 +654,9 @@ func _add_switches(box: VBoxContainer) -> void:
 func _settings() -> void:
 	var cards := _list("settings", "Settings", func() -> void: home.emit())
 	_add_switches(cards)
+	_privacy = _button("Ad privacy choices", func() -> void: privacy.emit(), false)
+	_privacy.visible = false
+	cards.add_child(_privacy)
 	_line(cards, "Credits", 18, ORANGE, BOLD)
 	_line(cards, "Drone Warrior %s" % ProjectSettings.get_setting("application/config/version"), 15)
 	_line(cards, "Made with Godot Engine, which is free under the MIT license (godotengine.org/license).", 15, Color(1, 1, 1, 0.85))
@@ -643,6 +673,8 @@ func fill_licenses() -> void:
 	_notice("Godot Engine", Engine.get_license_text())
 	for font: String in ["ChakraPetch", "Bangers", "ComicNeue"]:
 		_notice("Font: " + font.capitalize(), FileAccess.get_file_as_string("res://fonts/%s-OFL.txt" % font))
+	_notice("Poing Studios AdMob plugin", FileAccess.get_file_as_string("res://addons/admob_export/LICENSE.txt"))
+	_notice("Google Mobile Ads, on Android", "With AndroidX and Kotlin, under the Apache License 2.0, which is further down.")
 	var parts := PackedStringArray()
 	for part: Dictionary in Engine.get_copyright_info():
 		for p: Dictionary in part.parts:

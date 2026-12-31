@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Drone Warrior"
 config/description="A drone shooter that flies in every direction, against other drones and walking war robots."
-config/version="1.9"
+config/version="1.10"
 run/main_scene="res://scenes/main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.8", "GL Compatibility")
@@ -29,6 +29,10 @@ window/size/window_height_override=864
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/admob_export/plugin.cfg")
 
 [importer_defaults]
 

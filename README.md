@@ -69,6 +69,7 @@ Area 21, The Last Stand, is levels 101 to 106. In the first five, the small enem
 - The levels get harder from area to area. The first level after each boss eases off a little, and so does area 6 after area 5.
 - The boss comes when the waves and the robots are beaten. At half its health it calls for help. Where there are two bosses, that is when the second one joins, and the first of them to fall leaves a repair.
 - Six **comic pages** tell the story, before levels 1.1, 6.1, 11.1, 16.1, 21.1 and 21.6. Each opens by itself the first time, and you can read it again from the level's briefing. A **closing page** comes after every win of 21.6.
+- After the last level of an area there is a **full-screen ad**, except after 21.6, where the closing page comes. When you're shot down in a level, you can **watch an ad to be revived**: same place, full health, once per try. Without a connection, or when Google has no ad, neither appears.
 - **Proving Ground**, the first level that was made, is at the bottom of the story list as training.
 
 ## Head-to-head
@@ -155,6 +156,8 @@ On a computer: arrow keys or WASD fly, hold **Space** to face the nearest enemy,
 | The head-to-head opponents: their words on the list, and how they fight. For a robot, what is different from its story numbers | `scripts/rivals.gd` |
 | How head-to-head opponents think | `scripts/duelist.gd` |
 | How many kills win a battle | `KILLS` in `scripts/duel.gd` |
+| The AdMob IDs, and the age rating of the ads | `ads.cfg` |
+| When ads come, and what a revive gives you | the part "Ads" in `scripts/main.gd`, and `revive` in `scripts/world.gd` |
 | An arena | its file in `maps/arenas`. Write one half, and the other half is the same turned around |
 | How hard Difficult and Impossible are | `DIFFICULTIES` in `scripts/story.gd`. One number sets all of it |
 | The war robot | the top of `scripts/robot.gd` |
@@ -170,6 +173,7 @@ If you move a building or a block in an arena or a level, repaint the ground too
 - A map with `waves` as well is a story level. `world.gd` brings in the waves and the boss, and `scripts/story.gd` lists the areas.
 - `scripts/comic_page.gd` shows a comic page. The pictures in `art/comics` have no words in them; the game writes those on top.
 - The Settings page has switches for sound and vibration, and the credits and licenses. It's in `scripts/screens.gd`.
+- `scripts/ads.gd` loads and shows the ads, and asks for consent where the law requires it. It never holds up the game. `addons/admob_export` puts Google's libraries into the Android app.
 - `scripts/view.gd` draws the map, `scripts/screens.gd` the menus, and `scripts/sound.gd` plays the sounds.
 - `scripts/main.gd` connects them and handles touch, pausing and saving.
 - `tools/art-source` has the 3D models and the code that draws every picture and sound. It is only needed to redraw them.
@@ -210,17 +214,32 @@ godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_d
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_story_screens.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_settings.gd -- /folder/for/pictures
 godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_comic_screens.gd -- /folder/for/pictures
+godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_ads.gd -- /folder/for/pictures
 ```
+
+## Ads
+
+`ads.cfg` is the only place for the AdMob IDs: the app ID, and one ad unit each for the area break ("Interstitial") and the revive ("Rewarded"). An empty one means Google's test ads. Before a release with real ads:
+
+1. Fill in the three IDs. The export of the "Google Play" preset warns when one is missing.
+2. In AdMob, publish a message for European regulations under **Privacy & messaging**. Until Google can tell the app whether a player has to be asked, a release build shows no ads to that player.
+3. Add your own phone as a [test device](https://support.google.com/admob/answer/9691433) in AdMob. Never tap real ads in your own game, because that can get the account closed.
+
+Test builds (`--export-debug`) always show test ads, whatever is in `ads.cfg`.
+
+The ads are set for ages 13 and up: nothing rated above T (teen). A game for children under 13 has more rules than the switch in `ads.cfg`, so look those up first.
+
+The Android libraries in `addons/admob_export/bin` are the ones for Godot 4.8 from [Poing Studios' AdMob plugin 5.1.0](https://github.com/poingstudios/godot-admob-plugin/releases/tag/v5.1.0). With a new version of Godot, take the matching ones.
 
 ## Android
 
 - The app's ID is `com.statsheetgeeks.dronewarrior`, so it installs beside US Air. It can't be changed after the first release in a store.
+- Both presets need Godot's build template, because of the ads: choose **Project > Install Android Build Template** once.
 - To build the app without opening Godot, you need Godot's export templates, a Java kit and Android build-tools 36.1.0, with their folders and the key below set in Godot's editor settings. Then run `godot --headless --path . --export-debug Android build/drone-warrior.apk`.
 - `debug.keystore` signs test copies (user `androiddebugkey`, password `android`). Phones only update an app signed with the same key, so keep using this one or uninstall the old copy first. It is not in git, because `.gitignore` skips key files, so keep a copy. **Never use it for a store release.**
 - Google Play takes an app bundle (`.aab`) instead. The preset "Google Play" makes one:
-  1. In Godot, choose **Project > Install Android Build Template** once.
-  2. Set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` to the upload key, its name and its password.
-  3. Run `godot --headless --path . --export-release "Google Play" build/drone-warrior.aab`.
+  1. Set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` to the upload key, its name and its password.
+  2. Run `godot --headless --path . --export-release "Google Play" build/drone-warrior.aab`.
 - The upload key and its password are private and never go in the repository.
 - Raise `version/code` in both presets for every upload.
 

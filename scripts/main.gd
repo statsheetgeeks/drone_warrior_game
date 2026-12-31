@@ -6,7 +6,7 @@ const MAP := "res://maps/proving_ground.json"
 const THUMB := 46.0             ## how far a thumb slides for full speed
 const TICK := 1.0 / 60.0
 
-enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, STORY, BRIEF, CLEARED, FAILED, COMIC, SETTINGS, LICENSES }
+enum State { TITLE, PLAY, PAUSED, LOST, WON, RIVALS, ARENAS, RESULT, STORY, BRIEF, CLEARED, FAILED, COMIC, SETTINGS, LICENSES, AD }
 const COUNTDOWN := 2.4          ## seconds before each round of a duel
 const AFTER := 2.2              ## seconds after a kill before the next round
 
@@ -39,6 +39,8 @@ var _freeze := 0.0
 var _ending := 0.0
 var _say := 0.0                 ## seconds left of the big words in a level
 var _told := {}
+var _revived := false           ## you were revived in this try, which can only be once
+var ads := Ads.new()
 
 @onready var view: Node2D = $View
 @onready var screens: CanvasLayer = $Screens
@@ -112,6 +114,7 @@ func _ready() -> void:
 	screens.sound_toggled.connect(func() -> void:
 		sound_on = not sound_on
 		sound.set_on(sound_on)
+		ads.muted = not sound_on
 		screens.show_switches(sound_on, buzz_on)
 		_save())
 	screens.buzz_toggled.connect(func() -> void:
@@ -120,6 +123,11 @@ func _ready() -> void:
 		sound.buzz(80)   # so that you feel what you switched on
 		screens.show_switches(sound_on, buzz_on)
 		_save())
+	screens.revive.connect(_watch_to_revive)
+	screens.privacy.connect(ads.open_privacy_choices)
+	ads.privacy_changed.connect(func() -> void: screens.show_privacy(ads.has_privacy_choices()))
+	ads.muted = not sound_on
+	add_child(ads)
 	screens.settings.connect(func() -> void: _show(State.SETTINGS))
 	screens.licenses.connect(func() -> void:
 		screens.fill_licenses()
@@ -222,6 +230,7 @@ func start_level() -> void:
 	level = Story.load_level(level_id, difficulty)
 	view.setup(level)
 	_enter(World.new(level))
+	_revived = false
 	_intro = COUNTDOWN
 	_say = 0.0
 	_show(State.PLAY)
@@ -237,6 +246,10 @@ func _introduce() -> bool:
 	if _intro <= 0.0:
 		return false
 	_intro -= TICK
+	if _revived:
+		view.banner = "Get ready!" if _intro > 0.0 else ""
+		view.banner_small = "Full health" if _intro > 0.0 else ""
+		return _intro > 0.0
 	view.banner = "%s  %s" % [Story.label(level_id), level.name] if _intro > 0.0 else ""
 	view.banner_small = Story.area_of(level_id).name + _on_difficulty() if _intro > 0.0 else ""
 	return _intro > 0.0
@@ -269,13 +282,54 @@ func _step_level() -> void:
 			times[level_id] = world.time
 			_save()
 		screens.fill_cleared(level_id, level, world.time, times[level_id], world.downed)
-		if Story.after(level_id) == "":
+		if Story.after(level_id) == "":   # the story ends without an ad
 			open_closing()
+		elif Story.ends_area(level_id) and ads.ready_for(Ads.BREAK):
+			_break_for_ad()
 		else:
 			_show(State.CLEARED)
 	else:
-		screens.fill_failed(level, world.wave, world.waves_in_all(), world.siege)
-		_show(State.FAILED)
+		_fail()
+
+
+# ---- Ads. The game never waits for one: without an ad, there is no break and no offer.
+
+## An area is won. The ad comes before the page with the Next button, so that nobody taps it by accident.
+func _break_for_ad() -> void:
+	screens.fill_ad("%s is free" % Story.area_of(level_id).name, "A short ad, then on to the next area.")
+	_show(State.AD)
+	ads.play(Ads.BREAK, func(_watched: bool) -> void:
+		if state == State.AD:
+			_show(State.CLEARED))
+
+
+func _fail(note := "") -> void:
+	screens.fill_failed(level, world.wave, world.waves_in_all(), world.siege, not _revived and ads.ready_for(Ads.REVIVE), note)
+	_show(State.FAILED)
+
+
+func _watch_to_revive() -> void:
+	if not ads.ready_for(Ads.REVIVE):   # it was too old by now
+		_fail("There is no ad to watch right now.")
+		return
+	screens.fill_ad("Hold on", "Watch the ad to the end, and you're back in the fight.")
+	_show(State.AD)
+	ads.play(Ads.REVIVE, _after_revive_ad.bind(world))
+
+
+func _after_revive_ad(watched: bool, fight: World) -> void:
+	if fight != world or not world.lost or _revived or state not in [State.AD, State.FAILED]:
+		return
+	if not watched:
+		if state == State.AD:
+			_fail("The ad didn't play to the end, so there was no revive.")
+		return
+	_revived = true
+	world.revive()
+	_ending = 0.0
+	_freeze = 0.0
+	_intro = COUNTDOWN
+	_show(State.PLAY)
 
 
 func _level_hints() -> void:
@@ -576,6 +630,7 @@ func _toward_nearest() -> Vector2:
 
 func _show(s: State) -> void:
 	state = s
+	ads.idle = s not in [State.PLAY, State.AD, State.COMIC]
 	_lift(0)
 	_lift(1)
 	view.title = s == State.TITLE
