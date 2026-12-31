@@ -52,6 +52,8 @@ Version 1.10 adds ads: a full-screen one after every area, and one that you may 
 
 Version 1.11 has the real AdMob IDs.
 
+**This is version 1.** 1.11 went to Google Play on December 31, 2026, and the owner counts from there. All the numbers above are the old ones, from before the first release. The next version is 1.1.
+
 It doesn't have puzzle levels, add-ons, battle royales, collecting, upgrades or anything online yet.
 
 ## Decided

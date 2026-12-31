@@ -221,7 +221,7 @@ godot --path . --resolution 720x1560 --fixed-fps 60 --script res://tests/check_a
 
 `ads.cfg` is the only place for the AdMob IDs: the app ID, and one ad unit each for the area break ("Interstitial") and the revive ("Rewarded"). An empty one means Google's test ads, and the export of the "Google Play" preset warns about it. For real ads:
 
-1. The three IDs have to be filled in. They are, since version 1.11.
+1. The three IDs have to be filled in. They are, since version 1 (1.11 in the old numbering).
 2. In AdMob, publish a message for European regulations under **Privacy & messaging**. Until Google can tell the app whether a player has to be asked, a release build shows no ads to that player.
 3. Add your own phone as a [test device](https://support.google.com/admob/answer/9691433) in AdMob. Never tap real ads in your own game, because that can get the account closed.
 
@@ -241,6 +241,7 @@ The Android libraries in `addons/admob_export/bin` are the ones for Godot 4.8 fr
   1. Set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` to the upload key, its name and its password.
   2. Run `godot --headless --path . --export-release "Google Play" build/drone-warrior.aab`.
 - The upload key and its password are private and never go in the repository.
-- Raise `version/code` in both presets for every upload.
+- **Version numbers:** version 1 is the first upload to Google Play, on December 31, 2026. It was called 1.11 until then, and that is what its own Settings page says. The next ones are 1.1, 1.2 and so on, set with `config/version` in `project.godot`. The numbers from before (0.1 to 1.11, in [PLAN.md](PLAN.md) and in older commits) are the old ones.
+- Google Play goes by `version/code`, not by the name. Raise it in both presets for every upload, and never lower it. Version 1 has 21, so the next upload needs 22 or more.
 
 Fonts: Chakra Petch, and Bangers and Comic Neue on the comic pages, all under the SIL Open Font License (in `fonts`).
