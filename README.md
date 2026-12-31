@@ -66,7 +66,7 @@ Area 21, The Last Stand, is levels 101 to 106. In the first five, the small enem
 - Every enemy drone is slower than you when you fly nose first. The bosses have their own numbers here, apart from head-to-head.
 - The levels get harder from area to area. The first level after each boss eases off a little, and so does area 6 after area 5.
 - The boss comes when the waves and the robots are beaten. At half its health it calls for help. Where there are two bosses, that is when the second one joins, and the first of them to fall leaves a repair.
-- Six **comic pages** tell the story, before levels 1.1, 6.1, 11.1, 16.1, 21.1 and 21.6. Each opens by itself the first time, and you can read it again from the level's briefing.
+- Six **comic pages** tell the story, before levels 1.1, 6.1, 11.1, 16.1, 21.1 and 21.6. Each opens by itself the first time, and you can read it again from the level's briefing. A **closing page** comes after every win of 21.6.
 - **Proving Ground**, the first level that was made, is at the bottom of the story list as training.
 
 ## Head-to-head

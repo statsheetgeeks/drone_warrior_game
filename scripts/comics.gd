@@ -89,6 +89,21 @@ const PAGES: Array[Dictionary] = [
 ]
 
 
+## The page after the last level is won
+const CLOSING := {"title": "The last spark", "panels": [
+	{"pic": "7a", "shape": [0, 0, 1, 0, 1, 0.28, 0, 0.31], "words": [
+		["box", "The base has fallen. The uprising is over.", 0.3, 0.13, 0.56],
+		["say", "Mission complete. I'm coming home.", 0.74, 0.86, 0.44, [0.76, 0.5]]]},
+	{"pic": "7b", "shape": [0, 0.31, 0.58, 0.293, 0.54, 0.6, 0, 0.6], "words": [
+		["sfx", "HOORAY!", 0.5, 0.4, 36, [-0.08, "ffe14a", "good"]]]},
+	{"pic": "7c", "shape": [0.58, 0.293, 1, 0.28, 1, 0.6, 0.54, 0.6], "words": [
+		["say", "Welcome home, pilot. You saved us all.", 0.52, 0.86, 0.38, [0.5, 0.66]]]},
+	{"pic": "7d", "shape": [0, 0.6, 1, 0.6, 1, 1, 0, 1], "words": [
+		["box", "But out in the ruins...", 0.2, 0.1, 0.5],
+		["sfx", "BZZT!", 0.17, 0.42, 34, [-0.12, "8ff0ff", "weak"]],
+		["box", "As long as there is electricity in a microchip, are we ever really safe?", 0.5, 0.88, 0.94]]}]}
+
+
 ## The page that comes before this level, or -1
 static func before(level: String) -> int:
 	for i in PAGES.size():

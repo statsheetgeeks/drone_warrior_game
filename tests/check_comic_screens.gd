@@ -46,8 +46,39 @@ func _run() -> void:
 	assert(main.state == main.State.COMIC and main.level_id == "6-1")
 	main.open_level("1-2")
 	assert(main.state == main.State.BRIEF)
+	await _closing()
 	print("The comic pages are fine.")
 	quit()
+
+
+## Win the last level, read the closing page, and leave it both ways
+func _closing() -> void:
+	for way in 2:
+		main.level_id = "21-6"
+		main.start_level()
+		await wait(200)
+		main.world._win()
+		await wait(150)
+		assert(main.state == main.State.COMIC and find_button("comic", "Skip"))
+		await tap(find_button("comic", "Skip").get_global_rect().get_center())
+		await wait(30)
+		assert(main.screens.comic.is_read() and main.state == main.State.COMIC)
+		_check_words("closing")
+		if way == 0:
+			await shot("comic-closing")
+			await tap(find_button("comic", "See your result").get_global_rect().get_center())
+			assert(main.state == main.State.CLEARED)
+			await shot("comic-result")
+		else:
+			await tap(find_button("comic", main.harder_label()).get_global_rect().get_center())
+			assert(main.state == main.State.STORY)
+	main.open_brief("21-6")
+	await wait(5)
+	await tap(find_button("brief", "Read the closing page").get_global_rect().get_center())
+	assert(main.state == main.State.COMIC)
+	await wait(900)
+	await tap(find_button("comic", "Back").get_global_rect().get_center())
+	assert(main.state == main.State.BRIEF)
 
 
 func _check_words(id: String) -> void:

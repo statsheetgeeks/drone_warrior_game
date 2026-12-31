@@ -20,6 +20,7 @@ var level_id := ""              ## the story level that was picked last
 var level := {}                 ## the story level being played, or empty
 var times := {}                 ## your best time in each story level that you have beaten
 var pages_read := {}            ## the levels whose comic page you have read
+var _closing := false           ## the comic page on show is the closing one
 var records := {}               ## battles won and lost against each opponent
 var _intro := 0.0
 var best := 0.0                 ## your best time in seconds, or 0 for none yet
@@ -95,10 +96,18 @@ func _ready() -> void:
 	screens.story.connect(open_story)
 	screens.level_picked.connect(open_level)
 	screens.comic_done.connect(func() -> void:
+		if _closing:
+			if level and world.won:
+				_show(State.CLEARED)
+			else:
+				open_brief(level_id)
+			return
 		pages_read[level_id] = true
 		_save()
 		open_brief(level_id))
 	screens.comic_again.connect(func() -> void: open_comic(level_id))
+	screens.closing_again.connect(open_closing)
+	screens.harder.connect(play_harder)
 	screens.comic.calm = calm
 	screens.comic.noise.connect(func(kind: String) -> void: sound.play(kind, 0.35))
 	screens.fight.connect(func() -> void: start_level())
@@ -167,8 +176,25 @@ func open_level(id: String) -> void:
 
 func open_comic(id: String) -> void:
 	level_id = id
+	_closing = false
 	screens.fill_comic(Comics.PAGES[Comics.before(id)])
 	_show(State.COMIC)
+
+
+## The end of the story, after the last level is won
+func open_closing() -> void:
+	_closing = true
+	screens.fill_comic(Comics.CLOSING, harder_label(), "See your result" if level and world.won else "Back")
+	_show(State.COMIC)
+
+
+## What the button on the closing page says, and what it does
+func harder_label() -> String:
+	return "Play again on a higher difficulty"
+
+
+func play_harder() -> void:
+	open_story()
 
 
 func open_brief(id: String) -> void:
@@ -224,7 +250,10 @@ func _step_level() -> void:
 			times[level_id] = world.time
 			_save()
 		screens.fill_cleared(level_id, level, world.time, times[level_id], world.downed)
-		_show(State.CLEARED)
+		if Story.after(level_id) == "":
+			open_closing()
+		else:
+			_show(State.CLEARED)
 	else:
 		screens.fill_failed(level, world.wave, world.waves_in_all(), world.siege)
 		_show(State.FAILED)

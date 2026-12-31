@@ -20,6 +20,8 @@ signal level_picked(id: String)
 signal fight                   ## start the level in the briefing
 signal next_level
 signal comic_done               ## leave the comic page for the level behind it
+signal harder                  ## the button on the closing page
+signal closing_again           ## read the closing page again
 signal comic_again             ## read the page of the level in the briefing again
 
 const INK := Color("151d24")
@@ -53,6 +55,8 @@ var _failed_title: Label
 var comic := ComicPage.new()
 var _comic_room: MarginContainer
 var _comic_on: Button
+var _comic_off: Button         ## only on the closing page: leave without playing again
+var _harder := ""              ## what the button on the closing page says, or nothing on the other pages
 var _failed_text: Label
 
 
@@ -232,15 +236,27 @@ func _comic() -> void:
 	comic.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	comic.clip_contents = true
 	all.add_child(comic)
-	_comic_on = _button("", func() -> void: comic_done.emit(), true)
+	_comic_on = _button("", func() -> void:
+		if _harder == "":
+			comic_done.emit()
+		elif comic.is_read():
+			harder.emit()
+		else:   # nobody should miss the end by accident
+			comic.finish(), true)
 	_comic_on.custom_minimum_size.y = 48
 	all.add_child(_comic_on)
+	_comic_off = _button("", func() -> void: comic_done.emit(), false)
+	_comic_off.custom_minimum_size.y = 40
+	all.add_child(_comic_off)
 	comic.read.connect(func() -> void: _light_comic(true))
 
 
 ## The button says Skip until every panel is out.
 func _light_comic(lit: bool) -> void:
-	_comic_on.text = "Continue" if lit else "Skip"
+	_comic_on.text = "Skip" if not lit else "Continue" if _harder == "" else _harder
+	_comic_on.add_theme_font_size_override("font_size", 24 if _harder == "" or not lit else 18)
+	_comic_off.disabled = not lit
+	_comic_off.modulate.a = float(lit)
 	_comic_on.add_theme_stylebox_override("normal", _face(ORANGE if lit else Color("2b3842")))
 	_comic_on.add_theme_stylebox_override("hover", _face(ORANGE if lit else Color("2b3842")))
 	_comic_on.add_theme_stylebox_override("pressed", _face((ORANGE if lit else Color("2b3842")).darkened(0.2)))
@@ -248,7 +264,11 @@ func _light_comic(lit: bool) -> void:
 		_comic_on.add_theme_color_override(state, INK if lit else Color.WHITE)
 
 
-func fill_comic(page: Dictionary) -> void:
+## Only the closing page has a second button. again is what the first one says there, and leave the second.
+func fill_comic(page: Dictionary, again := "", leave := "") -> void:
+	_harder = again
+	_comic_off.visible = again != ""
+	_comic_off.text = leave
 	_light_comic(false)
 	comic.open(page)
 
@@ -292,6 +312,8 @@ func fill_brief(id: String, level: Dictionary, best: float) -> void:
 	_brief.add_child(_button("Fight", func() -> void: fight.emit()))
 	if Comics.before(id) >= 0:
 		_brief.add_child(_button("Read the story page", func() -> void: comic_again.emit(), false))
+	if Story.after(id) == "" and best > 0.0:
+		_brief.add_child(_button("Read the closing page", func() -> void: closing_again.emit(), false))
 	_line(_brief, "You'll meet", 18, Color.WHITE, BOLD)
 	for enemy in Story.enemies(level):
 		var is_boss: bool = enemy in Story.bosses(level)
